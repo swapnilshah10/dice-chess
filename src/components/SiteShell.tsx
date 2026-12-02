@@ -45,6 +45,15 @@ export function SiteFooter() {
                     </div>
                 ))}
             </div>
+            <div className="mt-6">
+                <p className="font-bold text-[#c3c0bb] mb-2">More from the maker</p>
+                <ul className="flex flex-wrap gap-x-5 gap-y-1">
+                    <li><a href="https://atomreaction.silentkillerop.me" className="hover:text-white inline-block py-1">Atom Reaction (multiplayer)</a></li>
+                    <li><a href="https://ultimatetictactoe.silentkillerop.me" className="hover:text-white inline-block py-1">Ultimate Tic-Tac-Toe</a></li>
+                    <li><a href="https://personal.silentkillerop.me" className="hover:text-white inline-block py-1">Swapnil Shah, developer</a></li>
+                    <li><a href="https://github.com/swapnilshah10/dice-chess" className="hover:text-white inline-block py-1">Source on GitHub</a></li>
+                </ul>
+            </div>
             <p className="mt-6">© {new Date(UPDATED).getFullYear()} {SITE_NAME}. Free to play, no account needed.</p>
         </footer>
     );

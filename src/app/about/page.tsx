@@ -27,6 +27,9 @@ export default function Page() {
             <h2>How online play works</h2>
             <p>The website you are reading is served by the same small server that runs the games. When you create a game it keeps the board in memory and sends both players every change. The server rolls the dice and validates each move using the same rule code the board uses in your browser, which is why nobody can alter a roll. There is no database and no account system, and games are deleted shortly after both players leave.</p>
 
+            <h2>Who made it</h2>
+            <p>Dice Chess is built and run by <a href="https://personal.silentkillerop.me">Swapnil Shah</a>, a backend developer in Mumbai. The same developer also makes <a href="https://atomreaction.silentkillerop.me">Atom Reaction</a>, a realtime multiplayer chain-reaction game, and <a href="https://ultimatetictactoe.silentkillerop.me">Ultimate Tic-Tac-Toe</a>.</p>
+
             <h2>Open source</h2>
             <p>The code is public on <a href="https://github.com/swapnilshah10/dice-chess" rel="noopener">GitHub</a>. Bug reports, rule suggestions and pull requests are welcome through GitHub issues.</p>
 

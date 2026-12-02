@@ -2,6 +2,10 @@
 
 A unique chess variant where your moves are determined by the roll of the dice. Built with **Next.js**, **TypeScript**, and **Zustand**.
 
+**▶ Play free: [dice.silentkillerop.me](https://dice.silentkillerop.me)** · [How to play](https://dice.silentkillerop.me/how-to-play) · [Rules](https://dice.silentkillerop.me/rules) · [Strategy](https://dice.silentkillerop.me/strategy) · [Odds calculator](https://dice.silentkillerop.me/odds-calculator)
+
+Play on one screen, or click **Play with a friend** to get an invite link and play online (authoritative WebSocket server, no account needed). More games by the same developer: [Atom Reaction](https://atomreaction.silentkillerop.me) · [Ultimate Tic-Tac-Toe](https://ultimatetictactoe.silentkillerop.me) · [Portfolio](https://personal.silentkillerop.me)
+
 ![Dice Chess Screenshot](public/pieces/w-knight.svg)
 *(Note: Replace with an actual screenshot of the game board if available)*
 
