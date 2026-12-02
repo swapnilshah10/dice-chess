@@ -1,6 +1,12 @@
 import type { ClientMsg, ServerMsg } from './protocol';
 
-const WS_URL = process.env.NEXT_PUBLIC_WS_URL ?? 'ws://localhost:5080';
+const PROD_WS = 'wss://dicechess-ws.silentkillerop.me';
+// NEXT_PUBLIC_WS_URL overrides; otherwise localhost talks to a local server and everything else to production.
+function wsUrl(): string {
+    if (process.env.NEXT_PUBLIC_WS_URL) return process.env.NEXT_PUBLIC_WS_URL;
+    const h = typeof window !== 'undefined' ? window.location.hostname : '';
+    return h === 'localhost' || h === '127.0.0.1' ? 'ws://localhost:5080' : PROD_WS;
+}
 const SESSION_KEY = 'dicechess:session';
 
 export interface Session { room: string; token: string }
@@ -28,7 +34,7 @@ let retryTimer: ReturnType<typeof setTimeout> | null = null;
 
 function open() {
     handlers?.onStatus('connecting');
-    const sock = new WebSocket(WS_URL);
+    const sock = new WebSocket(wsUrl());
     ws = sock;
     sock.onopen = () => { retry = 0; handlers?.onStatus('open'); if (firstMsg) sock.send(JSON.stringify(firstMsg)); };
     sock.onmessage = e => { try { handlers?.onMessage(JSON.parse(e.data)); } catch { /* ignore */ } };
