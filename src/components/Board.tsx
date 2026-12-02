@@ -25,7 +25,10 @@ const PIECE_IMAGES: Record<string, string> = {
 };
 
 export const Board: React.FC = () => {
-    const { board, turn, dice, status, selectedPosition, legalMoves, selectPiece } = useGameStore();
+    const { board, turn, dice, status, selectedPosition, legalMoves, selectPiece, myColor, mode, lastMove } = useGameStore();
+    // Black sees the board from their own side (rotated 180 degrees).
+    const flipped = mode === 'online' && myColor === 'black';
+    const order = flipped ? [7, 6, 5, 4, 3, 2, 1, 0] : [0, 1, 2, 3, 4, 5, 6, 7];
 
     const isSquareDark = (r: number, c: number) => (r + c) % 2 === 1;
 
@@ -36,6 +39,7 @@ export const Board: React.FC = () => {
         const highlight = 'bg-[#bbc05c]'; // Selected or Move
 
         if (isSelected) return 'bg-[#bbc05c]'; // Selected piece
+        if (isLastMove) return isSquareDark(r, c) ? 'bg-[#aaa23a]' : 'bg-[#cdd26a]';
 
         // For legal moves, we usually show a dot, but if we want to highlight the square:
         // if (isLegal) return 'ring-4 ring-black/10 inset'; 
@@ -46,8 +50,9 @@ export const Board: React.FC = () => {
     return (
         <div className="select-none">
             <div className="grid grid-cols-8 border-4 border-[#312e2b] rounded-sm shadow-2xl overflow-hidden">
-                {board.map((row, r) =>
-                    row.map((piece, c) => {
+                {order.map((r, dr) =>
+                    order.map((c, dc) => {
+                        const piece = board[r][c];
                         const isSelected = selectedPosition?.row === r && selectedPosition?.col === c;
                         const isLegal = legalMoves.some((m) => m.row === r && m.col === c);
                         const isCapture = isLegal && piece; // Legal move onto a piece = capture
@@ -63,13 +68,13 @@ export const Board: React.FC = () => {
                                 onClick={() => selectPiece({ row: r, col: c })}
                                 className={clsx(
                                     'w-12 h-12 sm:w-20 sm:h-20 flex items-center justify-center text-5xl sm:text-6xl cursor-pointer relative',
-                                    getSquareColor(r, c, isSelected, isLegal, false),
+                                    getSquareColor(r, c, isSelected, isLegal, !!lastMove && ((lastMove.from.row === r && lastMove.from.col === c) || (lastMove.to.row === r && lastMove.to.col === c))),
                                     // Hover effect for valid pieces
                                     canSelect && !isSelected && 'hover:ring-[6px] hover:ring-black/10 hover:ring-inset'
                                 )}
                             >
                                 {/* Rank/File Coordinates (Chess.com style) */}
-                                {c === 0 && (
+                                {dc === 0 && (
                                     <span className={clsx(
                                         "absolute top-0.5 left-1 text-[10px] font-bold",
                                         isSquareDark(r, c) ? "text-[#eeeed2]" : "text-[#769656]"
@@ -77,7 +82,7 @@ export const Board: React.FC = () => {
                                         {8 - r}
                                     </span>
                                 )}
-                                {r === 7 && (
+                                {dr === 7 && (
                                     <span className={clsx(
                                         "absolute bottom-0.5 right-1 text-[10px] font-bold",
                                         isSquareDark(r, c) ? "text-[#eeeed2]" : "text-[#769656]"

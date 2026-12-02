@@ -1,0 +1,283 @@
+import { WebSocketServer, WebSocket } from 'ws';
+import { createServer } from 'node:http';
+import { randomBytes, randomUUID } from 'node:crypto';
+import { INITIAL_BOARD, SIX_SIDED_DICE } from '../src/lib/constants';
+import { hasAnyLegalMoves, isKingMissing, isValidMove } from '../src/lib/gameLogic';
+import type { Board, GameStatus, PieceType, Player, Position } from '../src/types';
+import type { ClientMsg, RoomSnapshot, ServerMsg } from '../src/lib/protocol';
+
+const PORT = Number(process.env.PORT ?? 5080);
+const HOST = process.env.HOST ?? '127.0.0.1';
+// Comma separated. Empty = allow any origin (local dev only).
+const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS ?? '').split(',').map(s => s.trim()).filter(Boolean);
+// Optional regex so Vercel preview URLs of this project can connect too.
+const ORIGIN_REGEX = process.env.ALLOWED_ORIGIN_REGEX ? new RegExp(process.env.ALLOWED_ORIGIN_REGEX) : null;
+const MAX_ROOMS = 300;
+const ROOM_IDLE_MS = 2 * 60 * 60 * 1000;
+const ROOM_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+interface Seat { token: string; ws: WebSocket | null }
+interface Room {
+    id: string;
+    board: Board;
+    turn: Player;
+    dice: PieceType[];
+    status: GameStatus;
+    winner: Player | null;
+    canMove: boolean;
+    lastMove: { from: Position; to: Position } | null;
+    seats: Record<Player, Seat | null>;
+    rematch: Set<Player>;
+    lastActive: number;
+}
+
+const rooms = new Map<string, Room>();
+const clientInfo = new WeakMap<WebSocket, { room: Room; color: Player }>();
+
+// TEST_MODE=1 starts games from a near-finished position so game-over can be tested end to end.
+const TEST_MODE = process.env.TEST_MODE === '1';
+function testBoard(): Board {
+    const b: Board = Array.from({ length: 8 }, () => Array(8).fill(null));
+    b[0][0] = { type: 'king', player: 'black' };
+    b[7][4] = { type: 'king', player: 'white' };
+    b[0][7] = { type: 'rook', player: 'white' }; // gives check along row 0
+    b[1][0] = { type: 'pawn', player: 'black' };
+    b[1][1] = { type: 'pawn', player: 'black' };
+    return b;
+}
+
+const cloneBoard = (b: Board): Board => b.map(r => [...r]);
+const other = (p: Player): Player => (p === 'white' ? 'black' : 'white');
+const isPos = (p: unknown): p is Position =>
+    !!p && typeof p === 'object' &&
+    Number.isInteger((p as Position).row) && Number.isInteger((p as Position).col) &&
+    (p as Position).row >= 0 && (p as Position).row < 8 && (p as Position).col >= 0 && (p as Position).col < 8;
+
+function newRoomId(): string {
+    for (;;) {
+        const bytes = randomBytes(6);
+        let id = '';
+        for (const b of bytes) id += ROOM_ALPHABET[b % ROOM_ALPHABET.length];
+        if (!rooms.has(id)) return id;
+    }
+}
+
+function freshGame(room: Room) {
+    room.board = TEST_MODE ? testBoard() : cloneBoard(INITIAL_BOARD);
+    room.turn = 'white';
+    room.dice = [];
+    room.status = 'rolling';
+    room.winner = null;
+    room.canMove = true;
+    room.lastMove = null;
+    room.rematch.clear();
+}
+
+function createRoom(): Room {
+    const room: Room = {
+        id: newRoomId(), board: [], turn: 'white', dice: [], status: 'rolling', winner: null,
+        canMove: true, lastMove: null, seats: { white: null, black: null }, rematch: new Set(), lastActive: Date.now(),
+    };
+    freshGame(room);
+    rooms.set(room.id, room);
+    return room;
+}
+
+function send(ws: WebSocket | null | undefined, msg: ServerMsg) {
+    if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(msg));
+}
+
+function snapshot(room: Room, you: Player): RoomSnapshot {
+    return {
+        room: room.id, you, board: room.board, turn: room.turn, dice: room.dice, status: room.status,
+        winner: room.winner, canMove: room.canMove, lastMove: room.lastMove,
+        opponentConnected: !!room.seats[other(you)]?.ws, rematchVotes: room.rematch.size,
+    };
+}
+
+function broadcast(room: Room) {
+    room.lastActive = Date.now();
+    for (const color of ['white', 'black'] as Player[]) {
+        send(room.seats[color]?.ws, { t: 'state', s: snapshot(room, color) });
+    }
+}
+
+function rollFor(room: Room): PieceType[] {
+    const types = new Set<PieceType>();
+    for (const row of room.board) for (const p of row) if (p && p.player === room.turn) types.add(p.type);
+    const pool = types.size ? Array.from(types) : SIX_SIDED_DICE;
+    return [0, 1, 2].map(() => pool[Number(randomBytes(4).readUInt32BE() % pool.length)]);
+}
+
+function nextTurn(room: Room) {
+    room.turn = other(room.turn);
+    room.status = 'rolling';
+    room.dice = [];
+    room.canMove = true;
+}
+
+function handle(ws: WebSocket, msg: ClientMsg) {
+    if (msg.t === 'create') {
+        if (clientInfo.has(ws)) return send(ws, { t: 'error', code: 'busy', msg: 'Already in a room' });
+        if (rooms.size >= MAX_ROOMS) return send(ws, { t: 'error', code: 'busy', msg: 'Server is full, try later' });
+        const room = createRoom();
+        const token = randomUUID();
+        room.seats.white = { token, ws };
+        clientInfo.set(ws, { room, color: 'white' });
+        send(ws, { t: 'joined', room: room.id, color: 'white', token });
+        return broadcast(room);
+    }
+
+    if (msg.t === 'join') {
+        if (clientInfo.has(ws)) return send(ws, { t: 'error', code: 'busy', msg: 'Already in a room' });
+        const room = typeof msg.room === 'string' ? rooms.get(msg.room.toUpperCase()) : undefined;
+        if (!room) return send(ws, { t: 'error', code: 'no_room', msg: 'That game does not exist or has expired' });
+        let color: Player | null = null;
+        let token = typeof msg.token === 'string' ? msg.token : '';
+        // Reclaim a seat after a refresh or dropped connection.
+        for (const c of ['white', 'black'] as Player[]) {
+            if (token && room.seats[c]?.token === token) color = c;
+        }
+        if (color) {
+            const old = room.seats[color]!.ws;
+            if (old && old !== ws) { clientInfo.delete(old); old.close(4000, 'replaced'); }
+            room.seats[color]!.ws = ws;
+        } else {
+            color = !room.seats.white ? 'white' : !room.seats.black ? 'black' : null;
+            if (!color) return send(ws, { t: 'error', code: 'full', msg: 'This game already has two players' });
+            token = randomUUID();
+            room.seats[color] = { token, ws };
+        }
+        clientInfo.set(ws, { room, color });
+        send(ws, { t: 'joined', room: room.id, color, token });
+        return broadcast(room);
+    }
+
+    const info = clientInfo.get(ws);
+    if (!info) return send(ws, { t: 'error', code: 'bad_request', msg: 'Join a room first' });
+    const { room, color } = info;
+
+    if (msg.t === 'rematch') {
+        if (room.status !== 'gameover') return;
+        room.rematch.add(color);
+        if (room.rematch.size === 2 && room.seats.white && room.seats.black) {
+            // Swap colours so the other player opens next game.
+            [room.seats.white, room.seats.black] = [room.seats.black, room.seats.white];
+            for (const c of ['white', 'black'] as Player[]) {
+                const s = room.seats[c];
+                if (s?.ws) {
+                    clientInfo.set(s.ws, { room, color: c });
+                    send(s.ws, { t: 'joined', room: room.id, color: c, token: s.token });
+                }
+            }
+            freshGame(room);
+        }
+        return broadcast(room);
+    }
+
+    // Everything below is a turn action: must be your turn, and the game must have two players.
+    if (!room.seats.white?.ws || !room.seats.black?.ws) return send(ws, { t: 'error', code: 'illegal', msg: 'Waiting for opponent' });
+    if (room.winner || room.turn !== color) return send(ws, { t: 'error', code: 'illegal', msg: 'Not your turn' });
+
+    if (msg.t === 'roll') {
+        if (room.status !== 'rolling') return send(ws, { t: 'error', code: 'illegal', msg: 'Already rolled' });
+        room.dice = rollFor(room);
+        room.canMove = hasAnyLegalMoves(room.board, room.turn, room.dice);
+        room.status = 'moving';
+        return broadcast(room);
+    }
+
+    if (msg.t === 'skip') {
+        if (room.status !== 'moving' || room.canMove) return send(ws, { t: 'error', code: 'illegal', msg: 'You have legal moves' });
+        nextTurn(room);
+        room.lastMove = null;
+        return broadcast(room);
+    }
+
+    if (msg.t === 'move') {
+        if (room.status !== 'moving') return send(ws, { t: 'error', code: 'illegal', msg: 'Roll first' });
+        if (!isPos(msg.from) || !isPos(msg.to)) return send(ws, { t: 'error', code: 'bad_request', msg: 'Bad squares' });
+        if (!isValidMove(room.board, msg.from, msg.to, room.turn, room.dice)) {
+            return send(ws, { t: 'error', code: 'illegal', msg: 'Illegal move' });
+        }
+        const b = cloneBoard(room.board);
+        b[msg.to.row][msg.to.col] = b[msg.from.row][msg.from.col];
+        b[msg.from.row][msg.from.col] = null;
+        room.board = b;
+        room.lastMove = { from: msg.from, to: msg.to };
+        const winner = isKingMissing(b);
+        if (winner) {
+            room.winner = winner;
+            room.status = 'gameover';
+            room.dice = [];
+        } else {
+            nextTurn(room);
+        }
+        return broadcast(room);
+    }
+}
+
+const http = createServer((req, res) => {
+    if (req.url === '/health') {
+        res.writeHead(200, { 'content-type': 'application/json' });
+        return void res.end(JSON.stringify({ ok: true, rooms: rooms.size }));
+    }
+    res.writeHead(404).end();
+});
+
+const wss = new WebSocketServer({
+    server: http,
+    maxPayload: 2048,
+    verifyClient: ({ origin }, done) => {
+        if (ALLOWED_ORIGINS.length === 0 && !ORIGIN_REGEX) return done(true);
+        if (origin && (ALLOWED_ORIGINS.includes(origin) || ORIGIN_REGEX?.test(origin))) return done(true);
+        done(false, 403, 'Origin not allowed');
+    },
+});
+
+wss.on('connection', ws => {
+    let alive = true;
+    ws.on('pong', () => { alive = true; });
+    const ping = setInterval(() => {
+        if (!alive) return ws.terminate();
+        alive = false;
+        ws.ping();
+    }, 30_000);
+
+    // Crude flood guard: 40 messages / 5 s per socket.
+    let windowStart = Date.now();
+    let count = 0;
+
+    ws.on('message', data => {
+        const now = Date.now();
+        if (now - windowStart > 5000) { windowStart = now; count = 0; }
+        if (++count > 40) return ws.close(1008, 'rate limit');
+        let msg: ClientMsg;
+        try { msg = JSON.parse(data.toString()); } catch { return; }
+        if (!msg || typeof msg !== 'object' || typeof (msg as { t?: unknown }).t !== 'string') return;
+        try { handle(ws, msg); } catch (e) { console.error('handler error', e); }
+    });
+
+    ws.on('close', (code, reason) => {
+        console.log(`close code=${code} reason=${reason.toString()}`);
+        clearInterval(ping);
+        const info = clientInfo.get(ws);
+        if (!info) return;
+        const seat = info.room.seats[info.color];
+        if (seat && seat.ws === ws) {
+            seat.ws = null;
+            broadcast(info.room);
+        }
+        clientInfo.delete(ws);
+    });
+});
+
+setInterval(() => {
+    const now = Date.now();
+    for (const [id, room] of rooms) {
+        const anyoneHere = room.seats.white?.ws || room.seats.black?.ws;
+        if (!anyoneHere && now - room.lastActive > ROOM_IDLE_MS) rooms.delete(id);
+    }
+}, 60_000);
+
+http.listen(PORT, HOST, () => console.log(`dice-chess server on ${HOST}:${PORT}, origins=${ALLOWED_ORIGINS.join(',') || '*'}`));
