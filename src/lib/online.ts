@@ -1,11 +1,11 @@
 import type { ClientMsg, ServerMsg } from './protocol';
 
-const PROD_WS = 'wss://dicechess-ws.silentkillerop.me';
-// NEXT_PUBLIC_WS_URL overrides; otherwise localhost talks to a local server and everything else to production.
+// NEXT_PUBLIC_WS_URL overrides; localhost dev talks to a local server; otherwise the page and the game server share a host.
 function wsUrl(): string {
     if (process.env.NEXT_PUBLIC_WS_URL) return process.env.NEXT_PUBLIC_WS_URL;
     const h = typeof window !== 'undefined' ? window.location.hostname : '';
-    return h === 'localhost' || h === '127.0.0.1' ? 'ws://localhost:5080' : PROD_WS;
+    if (h === 'localhost' || h === '127.0.0.1') return 'ws://localhost:5080/ws';
+    return `${window.location.protocol === 'https:' ? 'wss' : 'ws'}://${window.location.host}/ws`;
 }
 const SESSION_KEY = 'dicechess:session';
 

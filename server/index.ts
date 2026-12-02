@@ -1,5 +1,7 @@
 import { WebSocketServer, WebSocket } from 'ws';
 import { createServer } from 'node:http';
+import { createReadStream, existsSync, statSync } from 'node:fs';
+import { extname, join, normalize, resolve } from 'node:path';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { INITIAL_BOARD, SIX_SIDED_DICE } from '../src/lib/constants';
 import { hasAnyLegalMoves, isKingMissing, isValidMove } from '../src/lib/gameLogic';
@@ -12,6 +14,8 @@ const HOST = process.env.HOST ?? '127.0.0.1';
 const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS ?? '').split(',').map(s => s.trim()).filter(Boolean);
 // Optional regex so Vercel preview URLs of this project can connect too.
 const ORIGIN_REGEX = process.env.ALLOWED_ORIGIN_REGEX ? new RegExp(process.env.ALLOWED_ORIGIN_REGEX) : null;
+const STATIC_DIR = resolve(process.env.STATIC_DIR ?? join(__dirname, '..', 'out'));
+const MIME: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.json': 'application/json', '.txt': 'text/plain', '.png': 'image/png', '.woff2': 'font/woff2' };
 const MAX_ROOMS = 300;
 const ROOM_IDLE_MS = 2 * 60 * 60 * 1000;
 const ROOM_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -222,7 +226,27 @@ const http = createServer((req, res) => {
         res.writeHead(200, { 'content-type': 'application/json' });
         return void res.end(JSON.stringify({ ok: true, rooms: rooms.size }));
     }
-    res.writeHead(404).end();
+    // Static frontend (Next export). Only GET/HEAD, and never outside STATIC_DIR.
+    if (req.method !== 'GET' && req.method !== 'HEAD') return void res.writeHead(405).end();
+    let path = '/';
+    try { path = decodeURIComponent((req.url ?? '/').split('?')[0]); } catch { return void res.writeHead(400).end(); }
+    let file = normalize(join(STATIC_DIR, path === '/' ? 'index.html' : path));
+    if (!file.startsWith(STATIC_DIR)) return void res.writeHead(403).end();
+    if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
+    if (!existsSync(file) && existsSync(file + '.html')) file += '.html';
+    if (!existsSync(file)) {
+        const nf = join(STATIC_DIR, '404.html');
+        res.writeHead(404, { 'content-type': 'text/html; charset=utf-8' });
+        return void (existsSync(nf) ? createReadStream(nf).pipe(res) : res.end('Not found'));
+    }
+    const immutable = file.includes(`${join(STATIC_DIR, '_next', 'static')}`);
+    res.writeHead(200, {
+        'content-type': MIME[extname(file)] ?? 'application/octet-stream',
+        'cache-control': immutable ? 'public, max-age=31536000, immutable' : 'no-cache',
+        'x-content-type-options': 'nosniff',
+    });
+    if (req.method === 'HEAD') return void res.end();
+    createReadStream(file).pipe(res);
 });
 
 const wss = new WebSocketServer({
