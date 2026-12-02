@@ -26,8 +26,8 @@ export const OnlinePanel: React.FC = () => {
     if (mode === 'local') {
         return (
             <div className="bg-[#312e2b] p-4 rounded-lg border border-[#403d39] space-y-3">
-                <h3 className="text-white font-bold text-sm uppercase tracking-wider flex items-center gap-2"><Users className="w-4 h-4" /> Play online</h3>
-                <button onClick={createOnline} className="w-full py-3 rounded-lg font-bold bg-[#81b64c] text-white hover:bg-[#75a742] transition-colors">
+                <h2 className="text-white font-bold text-sm uppercase tracking-wider flex items-center gap-2"><Users className="w-4 h-4" /> Play online</h2>
+                <button onClick={createOnline} className="w-full py-3 rounded-lg font-bold bg-[#4a7a24] text-white hover:bg-[#3f6a1e] transition-colors">
                     Invite a friend
                 </button>
                 <form className="flex gap-2" onSubmit={e => { e.preventDefault(); if (code.trim()) joinOnline(code.trim().toUpperCase()); }}>
@@ -55,7 +55,7 @@ export const OnlinePanel: React.FC = () => {
     return (
         <div className="bg-[#312e2b] p-4 rounded-lg border border-[#403d39] space-y-3">
             <div className="flex items-center justify-between">
-                <h3 className="text-white font-bold text-sm uppercase tracking-wider">Game {room}</h3>
+                <h2 className="text-white font-bold text-sm uppercase tracking-wider">Game {room}</h2>
                 <span className={`text-xs font-bold ${connection === 'online' ? 'text-[#81b64c]' : 'text-[#fa7369]'}`}>
                     {connection === 'online' ? 'Connected' : 'Reconnecting…'}
                 </span>
@@ -67,7 +67,7 @@ export const OnlinePanel: React.FC = () => {
                 <div className="flex gap-2">
                     <input readOnly value={link} aria-label="Invite link" onFocus={e => e.currentTarget.select()}
                         className="flex-1 min-w-0 bg-[#262421] border border-[#403d39] rounded px-3 py-2 text-xs text-[#c3c0bb] outline-none" />
-                    <button onClick={copy} className="px-3 rounded bg-[#81b64c] text-white hover:bg-[#75a742] flex items-center gap-1 font-bold text-sm">
+                    <button onClick={copy} className="px-3 rounded bg-[#4a7a24] text-white hover:bg-[#3f6a1e] flex items-center gap-1 font-bold text-sm">
                         {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}{copied ? 'Copied' : 'Copy'}
                     </button>
                 </div>

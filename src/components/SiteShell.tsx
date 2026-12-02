@@ -1,29 +1,51 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { JsonLd } from './JsonLd';
-import { PAGES, SITE_NAME, SITE_URL, UPDATED, canonical } from '@/lib/site';
+import { PAGES, type PageInfo, SITE_NAME, SITE_URL, UPDATED, canonical } from '@/lib/site';
 
 export function SiteNav() {
+    const links = PAGES.filter(p => p.inNav);
     return (
-        <nav aria-label="Main" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-            <Link href="/" className="font-black text-lg text-white tracking-tight"><span className="text-[#81b64c]">Dice</span>Chess</Link>
-            <span className="grow" />
-            {PAGES.filter(p => p.path !== '/privacy' && p.path !== '/about').map(p => (
-                <Link key={p.path} href={p.path} className="text-[#c3c0bb] hover:text-white">{p.nav}</Link>
-            ))}
-            <Link href="/" className="px-3 py-1.5 rounded bg-[#81b64c] text-white font-bold hover:bg-[#75a742]">Play</Link>
-        </nav>
+        <>
+            <a href="#main" className="dc-skip">Skip to content</a>
+            <header className="dc-header">
+                <div className="max-w-5xl mx-auto px-4 flex items-center gap-2 min-h-[56px]">
+                    <Link href="/" className="font-black text-xl text-white tracking-tight mr-auto min-h-[44px] inline-flex items-center" aria-label="DiceChess home">
+                        <span className="text-[#81b64c]">Dice</span>Chess
+                    </Link>
+                    <nav aria-label="Main" className="hidden md:flex items-center gap-1 text-sm">
+                        {links.map(p => <Link key={p.path} href={p.path} prefetch={false} className="dc-navlink">{p.nav}</Link>)}
+                    </nav>
+                    <Link href="/" className="dc-btn text-sm !min-h-[40px]">Play</Link>
+                    <details className="md:hidden relative">
+                        <summary className="list-none dc-navlink !px-3" aria-label="Open menu">Menu</summary>
+                        <nav aria-label="Mobile" className="absolute right-0 mt-2 w-56 bg-[#262421] border border-[#403d39] rounded-lg p-2 shadow-xl flex flex-col">
+                            {links.map(p => <Link key={p.path} href={p.path} prefetch={false} className="dc-navlink">{p.nav}</Link>)}
+                            <Link href="/about" prefetch={false} className="dc-navlink">About</Link>
+                        </nav>
+                    </details>
+                </div>
+            </header>
+        </>
     );
 }
 
 export function SiteFooter() {
+    const groups: PageInfo['group'][] = ['Learn', 'Pieces', 'Tools', 'Site'];
     return (
         <footer className="mt-12 pt-6 border-t border-[#3d3b39] text-sm text-[#989693]">
-            <div className="flex flex-wrap gap-x-5 gap-y-2">
-                <Link href="/" className="hover:text-white">Play</Link>
-                {PAGES.map(p => <Link key={p.path} href={p.path} className="hover:text-white">{p.nav}</Link>)}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-6">
+                {groups.map(g => (
+                    <div key={g}>
+                        <p className="font-bold text-[#c3c0bb] mb-2">{g === 'Site' ? 'Dice Chess' : g}</p>
+                        <ul className="space-y-1.5">
+                            {g === 'Site' && <li><Link href="/" className="hover:text-white inline-block py-1">Play now</Link></li>}
+                            {PAGES.filter(p => p.group === g && !p.parent).map(p => <li key={p.path}><Link href={p.path} prefetch={false} className="hover:text-white inline-block py-1">{p.nav}</Link></li>)}
+                        </ul>
+                    </div>
+                ))}
             </div>
-            <p className="mt-3">© {new Date(UPDATED).getFullYear()} {SITE_NAME}. Free to play, no account needed.</p>
+            <p className="mt-6">© {new Date(UPDATED).getFullYear()} {SITE_NAME}. Free to play, no account needed.</p>
         </footer>
     );
 }
@@ -34,6 +56,7 @@ export function ArticlePage({ path, title, h1, intro, children, related }: {
 }) {
     const url = canonical(path);
     const page = PAGES.find(p => p.path === path)!;
+    const parent = page.parent ? PAGES.find(p => p.path === page.parent) : undefined;
     const ld = {
         '@context': 'https://schema.org',
         '@graph': [
@@ -48,7 +71,8 @@ export function ArticlePage({ path, title, h1, intro, children, related }: {
                 '@type': 'BreadcrumbList',
                 itemListElement: [
                     { '@type': 'ListItem', position: 1, name: 'Dice Chess', item: SITE_URL },
-                    { '@type': 'ListItem', position: 2, name: page.nav, item: url },
+                    ...(parent ? [{ '@type': 'ListItem', position: 2, name: parent.nav, item: canonical(parent.path) }] : []),
+                    { '@type': 'ListItem', position: parent ? 3 : 2, name: page.nav, item: url },
                 ],
             },
         ],
@@ -57,23 +81,27 @@ export function ArticlePage({ path, title, h1, intro, children, related }: {
     return (
         <div className="min-h-screen bg-[#312e2b] text-[#c3c0bb] font-sans">
             <JsonLd data={ld} />
-            <div className="max-w-3xl mx-auto px-4 py-6">
-                <SiteNav />
-                <nav aria-label="Breadcrumb" className="mt-8 text-xs text-[#989693]">
-                    <Link href="/" className="hover:text-white">Home</Link> <span aria-hidden>›</span> <span>{page.nav}</span>
+            <SiteNav />
+            <div className="max-w-3xl mx-auto px-4 pb-6">
+                <nav aria-label="Breadcrumb" className="mt-6 text-sm text-[#a9a6a1]">
+                    <Link href="/" className="hover:text-white">Home</Link> <span aria-hidden>›</span> {parent && <><Link href={parent.path} className="hover:text-white">{parent.nav}</Link> <span aria-hidden>›</span> </>}<span>{page.nav}</span>
                 </nav>
-                <main className="dc-prose mt-3">
+                <main id="main" className="dc-prose mt-3">
+                    {page.parent === '/pieces' && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={`/pieces/w-${page.path.split('/').pop()}.svg`} alt="" aria-hidden="true" width={64} height={64} className="mb-2" />
+                    )}
                     <h1>{h1}</h1>
                     <p className="lead">{intro}</p>
                     {children}
                     <div className="dc-cta">
                         <p><b>Ready to roll?</b> Start a game against a friend. No sign-up, just share the link.</p>
-                        <Link href="/">Play Dice Chess</Link>
+                        <Link href="/" className="dc-btn">Play Dice Chess</Link>
                     </div>
                     {relatedPages.length > 0 && (
                         <section aria-labelledby="related">
                             <h2 id="related">Keep reading</h2>
-                            <ul>{relatedPages.map(p => <li key={p.path}><Link href={p.path}>{p.nav}</Link>: {p.description}</li>)}</ul>
+                            <div className="grid sm:grid-cols-2 gap-3 mt-3">{relatedPages.map(p => <Link key={p.path} href={p.path} className="dc-card"><b>{p.nav}</b><span className="block text-sm text-[#b5b2ad] mt-1">{p.description}</span></Link>)}</div>
                         </section>
                     )}
                     <p className="updated">Last updated {UPDATED}.</p>

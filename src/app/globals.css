@@ -39,12 +39,43 @@ body {
 .dc-prose a { color: #81b64c; text-decoration: underline; text-underline-offset: 2px; }
 .dc-prose a:hover { color: #a3d16a; }
 .dc-prose b, .dc-prose strong { color: #fff; }
-.dc-prose table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.95rem; }
+.dc-prose table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; margin: 1rem 0; font-size: 0.95rem; }
 .dc-prose th, .dc-prose td { border: 1px solid #403d39; padding: 0.5rem 0.7rem; text-align: left; vertical-align: top; }
 .dc-prose th { background: #262421; color: #fff; }
 .dc-prose .dc-cta { background: #262421; border: 1px solid #403d39; border-radius: 0.6rem; padding: 1.1rem 1.3rem; margin-top: 2.5rem; }
-.dc-prose .dc-cta a { display: inline-block; margin-top: 0.4rem; background: #81b64c; color: #fff; text-decoration: none; font-weight: 800; padding: 0.55rem 1.1rem; border-radius: 0.4rem; }
+.dc-prose .dc-cta a { display: inline-block; margin-top: 0.4rem; background: #4a7a24; color: #fff; text-decoration: none; font-weight: 800; padding: 0.55rem 1.1rem; border-radius: 0.4rem; }
 .dc-prose .updated { font-size: 0.8rem; color: #989693; margin-top: 2rem; }
 .dc-prose details { background: #262421; border: 1px solid #403d39; border-radius: 0.5rem; padding: 0.8rem 1rem; margin: 0.6rem 0; }
 .dc-prose summary { cursor: pointer; color: #fff; font-weight: 700; }
 .dc-prose details p { margin-bottom: 0; }
+
+/* UX foundations (public pages) */
+html { background: #312e2b; color-scheme: dark; scroll-behavior: smooth; }
+:focus-visible { outline: 3px solid #a3d16a; outline-offset: 2px; border-radius: 4px; }
+a, button, summary, select, input { -webkit-tap-highlight-color: transparent; }
+button:not(:disabled), summary, [role="button"], select { cursor: pointer; }
+::selection { background: #4a7a24; color: #fff; }
+.dc-skip { position: absolute; left: 0.5rem; top: -4rem; z-index: 100; background: #fff; color: #171717; padding: 0.6rem 1rem; border-radius: 0.4rem; font-weight: 700; transition: top 0.15s; }
+.dc-skip:focus { top: 0.5rem; }
+.dc-header { position: sticky; top: 0; z-index: 40; background: rgba(49, 46, 43, 0.92); backdrop-filter: blur(8px); border-bottom: 1px solid #3d3b39; }
+.dc-prose h2, .dc-prose h3 { scroll-margin-top: 5rem; }
+.dc-navlink { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.6rem; border-radius: 0.4rem; color: #c3c0bb; }
+.dc-navlink:hover { color: #fff; background: #3d3b39; }
+.dc-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 1.2rem; border-radius: 0.5rem; background: #4a7a24; color: #fff; font-weight: 800; transition: background 0.15s, transform 0.15s; }
+.dc-btn:hover { background: #3f6a1e; }
+.dc-btn:active { transform: translateY(1px); }
+.dc-btn-ghost { background: transparent; border: 1px solid #5a5753; color: #e3e0db; }
+.dc-btn-ghost:hover { background: #3d3b39; }
+.dc-card { background: #262421; border: 1px solid #403d39; border-radius: 0.75rem; padding: 1.1rem 1.2rem; transition: border-color 0.15s, transform 0.15s; }
+a.dc-card:hover { border-color: #81b64c; transform: translateY(-2px); }
+.dc-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.8rem; margin: 1.5rem 0; }
+.dc-stat { background: #262421; border: 1px solid #403d39; border-radius: 0.75rem; padding: 0.9rem 1rem; }
+.dc-stat b { display: block; font-size: 2rem; line-height: 1.1; font-weight: 900; color: #a3d16a; }
+.dc-stat span { font-size: 0.85rem; color: #b5b2ad; }
+.dc-prose .dc-card, .dc-prose a.dc-card { text-decoration: none; color: inherit; }
+.dc-prose a.dc-btn { color: #fff; text-decoration: none; }
+.dc-prose .dc-cta a.dc-btn { margin-top: 0.6rem; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}

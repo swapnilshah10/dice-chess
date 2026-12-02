@@ -44,7 +44,7 @@ export const Dice: React.FC = () => {
                     </span>
                 </div>
                 {status === 'rolling' && !winner && myTurn && (
-                    <span className="text-[#81b64c] text-sm font-bold animate-pulse">Ready to Roll</span>
+                    <span className="text-[#a3d16a] text-sm font-bold">Ready to Roll</span>
                 )}
             </div>
 
@@ -68,7 +68,7 @@ export const Dice: React.FC = () => {
                             </motion.div>
                         ))
                     ) : (
-                        <div className="flex items-center text-gray-500 gap-2">
+                        <div className="flex items-center text-[#a9a6a1] gap-2">
                             <Dices className="w-6 h-6" />
                             <span className="font-medium">Roll to see available pieces</span>
                         </div>
@@ -101,7 +101,7 @@ export const Dice: React.FC = () => {
                         className={clsx(
                             'w-full py-4 rounded-lg font-bold text-xl shadow-[0_4px_0_0_rgba(0,0,0,0.2)] active:shadow-none active:translate-y-[4px] transition-all flex items-center justify-center gap-3',
                             status === 'rolling' && !winner
-                                ? 'bg-[#81b64c] text-white hover:bg-[#75a742]'
+                                ? 'bg-[#4a7a24] text-white hover:bg-[#3f6a1e]'
                                 : 'bg-[#403d39] text-[#75726f] cursor-not-allowed'
                         )}
                     >
@@ -133,7 +133,7 @@ export const Dice: React.FC = () => {
                                     <button
                                         onClick={requestRematch}
                                         disabled={iVotedRematch}
-                                        className="w-full py-3 rounded-lg font-bold text-lg bg-[#81b64c] text-white hover:bg-[#75a742] disabled:bg-[#403d39] disabled:text-[#989693] shadow-[0_4px_0_0_rgba(0,0,0,0.2)] active:translate-y-[4px] active:shadow-none transition-all"
+                                        className="w-full py-3 rounded-lg font-bold text-lg bg-[#4a7a24] text-white hover:bg-[#3f6a1e] disabled:bg-[#403d39] disabled:text-[#989693] shadow-[0_4px_0_0_rgba(0,0,0,0.2)] active:translate-y-[4px] active:shadow-none transition-all"
                                     >
                                         {iVotedRematch ? (opponentConnected ? 'Waiting for opponent…' : 'Opponent left') : rematchVotes > 0 ? 'Accept Rematch' : 'Rematch (swap colours)'}
                                     </button>
@@ -142,7 +142,7 @@ export const Dice: React.FC = () => {
                             ) : (
                             <button
                                 onClick={() => window.location.reload()}
-                                className="w-full py-3 rounded-lg font-bold text-lg bg-[#81b64c] text-white hover:bg-[#75a742] shadow-[0_4px_0_0_rgba(0,0,0,0.2)] active:translate-y-[4px] active:shadow-none transition-all"
+                                className="w-full py-3 rounded-lg font-bold text-lg bg-[#4a7a24] text-white hover:bg-[#3f6a1e] shadow-[0_4px_0_0_rgba(0,0,0,0.2)] active:translate-y-[4px] active:shadow-none transition-all"
                             >
                                 New Game
                             </button>
