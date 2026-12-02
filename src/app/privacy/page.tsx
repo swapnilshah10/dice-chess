@@ -1,0 +1,49 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { ArticlePage } from '@/components/SiteShell';
+import { PAGES, canonical } from '@/lib/site';
+
+const info = PAGES.find(p => p.path === '/privacy')!;
+export const metadata: Metadata = {
+    title: { absolute: info.title },
+    description: info.description,
+    alternates: { canonical: canonical(info.path) },
+    openGraph: { type: 'article', title: info.title, description: info.description, url: canonical(info.path), siteName: 'Dice Chess', images: ['/opengraph-image'] },
+    twitter: { card: 'summary_large_image', title: info.title, description: info.description, images: ['/opengraph-image'] },
+};
+
+export default function Page() {
+    return (
+        <ArticlePage path={info.path} title={info.title} h1="Privacy policy"
+            intro="What Dice Chess stores in your browser and on its server, in plain language."
+            related={["/about","/faq"]}>
+
+            <p>The short version: Dice Chess has no accounts, no advertising and no analytics. It does not ask for your name, email or location.</p>
+
+            <h2>What is stored in your browser</h2>
+            <ul>
+                <li><b>A game seat token.</b> When you start or join an online game, your browser saves the game code and a random token in local storage so you can rejoin the same seat after a refresh. You can remove it by leaving the game or clearing site data.</li>
+                <li>No cookies are set and no tracking identifiers are created.</li>
+            </ul>
+
+            <h2>What the game server holds</h2>
+            <ul>
+                <li><b>Game state in memory:</b> the board, whose turn it is, the dice, and whether each player is connected. It lives in the server's memory only, is never written to a database, and is deleted two hours after both players have left or whenever the server restarts.</li>
+                <li><b>Your IP address</b> is seen by the network provider that carries the traffic (Cloudflare) and by the server when a connection opens, as with any website. The game does not store it with your games or use it to identify you.</li>
+            </ul>
+
+            <h2>What we do not do</h2>
+            <ul>
+                <li>We do not use analytics, advertising or social tracking scripts.</li>
+                <li>We do not sell or share data, because we do not collect any.</li>
+                <li>We do not show ads.</li>
+            </ul>
+
+            <h2>Children</h2>
+            <p>The game collects no personal information from anyone, including children.</p>
+
+            <h2>Changes and contact</h2>
+            <p>If this policy changes, the date at the bottom of the page will change too. Questions can be raised through an issue on the <a href="https://github.com/swapnilshah10/dice-chess" rel="noopener">GitHub repository</a>.</p>
+        </ArticlePage>
+    );
+}

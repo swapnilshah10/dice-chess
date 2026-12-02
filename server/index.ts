@@ -15,7 +15,7 @@ const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS ?? '').split(',').map(s => 
 // Optional regex so Vercel preview URLs of this project can connect too.
 const ORIGIN_REGEX = process.env.ALLOWED_ORIGIN_REGEX ? new RegExp(process.env.ALLOWED_ORIGIN_REGEX) : null;
 const STATIC_DIR = resolve(process.env.STATIC_DIR ?? join(__dirname, '..', 'out'));
-const MIME: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.json': 'application/json', '.txt': 'text/plain', '.png': 'image/png', '.woff2': 'font/woff2' };
+const MIME: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.json': 'application/json', '.txt': 'text/plain', '.png': 'image/png', '.woff2': 'font/woff2', '.xml': 'application/xml; charset=utf-8' };
 const MAX_ROOMS = 300;
 const ROOM_IDLE_MS = 2 * 60 * 60 * 1000;
 const ROOM_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -230,10 +230,12 @@ const http = createServer((req, res) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') return void res.writeHead(405).end();
     let path = '/';
     try { path = decodeURIComponent((req.url ?? '/').split('?')[0]); } catch { return void res.writeHead(400).end(); }
+    if (path.length > 1 && path.endsWith('/')) { res.writeHead(301, { location: path.slice(0, -1) }); return void res.end(); }
     let file = normalize(join(STATIC_DIR, path === '/' ? 'index.html' : path));
     if (!file.startsWith(STATIC_DIR)) return void res.writeHead(403).end();
-    if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
-    if (!existsSync(file) && existsSync(file + '.html')) file += '.html';
+    // Next export writes /rules as rules.html next to a rules/ directory of payload files: prefer the page.
+    if (existsSync(file + '.html')) file += '.html';
+    else if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
     if (!existsSync(file)) {
         const nf = join(STATIC_DIR, '404.html');
         res.writeHead(404, { 'content-type': 'text/html; charset=utf-8' });
@@ -241,7 +243,7 @@ const http = createServer((req, res) => {
     }
     const immutable = file.includes(`${join(STATIC_DIR, '_next', 'static')}`);
     res.writeHead(200, {
-        'content-type': MIME[extname(file)] ?? 'application/octet-stream',
+        'content-type': file.endsWith('opengraph-image') ? 'image/png' : MIME[extname(file)] ?? 'application/octet-stream',
         'cache-control': immutable ? 'public, max-age=31536000, immutable' : 'no-cache',
         'x-content-type-options': 'nosniff',
     });
