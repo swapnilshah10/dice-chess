@@ -3,11 +3,12 @@
 import React from 'react';
 import { Board } from '@/components/Board';
 import { Dice } from '@/components/Dice';
+import { OnlinePanel } from '@/components/OnlinePanel';
 import { useGameStore } from '@/store/useGameStore';
 import { RotateCcw } from 'lucide-react';
 
 export default function Home() {
-    const { resetGame } = useGameStore();
+    const { resetGame, mode } = useGameStore();
 
     return (
         <main className="min-h-screen bg-[#312e2b] flex flex-col items-center justify-center p-4 font-sans text-[#c3c0bb]">
@@ -31,6 +32,8 @@ export default function Home() {
 
                     {/* Game Controls */}
                     <div className="flex-1 p-6 flex flex-col gap-6">
+                        <OnlinePanel />
+
                         <Dice />
 
                         <div className="bg-[#312e2b] p-4 rounded-lg border border-[#403d39]">
@@ -44,6 +47,7 @@ export default function Home() {
                     </div>
 
                     {/* Sidebar Footer */}
+                    {mode === 'local' && (
                     <div className="p-4 border-t border-[#3d3b39]">
                         <button
                             onClick={resetGame}
@@ -53,6 +57,7 @@ export default function Home() {
                             <span className="font-medium">Reset Board</span>
                         </button>
                     </div>
+                    )}
 
                 </div>
             </div>

@@ -16,6 +16,8 @@ export interface Position {
 
 export type GameStatus = 'rolling' | 'moving' | 'gameover';
 
+export type Connection = 'idle' | 'connecting' | 'online' | 'reconnecting';
+
 export interface GameState {
     board: Board;
     turn: Player;
@@ -25,6 +27,20 @@ export interface GameState {
     selectedPosition: Position | null;
     legalMoves: Position[];
     canMove: boolean;
+    // Online play. mode 'local' = the original hot-seat game on one screen.
+    mode: 'local' | 'online';
+    myColor: Player | null;
+    room: string | null;
+    connection: Connection;
+    opponentConnected: boolean;
+    rematchVotes: number;
+    iVotedRematch: boolean;
+    lastMove: { from: Position; to: Position } | null;
+    netError: string | null;
+    createOnline: () => void;
+    joinOnline: (room: string) => void;
+    leaveOnline: () => void;
+    requestRematch: () => void;
     rollDice: () => void;
     selectPiece: (pos: Position) => void;
     movePiece: (to: Position) => void;
