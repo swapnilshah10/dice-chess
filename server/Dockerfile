@@ -1,5 +1,8 @@
 # Minimal runtime image for the Dice Chess server (serves the static export and /ws).
 FROM node:22-slim
+# Drop package managers and corepack: the runtime never needs them, and an attacker shouldn't get them.
+RUN rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /opt/yarn* /usr/local/bin/yarn* \
+ && apt-get purge -y --auto-remove curl wget 2>/dev/null; rm -rf /var/lib/apt/lists/*
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=5080
 WORKDIR /app
 COPY package.json ./

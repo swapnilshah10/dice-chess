@@ -15,4 +15,16 @@ services:
     mem_limit: 300m
     cpus: 0.5
     pids_limit: 64
+    init: true
+    ipc: private
+    hostname: dice-chess
+    stop_grace_period: 10s
+    ulimits: { nofile: { soft: 4096, hard: 4096 }, core: 0 }
+    networks: [sealed]
     logging: { driver: json-file, options: { max-size: "5m", max-file: "3" } }
+
+networks:
+  sealed:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"   # no outbound internet: the game never needs to call out
