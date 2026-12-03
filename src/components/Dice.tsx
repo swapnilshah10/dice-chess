@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Dices, SkipForward } from 'lucide-react';
 import clsx from 'clsx';
 import { PieceType } from '../types';
+import { inCheck } from '../lib/chessRules';
 
 const PIECE_IMAGES: Record<string, string> = {
     'white-king': '/pieces/w-king.svg',
@@ -115,13 +116,14 @@ export const Dice: React.FC = () => {
 
 /** Game-over overlay; rendered once from Game so it covers the whole screen. */
 export const WinnerModal: React.FC = () => {
-    const { winner, mode, myColor, opponentConnected, iVotedRematch, rematchVotes, requestRematch, leaveOnline } = useGameStore();
+    const { winner, status, reason, mode, myColor, opponentConnected, iVotedRematch, rematchVotes, requestRematch, leaveOnline, resetGame } = useGameStore();
     const online = mode === 'online';
+    const detail = !winner ? (reason ?? 'Draw') : online ? `${winner === myColor ? 'You win' : 'You lose'} · ${reason ?? ''}` : (reason ?? '');
     return (
         <>
         {/* Winner Modal Overlay */}
         <AnimatePresence>
-            {winner && (
+            {status === 'gameover' && (
                 <motion.div
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
@@ -132,11 +134,9 @@ export const WinnerModal: React.FC = () => {
                         animate={{ scale: 1, y: 0 }}
                         className="bg-[#262421] p-8 rounded-xl border border-[#403d39] text-center max-w-sm w-full shadow-2xl"
                     >
-                        <div className="text-6xl mb-4">🏆</div>
-                        <h2 className="text-3xl font-black text-white mb-2">{winner.toUpperCase()} WINS!</h2>
-                        <p className="text-gray-400 mb-6">
-                            {online ? (winner === myColor ? 'You captured the King!' : 'Your King was captured.') : 'The King has been captured.'}
-                        </p>
+                        <div className="text-6xl mb-4">{winner ? '🏆' : '🤝'}</div>
+                        <h2 className="text-3xl font-black text-white mb-2">{winner ? `${winner.toUpperCase()} WINS!` : 'DRAW'}</h2>
+                        <p className="text-gray-400 mb-6">{detail}</p>
                         {online ? (
                             <div className="space-y-3">
                                 <button
@@ -150,7 +150,7 @@ export const WinnerModal: React.FC = () => {
                             </div>
                         ) : (
                         <button
-                            onClick={() => window.location.reload()}
+                            onClick={resetGame}
                             className="w-full py-3 rounded-lg font-bold text-lg bg-[#4a7a24] text-white hover:bg-[#3f6a1e] shadow-[0_4px_0_0_rgba(0,0,0,0.2)] active:translate-y-[4px] active:shadow-none transition-all"
                         >
                             New Game
@@ -166,6 +166,11 @@ export const WinnerModal: React.FC = () => {
 
 /** Mobile-only bottom dock: turn, dice and the Roll / Skip button stay on screen without scrolling. */
 export const DiceDock: React.FC = () => {
+    const variant = useGameStore(s => s.variant);
+    return variant === 'chess' ? <ChessDock /> : <DiceDockInner />;
+};
+
+const DiceDockInner: React.FC = () => {
     const { dice, status, rollDice, turn, winner, canMove, skipTurn, mode, myColor, room, opponentConnected } = useGameStore();
     const [copied, setCopied] = React.useState(false);
     const online = mode === 'online';
@@ -235,6 +240,72 @@ export const DiceDock: React.FC = () => {
                 </div>
             </div>
             {status === 'moving' && !canMove && !winner && myTurn && <p className="text-center text-[#fa7369] font-bold text-xs mt-1.5">No legal moves for this roll</p>}
+        </div>
+    );
+};
+
+function useChessInfo() {
+    const { board, turn, status, mode, myColor, opponentConnected, room, resign } = useGameStore();
+    const online = mode === 'online';
+    const myTurn = !online || turn === myColor;
+    const over = status === 'gameover';
+    const check = !over && inCheck(board, turn);
+    const waiting = online && !over && !opponentConnected;
+    const label = online ? (myTurn ? 'Your move' : "Opponent's move") : turn === 'white' ? "White's move" : "Black's move";
+    const confirmResign = () => { if (window.confirm('Resign this game?')) resign(); };
+    return { online, myTurn, over, check, waiting, label, room, turn, myColor, confirmResign };
+}
+
+/** Desktop sidebar card for normal chess (no dice): whose move, check warning, resign. */
+export const ChessPanel: React.FC = () => {
+    const { over, check, waiting, label, turn, confirmResign, online } = useChessInfo();
+    return (
+        <div className="flex flex-col gap-4 w-full max-w-md bg-[#262421] p-6 rounded-lg shadow-lg border border-[#3d3b39]">
+            <div className="flex items-center gap-3">
+                <div className={clsx('w-8 h-8 rounded-md flex items-center justify-center text-lg font-bold border-2',
+                    turn === 'white' ? 'bg-white text-black border-white' : 'bg-black text-white border-gray-600')}>
+                    {turn === 'white' ? 'W' : 'B'}
+                </div>
+                <span className="text-gray-200 font-bold text-lg">{over ? 'Game over' : label}</span>
+                {check && <span className="ml-auto text-[#fa7369] font-bold text-sm">Check!</span>}
+            </div>
+            {waiting && <p className="text-[#989693] text-sm">Waiting for opponent… share the invite link.</p>}
+            {!over && !waiting && (
+                <button onClick={confirmResign} className="w-full py-3 rounded-lg font-bold text-[#fa7369] border border-[#fa7369]/40 hover:bg-[#fa7369]/10 transition-colors">
+                    Resign
+                </button>
+            )}
+            {!online && !over && <p className="text-xs text-[#989693]">Two players share this screen. Pawns promote to the piece you pick.</p>}
+        </div>
+    );
+};
+
+/** Mobile bottom dock for normal chess. */
+export const ChessDock: React.FC = () => {
+    const { over, check, waiting, label, room, turn, myColor, confirmResign, online } = useChessInfo();
+    const [copied, setCopied] = React.useState(false);
+    const link = typeof window !== 'undefined' && room ? `${window.location.origin}/?room=${room}` : '';
+    const copy = async () => {
+        try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { /* clipboard blocked */ }
+    };
+    return (
+        <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#262421] border-t border-[#3d3b39] px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(0,0,0,0.45)]">
+            <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-2">
+                    <div className={clsx('w-6 h-6 rounded flex items-center justify-center text-xs font-bold border-2',
+                        turn === 'white' ? 'bg-white text-black border-white' : 'bg-black text-white border-gray-600')}>{turn === 'white' ? 'W' : 'B'}</div>
+                    <span className="text-gray-200 font-bold text-sm">{over ? 'Game over' : label}</span>
+                    {check && <span className="text-[#fa7369] font-bold text-sm">Check!</span>}
+                </div>
+                {online && myColor && <span className="text-xs text-[#989693]">You: {myColor === 'white' ? 'White' : 'Black'}</span>}
+            </div>
+            {waiting ? (
+                <button onClick={copy} disabled={!link} className="w-full h-12 rounded-lg font-bold text-base bg-[#4a7a24] text-white disabled:bg-[#403d39] disabled:text-[#989693]">
+                    {link ? (copied ? 'Link copied' : 'Copy invite link') : 'Connecting…'}
+                </button>
+            ) : !over ? (
+                <button onClick={confirmResign} className="w-full h-11 rounded-lg font-bold text-[#fa7369] border border-[#fa7369]/40">Resign</button>
+            ) : null}
         </div>
     );
 };

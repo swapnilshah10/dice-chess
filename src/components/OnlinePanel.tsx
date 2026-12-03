@@ -3,9 +3,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Copy, Check, Users, LogOut } from 'lucide-react';
 import { useGameStore } from '@/store/useGameStore';
+import { timePreset } from '@/lib/constants';
 
 export const OnlinePanel: React.FC = () => {
-    const { mode, room, myColor, connection, opponentConnected, netError, createOnline, joinOnline, leaveOnline } = useGameStore();
+    const { variant, timeId, mode, room, myColor, connection, opponentConnected, netError, createOnline, joinOnline, leaveOnline } = useGameStore();
     const [copied, setCopied] = useState(false);
     const [code, setCode] = useState('');
     const autoJoined = useRef(false);
@@ -60,6 +61,7 @@ export const OnlinePanel: React.FC = () => {
                     {connection === 'online' ? 'Connected' : 'Reconnecting…'}
                 </span>
             </div>
+            <p className="text-xs text-[#989693]">{variant === 'chess' ? 'Normal chess' : 'Dice Chess'} · {timePreset(timeId).id === 'none' ? 'no clock' : timePreset(timeId).label}</p>
             {myColor && (
                 <p className="text-sm text-[#c3c0bb]">You play <b className="text-white">{myColor === 'white' ? 'White' : 'Black'}</b> · opponent {opponentConnected ? <b className="text-[#81b64c]">here</b> : <b className="text-[#fa7369]">not connected</b>}</p>
             )}

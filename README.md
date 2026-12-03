@@ -4,6 +4,8 @@ A unique chess variant where your moves are determined by the roll of the dice. 
 
 **▶ Play free: [dice.silentkillerop.me](https://dice.silentkillerop.me)** · [How to play](https://dice.silentkillerop.me/how-to-play) · [Rules](https://dice.silentkillerop.me/rules) · [Strategy](https://dice.silentkillerop.me/strategy) · [Odds calculator](https://dice.silentkillerop.me/odds-calculator)
 
+Two modes: **Dice Chess** and **Normal chess** (full rules: check, checkmate, castling, en passant, promotion), each untimed or with a clock (1, 3, 5, 10, 15 min, optional increment).
+
 Play on one screen, or click **Play with a friend** to get an invite link and play online (authoritative WebSocket server, no account needed). More games by the same developer: [Atom Reaction](https://atomreaction.silentkillerop.me) · [Ultimate Tic-Tac-Toe](https://ultimatetictactoe.silentkillerop.me) · [Portfolio](https://personal.silentkillerop.me)
 
 ![Dice Chess Screenshot](public/pieces/w-knight.svg)

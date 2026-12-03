@@ -5,6 +5,7 @@ import { useGameStore } from '../store/useGameStore';
 import { Position, PieceType, Player } from '../types';
 import clsx from 'clsx';
 import { motion } from 'framer-motion';
+import { inCheck } from '../lib/chessRules';
 
 // Use filled variants for BOTH sides to achieve "fully filled" look, colored via CSS
 // Use filled variants for BOTH sides to achieve "fully filled" look, colored via CSS
@@ -25,7 +26,12 @@ const PIECE_IMAGES: Record<string, string> = {
 };
 
 export const Board: React.FC = () => {
-    const { board, turn, dice, status, selectedPosition, legalMoves, selectPiece, myColor, mode, lastMove } = useGameStore();
+    const { board, turn, dice, status, selectedPosition, legalMoves, selectPiece, myColor, mode, lastMove, variant, pendingPromotion, choosePromotion, cancelPromotion } = useGameStore();
+    // Normal chess: mark the king of the side to move when it is in check.
+    let checkSq: Position | null = null;
+    if (variant === 'chess' && status !== 'gameover' && inCheck(board, turn)) {
+        for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (board[r][c]?.type === 'king' && board[r][c]?.player === turn) checkSq = { row: r, col: c };
+    }
     // Black sees the board from their own side (rotated 180 degrees).
     const flipped = mode === 'online' && myColor === 'black';
     const order = flipped ? [7, 6, 5, 4, 3, 2, 1, 0] : [0, 1, 2, 3, 4, 5, 6, 7];
@@ -48,7 +54,7 @@ export const Board: React.FC = () => {
     };
 
     return (
-        <div className="select-none">
+        <div className="select-none relative">
             <div className="grid grid-cols-8 border-4 border-[#312e2b] rounded-sm shadow-2xl overflow-hidden">
                 {order.map((r, dr) =>
                     order.map((c, dc) => {
@@ -60,14 +66,14 @@ export const Board: React.FC = () => {
                         const canSelect =
                             status === 'moving' &&
                             piece?.player === turn &&
-                            dice.includes(piece.type);
+                            (variant === 'chess' || dice.includes(piece.type));
 
                         return (
                             <div
                                 key={`${r}-${c}`}
                                 onClick={() => selectPiece({ row: r, col: c })}
                                 className={clsx(
-                                    'w-12 h-12 sm:w-20 sm:h-20 flex items-center justify-center text-5xl sm:text-6xl cursor-pointer relative',
+                                    'w-[min(calc((100vw-2.5rem)/8),5rem)] h-[min(calc((100vw-2.5rem)/8),5rem)] flex items-center justify-center text-5xl sm:text-6xl cursor-pointer relative',
                                     getSquareColor(r, c, isSelected, isLegal, !!lastMove && ((lastMove.from.row === r && lastMove.from.col === c) || (lastMove.to.row === r && lastMove.to.col === c))),
                                     // Hover effect for valid pieces
                                     canSelect && !isSelected && 'hover:ring-[6px] hover:ring-black/10 hover:ring-inset'
@@ -105,6 +111,10 @@ export const Board: React.FC = () => {
                                     </motion.div>
                                 )}
 
+                                {checkSq?.row === r && checkSq?.col === c && (
+                                    <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(circle, rgba(235,64,52,0.85) 0%, rgba(235,64,52,0.45) 45%, rgba(235,64,52,0) 75%)' }} />
+                                )}
+
                                 {/* Legal Move Indicator (Dot) */}
                                 {isLegal && !piece && (
                                     <div className="absolute w-[30%] h-[30%] bg-black/15 rounded-full" />
@@ -119,6 +129,23 @@ export const Board: React.FC = () => {
                     })
                 )}
             </div>
+
+            {pendingPromotion && (
+                <div className="absolute inset-0 z-30 bg-black/70 flex items-center justify-center p-3" role="dialog" aria-label="Choose promotion piece">
+                    <div className="bg-[#262421] border border-[#403d39] rounded-xl p-4 text-center">
+                        <p className="text-white font-bold mb-3">Promote to</p>
+                        <div className="flex gap-2">
+                            {(['queen', 'rook', 'bishop', 'knight'] as const).map(t => (
+                                <button key={t} onClick={() => choosePromotion(t)} aria-label={t}
+                                    className="w-16 h-16 rounded-lg bg-[#eeeed2] hover:bg-[#bbc05c] flex items-center justify-center transition-colors">
+                                    <img src={PIECE_IMAGES[`${turn}-${t}`]} alt={t} className="w-[85%] h-[85%] object-contain" />
+                                </button>
+                            ))}
+                        </div>
+                        <button onClick={cancelPromotion} className="mt-3 text-sm text-[#989693] hover:text-white">Cancel</button>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };

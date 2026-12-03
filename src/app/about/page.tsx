@@ -24,6 +24,9 @@ export default function Page() {
             <h2>Why it exists</h2>
             <p>The game started as a small side project: could a dice roll make chess feel fresh without losing the tactics? It grew from a game you play on one screen into a game you can play with a friend anywhere, just by sharing a link.</p>
 
+            <h2>Normal chess and clocks</h2>
+            <p>Prefer plain chess? Open the game setup and switch from Dice Chess to Normal chess: full rules with check, checkmate, stalemate, castling, en passant and promotion. Both modes can be played untimed or against a clock (1, 3, 5, 10 or 15 minutes, with optional increment), on one screen or online with a friend. In online games the server keeps the time, so nobody can stop their clock.</p>
+
             <h2>How online play works</h2>
             <p>The website you are reading is served by the same small server that runs the games. When you create a game it keeps the board in memory and sends both players every change. The server rolls the dice and validates each move using the same rule code the board uses in your browser, which is why nobody can alter a roll. There is no database and no account system, and games are deleted shortly after both players leave.</p>
 

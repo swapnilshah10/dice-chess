@@ -3,9 +3,10 @@ import { createServer } from 'node:http';
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { extname, join, normalize, resolve } from 'node:path';
 import { randomBytes, randomUUID } from 'node:crypto';
-import { INITIAL_BOARD, SIX_SIDED_DICE } from '../src/lib/constants';
+import { INITIAL_BOARD, SIX_SIDED_DICE, timePreset, TIME_PRESETS } from '../src/lib/constants';
+import { applyMove, findLegalMove, outcome, INITIAL_CASTLING, PROMO_TYPES, type ChessPos } from '../src/lib/chessRules';
 import { hasAnyLegalMoves, isKingMissing, isValidMove } from '../src/lib/gameLogic';
-import type { Board, GameStatus, PieceType, Player, Position } from '../src/types';
+import type { Board, Castling, GameStatus, PieceType, Player, Position, Variant } from '../src/types';
 import type { ClientMsg, RoomSnapshot, ServerMsg } from '../src/lib/protocol';
 
 const PORT = Number(process.env.PORT ?? 5080);
@@ -44,6 +45,15 @@ interface Room {
     seats: Record<Player, Seat | null>;
     rematch: Set<Player>;
     lastActive: number;
+    variant: Variant;
+    timeId: string;
+    castling: Castling;
+    ep: Position | null;
+    halfmove: number;
+    reason: string | null;
+    clockMs: Record<Player, number>;
+    clockActive: Player | null;
+    clockAt: number;
 }
 
 const rooms = new Map<string, Room>();
@@ -78,18 +88,27 @@ function newRoomId(): string {
 }
 
 function freshGame(room: Room) {
-    room.board = TEST_MODE ? testBoard() : cloneBoard(INITIAL_BOARD);
+    room.board = TEST_MODE && room.variant === 'dice' ? testBoard() : cloneBoard(INITIAL_BOARD);
     room.turn = 'white';
     room.dice = [];
-    room.status = 'rolling';
+    room.status = room.variant === 'chess' ? 'moving' : 'rolling';
+    room.castling = { ...INITIAL_CASTLING };
+    room.ep = null;
+    room.halfmove = 0;
+    room.reason = null;
+    const base = timePreset(room.timeId).base * 1000;
+    room.clockMs = { white: base, black: base };
+    room.clockActive = null;
     room.winner = null;
     room.canMove = true;
     room.lastMove = null;
     room.rematch.clear();
 }
 
-function createRoom(): Room {
+function createRoom(variant: Variant, timeId: string): Room {
     const room: Room = {
+        variant, timeId, castling: { ...INITIAL_CASTLING }, ep: null, halfmove: 0, reason: null,
+        clockMs: { white: 0, black: 0 }, clockActive: null, clockAt: 0,
         id: newRoomId(), board: [], turn: 'white', dice: [], status: 'rolling', winner: null,
         canMove: true, lastMove: null, seats: { white: null, black: null }, rematch: new Set(), lastActive: Date.now(),
     };
@@ -107,8 +126,50 @@ function snapshot(room: Room, you: Player): RoomSnapshot {
         room: room.id, you, board: room.board, turn: room.turn, dice: room.dice, status: room.status,
         winner: room.winner, canMove: room.canMove, lastMove: room.lastMove,
         opponentConnected: !!room.seats[other(you)]?.ws, rematchVotes: room.rematch.size,
+        variant: room.variant, timeId: room.timeId, castling: room.castling, ep: room.ep, halfmove: room.halfmove, reason: room.reason,
+        clock: timePreset(room.timeId).base
+            ? { white: Math.max(0, Math.round(clockLeft(room, 'white'))), black: Math.max(0, Math.round(clockLeft(room, 'black'))), active: room.clockActive }
+            : null,
     };
 }
+
+// Clocks: the server owns the time. Only the side to move is running; the increment is added when a turn ends.
+function clockLeft(room: Room, p: Player): number {
+    return room.clockMs[p] - (room.clockActive === p ? Date.now() - room.clockAt : 0);
+}
+function settleClock(room: Room) {
+    if (!room.clockActive) return;
+    const n = Date.now();
+    room.clockMs[room.clockActive] -= n - room.clockAt;
+    room.clockAt = n;
+}
+function startClock(room: Room) {
+    if (timePreset(room.timeId).base && !room.clockActive && !room.winner && room.seats.white && room.seats.black) {
+        room.clockActive = room.turn;
+        room.clockAt = Date.now();
+    }
+}
+function switchClock(room: Room) {
+    if (!room.clockActive) return;
+    settleClock(room);
+    room.clockMs[room.clockActive] += timePreset(room.timeId).inc * 1000;
+    room.clockActive = other(room.clockActive);
+    room.clockAt = Date.now();
+}
+function endGame(room: Room, winner: Player | null, reason: string) {
+    settleClock(room);
+    room.clockActive = null;
+    room.winner = winner;
+    room.reason = reason;
+    room.status = 'gameover';
+    room.dice = [];
+}
+function flagged(room: Room): boolean {
+    if (!room.clockActive || room.winner || clockLeft(room, room.clockActive) > 0) return false;
+    endGame(room, other(room.clockActive), 'Timeout');
+    return true;
+}
+const chessPos = (room: Room): ChessPos => ({ board: room.board, turn: room.turn, castling: room.castling, ep: room.ep, halfmove: room.halfmove });
 
 function broadcast(room: Room) {
     room.lastActive = Date.now();
@@ -126,7 +187,7 @@ function rollFor(room: Room): PieceType[] {
 
 function nextTurn(room: Room) {
     room.turn = other(room.turn);
-    room.status = 'rolling';
+    room.status = room.variant === 'chess' ? 'moving' : 'rolling';
     room.dice = [];
     room.canMove = true;
 }
@@ -135,7 +196,9 @@ function handle(ws: WebSocket, msg: ClientMsg) {
     if (msg.t === 'create') {
         if (clientInfo.has(ws)) return send(ws, { t: 'error', code: 'busy', msg: 'Already in a room' });
         if (rooms.size >= MAX_ROOMS) return send(ws, { t: 'error', code: 'busy', msg: 'Server is full, try later' });
-        const room = createRoom();
+        const variant: Variant = msg.variant === 'chess' ? 'chess' : 'dice';
+        const timeId = TIME_PRESETS.some(t => t.id === msg.time) ? (msg.time as string) : 'none';
+        const room = createRoom(variant, timeId);
         const token = randomUUID();
         room.seats.white = { token, ws };
         clientInfo.set(ws, { room, color: 'white' });
@@ -165,6 +228,7 @@ function handle(ws: WebSocket, msg: ClientMsg) {
         }
         clientInfo.set(ws, { room, color });
         send(ws, { t: 'joined', room: room.id, color, token });
+        startClock(room);
         return broadcast(room);
     }
 
@@ -186,15 +250,24 @@ function handle(ws: WebSocket, msg: ClientMsg) {
                 }
             }
             freshGame(room);
+            startClock(room);
         }
+        return broadcast(room);
+    }
+
+    if (msg.t === 'resign') {
+        if (room.winner || !room.seats.white?.ws || !room.seats.black?.ws) return;
+        if (!flagged(room)) endGame(room, other(color), 'Resignation');
         return broadcast(room);
     }
 
     // Everything below is a turn action: must be your turn, and the game must have two players.
     if (!room.seats.white?.ws || !room.seats.black?.ws) return send(ws, { t: 'error', code: 'illegal', msg: 'Waiting for opponent' });
     if (room.winner || room.turn !== color) return send(ws, { t: 'error', code: 'illegal', msg: 'Not your turn' });
+    if (flagged(room)) return broadcast(room);
 
     if (msg.t === 'roll') {
+        if (room.variant === 'chess') return send(ws, { t: 'error', code: 'illegal', msg: 'No dice in normal chess' });
         if (room.status !== 'rolling') return send(ws, { t: 'error', code: 'illegal', msg: 'Already rolled' });
         room.dice = rollFor(room);
         room.canMove = hasAnyLegalMoves(room.board, room.turn, room.dice);
@@ -203,7 +276,9 @@ function handle(ws: WebSocket, msg: ClientMsg) {
     }
 
     if (msg.t === 'skip') {
+        if (room.variant === 'chess') return send(ws, { t: 'error', code: 'illegal', msg: 'No skipping in normal chess' });
         if (room.status !== 'moving' || room.canMove) return send(ws, { t: 'error', code: 'illegal', msg: 'You have legal moves' });
+        switchClock(room);
         nextTurn(room);
         room.lastMove = null;
         return broadcast(room);
@@ -212,6 +287,17 @@ function handle(ws: WebSocket, msg: ClientMsg) {
     if (msg.t === 'move') {
         if (room.status !== 'moving') return send(ws, { t: 'error', code: 'illegal', msg: 'Roll first' });
         if (!isPos(msg.from) || !isPos(msg.to)) return send(ws, { t: 'error', code: 'bad_request', msg: 'Bad squares' });
+        if (room.variant === 'chess') {
+            const promo = PROMO_TYPES.find(p => p === msg.promo);
+            const m = findLegalMove(chessPos(room), msg.from, msg.to, promo);
+            if (!m) return send(ws, { t: 'error', code: 'illegal', msg: 'Illegal move' });
+            const r = applyMove(chessPos(room), m);
+            room.board = r.pos.board; room.castling = r.pos.castling; room.ep = r.pos.ep; room.halfmove = r.pos.halfmove; room.turn = r.pos.turn;
+            room.lastMove = { from: msg.from, to: msg.to };
+            const o = outcome(r.pos);
+            if (o.over) endGame(room, o.winner, o.reason); else switchClock(room);
+            return broadcast(room);
+        }
         if (!isValidMove(room.board, msg.from, msg.to, room.turn, room.dice)) {
             return send(ws, { t: 'error', code: 'illegal', msg: 'Illegal move' });
         }
@@ -222,10 +308,9 @@ function handle(ws: WebSocket, msg: ClientMsg) {
         room.lastMove = { from: msg.from, to: msg.to };
         const winner = isKingMissing(b);
         if (winner) {
-            room.winner = winner;
-            room.status = 'gameover';
-            room.dice = [];
+            endGame(room, winner, 'King captured');
         } else {
+            switchClock(room);
             nextTurn(room);
         }
         return broadcast(room);
@@ -308,6 +393,11 @@ wss.on('connection', ws => {
         clientInfo.delete(ws);
     });
 });
+
+// Flag-fall: end the game the moment a running clock reaches zero, even if nobody sends anything.
+setInterval(() => {
+    for (const room of rooms.values()) if (room.clockActive && flagged(room)) broadcast(room);
+}, 500);
 
 setInterval(() => {
     const now = Date.now();

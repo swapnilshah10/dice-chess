@@ -14,6 +14,12 @@ export interface Position {
     col: number;
 }
 
+export type Variant = 'dice' | 'chess';
+
+export interface ClockSnap { white: number; black: number; active: Player | null } // ms
+
+export interface Castling { wK: boolean; wQ: boolean; bK: boolean; bQ: boolean }
+
 export type GameStatus = 'rolling' | 'moving' | 'gameover';
 
 export type Connection = 'idle' | 'connecting' | 'online' | 'reconnecting';
@@ -27,6 +33,21 @@ export interface GameState {
     selectedPosition: Position | null;
     legalMoves: Position[];
     canMove: boolean;
+    // Game setup: dice variant or normal chess, and a clock preset (see TIME_PRESETS). Online, these mirror the room.
+    variant: Variant;
+    timeId: string;
+    clock: (ClockSnap & { at: number }) | null; // `at` = local Date.now() when the values were taken
+    castling: Castling;
+    ep: Position | null;
+    halfmove: number;
+    reason: string | null;
+    pendingPromotion: { from: Position; to: Position } | null;
+    setVariant: (v: Variant) => void;
+    setTimeId: (id: string) => void;
+    choosePromotion: (t: 'queen' | 'rook' | 'bishop' | 'knight') => void;
+    cancelPromotion: () => void;
+    resign: () => void;
+    tickClock: () => void;
     // Online play. mode 'local' = the original hot-seat game on one screen.
     mode: 'local' | 'online';
     myColor: Player | null;

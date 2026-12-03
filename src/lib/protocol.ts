@@ -1,11 +1,13 @@
-import { Board, GameStatus, PieceType, Player, Position } from '../types';
+import { Board, Castling, ClockSnap, GameStatus, PieceType, Player, Position, Variant } from '../types';
+import type { PromoType } from './chessRules';
 
 // Messages the browser sends to the server.
 export type ClientMsg =
-    | { t: 'create' }
+    | { t: 'create'; variant?: Variant; time?: string }
     | { t: 'join'; room: string; token?: string }
     | { t: 'roll' }
-    | { t: 'move'; from: Position; to: Position }
+    | { t: 'move'; from: Position; to: Position; promo?: PromoType }
+    | { t: 'resign' }
     | { t: 'skip' }
     | { t: 'rematch' };
 
@@ -22,6 +24,13 @@ export interface RoomSnapshot {
     opponentConnected: boolean;
     rematchVotes: number; // 0..2
     lastMove: { from: Position; to: Position } | null;
+    variant: Variant;
+    timeId: string;
+    clock: ClockSnap | null;
+    castling: Castling;
+    ep: Position | null;
+    halfmove: number;
+    reason: string | null;
 }
 
 export type ServerMsg =

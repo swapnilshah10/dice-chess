@@ -35,3 +35,15 @@ export const DICE_FACES: PieceType[] = ['pawn', 'pawn', 'pawn', 'rook', 'knight'
 // Standard chess pieces: P, R, N, B, Q, K (6 types).
 // A 6-sided die fits perfectly.
 export const SIX_SIDED_DICE: PieceType[] = ['pawn', 'rook', 'knight', 'bishop', 'queen', 'king'];
+
+export interface TimePreset { id: string; label: string; base: number; inc: number } // seconds
+export const TIME_PRESETS: TimePreset[] = [
+    { id: 'none', label: 'No clock', base: 0, inc: 0 },
+    { id: '1+0', label: '1 min', base: 60, inc: 0 },
+    { id: '3+0', label: '3 min', base: 180, inc: 0 },
+    { id: '3+2', label: '3 | 2', base: 180, inc: 2 },
+    { id: '5+0', label: '5 min', base: 300, inc: 0 },
+    { id: '10+0', label: '10 min', base: 600, inc: 0 },
+    { id: '15+10', label: '15 | 10', base: 900, inc: 10 },
+];
+export const timePreset = (id: string): TimePreset => TIME_PRESETS.find(t => t.id === id) ?? TIME_PRESETS[0];

@@ -1,23 +1,50 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Board } from '@/components/Board';
-import { Dice, DiceDock, WinnerModal } from '@/components/Dice';
+import { Dice, ChessPanel, DiceDock, WinnerModal } from '@/components/Dice';
+import { PlayerBar } from '@/components/ClockBar';
+import { GameSetup } from '@/components/GameSetup';
+import { timePreset } from '@/lib/constants';
 import { OnlinePanel } from '@/components/OnlinePanel';
 import { useGameStore } from '@/store/useGameStore';
 import { RotateCcw } from 'lucide-react';
 
 export function Game() {
-    const { resetGame, mode } = useGameStore();
+    const { resetGame, mode, variant, timeId, myColor, clock, tickClock } = useGameStore();
+    // Local hot-seat games count the clock down here; online games are timed by the server.
+    const localRunning = mode === 'local' && !!clock?.active;
+    useEffect(() => {
+        if (!localRunning) return;
+        const id = setInterval(tickClock, 200);
+        return () => clearInterval(id);
+    }, [localRunning, tickClock]);
+    const topColor = mode === 'online' && myColor === 'black' ? 'white' : 'black';
+    const bottomColor = topColor === 'white' ? 'black' : 'white';
 
     return (
         <main id="main" className="min-h-[calc(100vh-56px)] bg-[#312e2b] flex flex-col items-center justify-start lg:justify-center p-3 sm:p-4 pb-44 lg:pb-4 font-sans text-[#c3c0bb]">
 
             <div className="max-w-7xl w-full grid grid-cols-1 lg:grid-cols-[1fr_400px] gap-4 lg:gap-8 items-start">
 
+                {/* Phones: setup stays one tap away without pushing the board down */}
+                {mode === 'local' && (
+                    <details className="lg:hidden w-full bg-[#262421] border border-[#3d3b39] rounded-lg">
+                        <summary className="cursor-pointer list-none px-4 py-3 flex items-center justify-between text-sm font-bold text-[#c3c0bb]">
+                            <span>Game setup: {variant === 'chess' ? 'Normal chess' : 'Dice Chess'} · {timePreset(timeId).id === 'none' ? 'no clock' : timePreset(timeId).label}</span>
+                            <span aria-hidden className="text-[#989693]">▾</span>
+                        </summary>
+                        <div className="px-3 pb-3"><GameSetup /></div>
+                    </details>
+                )}
+
                 {/* Left Column: Board */}
                 <div className="flex flex-col items-center justify-center lg:min-h-[600px]">
-                    <Board />
+                    <div className="flex flex-col gap-2 w-full items-center">
+                        <div className="w-[min(calc(100vw-1.5rem),calc(5rem*8+8px))]"><PlayerBar color={topColor} /></div>
+                        <Board />
+                        <div className="w-[min(calc(100vw-1.5rem),calc(5rem*8+8px))]"><PlayerBar color={bottomColor} /></div>
+                    </div>
                 </div>
 
                 {/* Right Column: Sidebar/Controls */}
@@ -32,16 +59,27 @@ export function Game() {
 
                     {/* Game Controls */}
                     <div className="flex-1 p-6 flex flex-col gap-6">
+                        {mode === 'local' && <div className="hidden lg:block"><GameSetup /></div>}
                         <OnlinePanel />
 
-                        <div className="hidden lg:block"><Dice /></div>
+                        <div className="hidden lg:block">{variant === 'chess' ? <ChessPanel /> : <Dice />}</div>
 
                         <div className="bg-[#312e2b] p-4 rounded-lg border border-[#403d39]">
                             <h2 className="text-white font-bold mb-2 text-sm uppercase tracking-wider">Rules</h2>
                             <ul className="space-y-2 text-sm text-[#989693]">
-                                <li>• Roll 3 dice to unlock pieces.</li>
-                                <li>• Move matching pieces only.</li>
-                                <li>• Capture the King to win immediately.</li>
+                                {variant === 'chess' ? (
+                                    <>
+                                        <li>• Standard chess rules.</li>
+                                        <li>• Checkmate wins; stalemate is a draw.</li>
+                                        <li>• Castling, en passant and promotion are on.</li>
+                                    </>
+                                ) : (
+                                    <>
+                                        <li>• Roll 3 dice to unlock pieces.</li>
+                                        <li>• Move matching pieces only.</li>
+                                        <li>• Capture the King to win immediately.</li>
+                                    </>
+                                )}
                             </ul>
                         </div>
                     </div>

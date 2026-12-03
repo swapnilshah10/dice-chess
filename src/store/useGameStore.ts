@@ -1,28 +1,114 @@
 import { create } from 'zustand';
-import { GameState, Position, PieceType } from '../types';
-import { INITIAL_BOARD, SIX_SIDED_DICE } from '../lib/constants';
+import { GameState, Player, Position, PieceType, Variant } from '../types';
+import { INITIAL_BOARD, SIX_SIDED_DICE, timePreset } from '../lib/constants';
 import { getLegalMoves, isKingMissing, hasAnyLegalMoves } from '../lib/gameLogic';
+import { applyMove, findLegalMove, INITIAL_CASTLING, legalMovesFrom, needsPromotion, outcome, type ChessPos } from '../lib/chessRules';
 import * as net from '../lib/online';
 import type { ServerMsg } from '../lib/protocol';
 
-const LOCAL_RESET = {
-    board: INITIAL_BOARD,
-    turn: 'white' as const,
-    dice: [] as PieceType[],
-    status: 'rolling' as const,
-    winner: null,
-    selectedPosition: null,
-    legalMoves: [] as Position[],
-    canMove: true,
+const other = (p: Player): Player => (p === 'white' ? 'black' : 'white');
+
+// Fresh local game for a variant + clock preset. Normal chess has no rolling phase, so it starts in 'moving'.
+const localReset = (variant: Variant, timeId: string) => {
+    const base = timePreset(timeId).base * 1000;
+    return {
+        board: INITIAL_BOARD,
+        turn: 'white' as Player,
+        dice: [] as PieceType[],
+        status: (variant === 'chess' ? 'moving' : 'rolling') as 'moving' | 'rolling',
+        winner: null as Player | null,
+        selectedPosition: null as Position | null,
+        legalMoves: [] as Position[],
+        canMove: true,
+        castling: { ...INITIAL_CASTLING },
+        ep: null as Position | null,
+        halfmove: 0,
+        reason: null as string | null,
+        pendingPromotion: null as { from: Position; to: Position } | null,
+        lastMove: null as { from: Position; to: Position } | null,
+        clock: base ? { white: base, black: base, active: null as Player | null, at: Date.now() } : null,
+    };
 };
+const chessPosOf = (s: { board: GameState['board']; turn: Player; castling: GameState['castling']; ep: Position | null; halfmove: number }): ChessPos =>
+    ({ board: s.board, turn: s.turn, castling: s.castling, ep: s.ep, halfmove: s.halfmove });
 const ONLINE_RESET = {
     mode: 'local' as const, myColor: null, room: null, connection: 'idle' as const,
-    opponentConnected: false, rematchVotes: 0, iVotedRematch: false, lastMove: null, netError: null,
+    opponentConnected: false, rematchVotes: 0, iVotedRematch: false, netError: null,
 };
 
 export const useGameStore = create<GameState>((set, get) => {
+    // Local clock helpers (online, the server owns the clock).
+    const startLocalClock = () => {
+        const { mode, clock } = get();
+        if (mode === 'local' && clock && !clock.active) set({ clock: { ...clock, active: get().turn, at: Date.now() } });
+    };
+    // End of a local turn: charge the mover, add the increment, hand the clock to the other side.
+    const switchLocalClock = (): GameState['clock'] => {
+        const { clock, timeId } = get();
+        if (!clock) return null;
+        const now = Date.now();
+        const c = { ...clock };
+        if (c.active) { c[c.active] = c[c.active] - (now - c.at) + timePreset(timeId).inc * 1000; }
+        c.active = c.active ? other(c.active) : null;
+        c.at = now;
+        return c;
+    };
+    const stopLocalClock = (): GameState['clock'] => {
+        const { clock } = get();
+        if (!clock) return null;
+        const now = Date.now();
+        const c = { ...clock };
+        if (c.active) c[c.active] = Math.max(0, c[c.active] - (now - c.at));
+        return { ...c, active: null, at: now };
+    };
+    const highlightMoves = (pos: Position): Position[] => {
+        const s = get();
+        return s.variant === 'chess' ? legalMovesFrom(chessPosOf(s), pos) : getLegalMoves(s.board, pos, s.turn, s.dice);
+    };
+    const canPick = (pos: Position): boolean => {
+        const s = get();
+        const piece = s.board[pos.row][pos.col];
+        return !!piece && piece.player === s.turn && (s.variant === 'chess' || s.dice.includes(piece.type));
+    };
+
+    // Plays a move that the UI has already validated (promotion piece chosen if needed).
+    const executeMove = (from: Position, to: Position, promo?: 'queen' | 'rook' | 'bishop' | 'knight') => {
+        const s = get();
+        if (s.mode === 'online') {
+            net.send({ t: 'move', from, to, ...(promo ? { promo } : {}) });
+            set({ selectedPosition: null, legalMoves: [], pendingPromotion: null });
+            return;
+        }
+        if (s.variant === 'chess') {
+            const m = findLegalMove(chessPosOf(s), from, to, promo);
+            if (!m) return;
+            const r = applyMove(chessPosOf(s), m);
+            const o = outcome(r.pos);
+            set({
+                board: r.pos.board, turn: r.pos.turn, castling: r.pos.castling, ep: r.pos.ep, halfmove: r.pos.halfmove,
+                lastMove: { from, to }, selectedPosition: null, legalMoves: [], pendingPromotion: null,
+                ...(o.over
+                    ? { status: 'gameover' as const, winner: o.winner, reason: o.reason, clock: stopLocalClock() }
+                    : { clock: switchLocalClock() }),
+            });
+            return;
+        }
+        const newBoard = s.board.map(row => [...row]);
+        newBoard[to.row][to.col] = newBoard[from.row][from.col];
+        newBoard[from.row][from.col] = null;
+        const winner = isKingMissing(newBoard);
+        if (winner) {
+            set({ board: newBoard, winner, reason: 'King captured', status: 'gameover', lastMove: { from, to }, selectedPosition: null, legalMoves: [], clock: stopLocalClock() });
+            return;
+        }
+        set({
+            board: newBoard, turn: other(s.turn), status: 'rolling', dice: [], lastMove: { from, to },
+            selectedPosition: null, legalMoves: [], canMove: true, clock: switchLocalClock(),
+        });
+    };
+
     const startNet = (hello: Parameters<typeof net.connect>[1], room: string | null) => {
-        set({ ...LOCAL_RESET, ...ONLINE_RESET, mode: 'online', room, connection: 'connecting' });
+        set({ ...localReset(get().variant, get().timeId), ...ONLINE_RESET, mode: 'online', room, connection: 'connecting' });
         net.connect({
             onStatus: st => {
                 if (st === 'open') set({ connection: 'online' });
@@ -40,13 +126,15 @@ export const useGameStore = create<GameState>((set, get) => {
                     set(s => ({
                         board: x.board, turn: x.turn, dice: x.dice, status: x.status, winner: x.winner, canMove: x.canMove,
                         opponentConnected: x.opponentConnected, rematchVotes: x.rematchVotes, lastMove: x.lastMove,
+                        variant: x.variant, timeId: x.timeId, castling: x.castling, ep: x.ep, halfmove: x.halfmove, reason: x.reason,
+                        clock: x.clock ? { ...x.clock, at: Date.now() } : null, pendingPromotion: null,
                         iVotedRematch: x.status === 'gameover' ? s.iVotedRematch : false,
                         selectedPosition: null, legalMoves: [],
                     }));
                 } else if (m.t === 'error') {
                     if (m.code === 'no_room' || m.code === 'full') {
                         net.disconnect();
-                        set({ ...LOCAL_RESET, ...ONLINE_RESET, mode: 'online', netError: m.msg });
+                        set({ ...localReset(get().variant, get().timeId), ...ONLINE_RESET, mode: 'online', netError: m.msg });
                     } else {
                         set({ netError: m.msg });
                         setTimeout(() => set(s => (s.netError === m.msg ? { netError: null } : {})), 2500);
@@ -57,10 +145,34 @@ export const useGameStore = create<GameState>((set, get) => {
     };
 
     return {
-    ...LOCAL_RESET,
+    variant: 'dice' as Variant,
+    timeId: 'none',
+    ...localReset('dice', 'none'),
     ...ONLINE_RESET,
 
-    createOnline: () => startNet({ t: 'create' }, null),
+    setVariant: (v: Variant) => { if (get().mode === 'local') set({ variant: v, ...localReset(v, get().timeId) }); },
+    setTimeId: (id: string) => { if (get().mode === 'local') set({ timeId: id, ...localReset(get().variant, id) }); },
+    choosePromotion: t => { const p = get().pendingPromotion; if (p) executeMove(p.from, p.to, t); },
+    cancelPromotion: () => set({ pendingPromotion: null }),
+    resign: () => {
+        const s = get();
+        if (s.status === 'gameover') return;
+        if (s.mode === 'online') { net.send({ t: 'resign' }); return; }
+        set({ status: 'gameover', winner: other(s.turn), reason: 'Resignation', selectedPosition: null, legalMoves: [], pendingPromotion: null, clock: stopLocalClock() });
+    },
+    tickClock: () => {
+        const s = get();
+        if (s.mode !== 'local' || !s.clock?.active || s.status === 'gameover') return;
+        const left = s.clock[s.clock.active] - (Date.now() - s.clock.at);
+        if (left > 0) return;
+        const loser = s.clock.active;
+        set({
+            status: 'gameover', winner: other(loser), reason: 'Timeout', selectedPosition: null, legalMoves: [], pendingPromotion: null,
+            clock: { ...s.clock, [loser]: 0, active: null, at: Date.now() },
+        });
+    },
+
+    createOnline: () => startNet({ t: 'create', variant: get().variant, time: get().timeId }, null),
     joinOnline: (room: string) => {
         const saved = net.loadSession(room);
         startNet({ t: 'join', room, token: saved?.token }, room);
@@ -69,18 +181,9 @@ export const useGameStore = create<GameState>((set, get) => {
         net.disconnect();
         net.clearSession();
         try { window.history.replaceState(null, '', window.location.pathname); } catch { /* ignore */ }
-        set({ ...LOCAL_RESET, ...ONLINE_RESET });
+        set({ ...localReset(get().variant, get().timeId), ...ONLINE_RESET });
     },
     requestRematch: () => { net.send({ t: 'rematch' }); set({ iVotedRematch: true }); },
-
-    board: INITIAL_BOARD,
-    turn: 'white',
-    dice: [],
-    status: 'rolling',
-    winner: null,
-    selectedPosition: null,
-    legalMoves: [],
-    canMove: true,
 
     rollDice: () => {
         const { status, board, turn, mode, myColor } = get();
@@ -88,7 +191,8 @@ export const useGameStore = create<GameState>((set, get) => {
             if (status === 'rolling' && turn === myColor) net.send({ t: 'roll' });
             return;
         }
-        if (status !== 'rolling') return;
+        if (status !== 'rolling' || get().variant === 'chess') return;
+        startLocalClock();
 
         // Smart Dice: Only roll pieces that exist on the board for the current player
         const availableTypes = new Set<PieceType>();
@@ -116,9 +220,10 @@ export const useGameStore = create<GameState>((set, get) => {
     },
 
     selectPiece: (pos: Position) => {
-        const { board, turn, dice, status, selectedPosition, mode, myColor } = get();
-        if (status !== 'moving') return;
+        const { board, turn, status, selectedPosition, mode, myColor, pendingPromotion } = get();
+        if (status !== 'moving' || pendingPromotion) return;
         if (mode === 'online' && turn !== myColor) return;
+        startLocalClock();
 
         // If clicking same piece, deselect
         if (selectedPosition && selectedPosition.row === pos.row && selectedPosition.col === pos.col) {
@@ -126,63 +231,29 @@ export const useGameStore = create<GameState>((set, get) => {
             return;
         }
 
-        const piece = board[pos.row][pos.col];
-
-        // If clicking empty square or enemy piece (while not selecting), ignore
         if (!selectedPosition) {
-            if (!piece || piece.player !== turn) return;
-            if (!dice.includes(piece.type)) return; // Must match dice
-
-            const moves = getLegalMoves(board, pos, turn, dice);
-            set({ selectedPosition: pos, legalMoves: moves });
+            if (!canPick(pos)) return; // empty square, enemy piece, or a piece the dice did not unlock
+            set({ selectedPosition: pos, legalMoves: highlightMoves(pos) });
         } else {
-            // Attempting to move
             const isLegal = get().legalMoves.some(m => m.row === pos.row && m.col === pos.col);
             if (isLegal) {
                 get().movePiece(pos);
+            } else if (board[pos.row][pos.col] && canPick(pos)) {
+                set({ selectedPosition: pos, legalMoves: highlightMoves(pos) }); // switch to another own piece
             } else {
-                // If clicked another own piece, select it instead
-                if (piece && piece.player === turn && dice.includes(piece.type)) {
-                    const moves = getLegalMoves(board, pos, turn, dice);
-                    set({ selectedPosition: pos, legalMoves: moves });
-                } else {
-                    set({ selectedPosition: null, legalMoves: [] });
-                }
+                set({ selectedPosition: null, legalMoves: [] });
             }
         }
     },
 
     movePiece: (to: Position) => {
-        const { board, selectedPosition, turn, mode } = get();
+        const { board, selectedPosition, variant } = get();
         if (!selectedPosition) return;
-        if (mode === 'online') {
-            net.send({ t: 'move', from: selectedPosition, to });
-            set({ selectedPosition: null, legalMoves: [] });
+        if (variant === 'chess' && needsPromotion(board, selectedPosition, to)) {
+            set({ pendingPromotion: { from: selectedPosition, to }, selectedPosition: null, legalMoves: [] });
             return;
         }
-
-        const newBoard = board.map(row => [...row]);
-        const piece = newBoard[selectedPosition.row][selectedPosition.col];
-        newBoard[to.row][to.col] = piece;
-        newBoard[selectedPosition.row][selectedPosition.col] = null;
-
-        // Check win condition
-        const winner = isKingMissing(newBoard);
-        if (winner) {
-            set({ board: newBoard, winner, status: 'gameover', selectedPosition: null, legalMoves: [] });
-            return;
-        }
-
-        // Switch turn
-        set({
-            board: newBoard,
-            turn: turn === 'white' ? 'black' : 'white',
-            status: 'rolling',
-            dice: [],
-            selectedPosition: null,
-            legalMoves: [],
-            canMove: true,
-        });
+        executeMove(selectedPosition, to);
     },
 
     skipTurn: () => {
@@ -191,6 +262,7 @@ export const useGameStore = create<GameState>((set, get) => {
             if (turn === myColor && status === 'moving' && !canMove) net.send({ t: 'skip' });
             return;
         }
+        if (get().variant === 'chess') return;
         set({
             turn: turn === 'white' ? 'black' : 'white',
             status: 'rolling',
@@ -198,12 +270,14 @@ export const useGameStore = create<GameState>((set, get) => {
             selectedPosition: null,
             legalMoves: [],
             canMove: true,
+            lastMove: null,
+            clock: switchLocalClock(),
         });
     },
 
     resetGame: () => {
         if (get().mode === 'online') return;
-        set({ ...LOCAL_RESET });
+        set({ ...localReset(get().variant, get().timeId) });
     },
     };
 });
