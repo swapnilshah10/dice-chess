@@ -1,0 +1,18 @@
+services:
+  dice-chess:
+    build: { context: ., dockerfile: server/Dockerfile }
+    image: dice-chess:latest
+    container_name: dice-chess
+    restart: unless-stopped
+    ports: ["127.0.0.1:5080:5080"]   # loopback only; Cloudflare tunnel is the sole way in
+    environment:
+      ALLOWED_ORIGINS: https://dice.silentkillerop.me
+    read_only: true
+    tmpfs: ["/tmp:size=16m,noexec,nosuid"]
+    user: "65534:65534"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 300m
+    cpus: 0.5
+    pids_limit: 64
+    logging: { driver: json-file, options: { max-size: "5m", max-file: "3" } }

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs as the unprivileged, sandboxed `dicechess` user from root-owned /opt/dice-chess (staged via ~/dice-chess-server).
+# Runs as a locked-down Docker container (read-only fs, no caps, non-root, loopback-only port), built on the VM from ~/dice-chess-server.
 # Deploys the game server to the Oracle VM (systemd unit dice-chess.service, Node in ~/nodejs, 127.0.0.1:5080).
 # Ships server/, the shared rules (src/lib, src/types) and the static frontend export (out/); the server serves both the site and /ws.
 set -euo pipefail
@@ -10,5 +10,5 @@ rsync -az --delete -e "$SSH" --exclude 'smoke.ts' --exclude 'fullgame.ts' --excl
 npx next build >/dev/null
 rsync -az --delete -e "$SSH" out/ "$VM:$DEST/out/"
 rsync -az --delete -e "$SSH" src/lib src/types "$VM:$DEST/src/"
-$SSH "$VM" "cd $DEST && printf '{\"name\":\"dice-chess-server\",\"private\":true,\"dependencies\":{\"ws\":\"$(node -p "require('./package.json').dependencies.ws")\",\"tsx\":\"$(node -p "require('./package.json').dependencies.tsx")\"}}' > package.json && PATH=\$HOME/nodejs/bin:\$PATH npm install --omit=dev --no-audit --no-fund 2>&1 | tail -2 && sudo rsync -a --delete --exclude node ~/$DEST/ /opt/dice-chess/ && sudo chown -R root:root /opt/dice-chess && sudo chmod -R go-w,a+rX /opt/dice-chess && sudo systemctl restart dice-chess && sleep 2 && curl -fsS http://127.0.0.1:5080/health"
+$SSH "$VM" "cd $DEST && printf '{\"name\":\"dice-chess-server\",\"private\":true,\"dependencies\":{\"ws\":\"$(node -p "require('./package.json').dependencies.ws")\",\"tsx\":\"$(node -p "require('./package.json').dependencies.tsx")\"}}' > package.json && PATH=\$HOME/nodejs/bin:\$PATH npm install --omit=dev --no-audit --no-fund 2>&1 | tail -2 && for i in 1 2 3; do docker compose -f server/docker-compose.yml --project-directory . build 2>&1 | tail -2 && break; sleep 5; done && { sudo systemctl disable --now dice-chess 2>/dev/null; docker compose -f server/docker-compose.yml --project-directory . up -d 2>&1 | tail -2; } && sleep 2 && curl -fsS http://127.0.0.1:5080/health"
 echo
