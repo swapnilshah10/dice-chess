@@ -3,6 +3,7 @@ import { GameState, Player, Position, PieceType, Variant } from '../types';
 import { INITIAL_BOARD, SIX_SIDED_DICE, timePreset } from '../lib/constants';
 import { getLegalMoves, isKingMissing, hasAnyLegalMoves } from '../lib/gameLogic';
 import { applyMove, findLegalMove, INITIAL_CASTLING, legalMovesFrom, needsPromotion, outcome, type ChessPos } from '../lib/chessRules';
+import { takebackSteps, undoState, type MoveRec } from '../lib/history';
 import * as net from '../lib/online';
 import type { ServerMsg } from '../lib/protocol';
 
@@ -25,6 +26,9 @@ const localReset = (variant: Variant, timeId: string) => {
         halfmove: 0,
         reason: null as string | null,
         pendingPromotion: null as { from: Position; to: Position } | null,
+        moves: [] as MoveRec[],
+        takeback: null as Player | null,
+        viewIndex: null as number | null,
         lastMove: null as { from: Position; to: Position } | null,
         clock: base ? { white: base, black: base, active: null as Player | null, at: Date.now() } : null,
     };
@@ -85,6 +89,7 @@ export const useGameStore = create<GameState>((set, get) => {
             const r = applyMove(chessPosOf(s), m);
             const o = outcome(r.pos);
             set({
+                moves: [...s.moves, { c: s.turn, f: from, t: to, ...(m.promo ? { pr: m.promo } : {}), d: [] }], viewIndex: null,
                 board: r.pos.board, turn: r.pos.turn, castling: r.pos.castling, ep: r.pos.ep, halfmove: r.pos.halfmove,
                 lastMove: { from, to }, selectedPosition: null, legalMoves: [], pendingPromotion: null,
                 ...(o.over
@@ -98,10 +103,11 @@ export const useGameStore = create<GameState>((set, get) => {
         newBoard[from.row][from.col] = null;
         const winner = isKingMissing(newBoard);
         if (winner) {
-            set({ board: newBoard, winner, reason: 'King captured', status: 'gameover', lastMove: { from, to }, selectedPosition: null, legalMoves: [], clock: stopLocalClock() });
+            set({ moves: [...s.moves, { c: s.turn, f: from, t: to, d: [...s.dice] }], viewIndex: null, board: newBoard, winner, reason: 'King captured', status: 'gameover', lastMove: { from, to }, selectedPosition: null, legalMoves: [], clock: stopLocalClock() });
             return;
         }
         set({
+            moves: [...s.moves, { c: s.turn, f: from, t: to, d: [...s.dice] }], viewIndex: null,
             board: newBoard, turn: other(s.turn), status: 'rolling', dice: [], lastMove: { from, to },
             selectedPosition: null, legalMoves: [], canMove: true, clock: switchLocalClock(),
         });
@@ -128,6 +134,8 @@ export const useGameStore = create<GameState>((set, get) => {
                         opponentConnected: x.opponentConnected, rematchVotes: x.rematchVotes, lastMove: x.lastMove,
                         variant: x.variant, timeId: x.timeId, castling: x.castling, ep: x.ep, halfmove: x.halfmove, reason: x.reason,
                         clock: x.clock ? { ...x.clock, at: Date.now() } : null, pendingPromotion: null,
+                        moves: x.moves, takeback: x.takeback,
+                        viewIndex: s.viewIndex !== null && s.viewIndex < x.moves.length ? s.viewIndex : null,
                         iVotedRematch: x.status === 'gameover' ? s.iVotedRematch : false,
                         selectedPosition: null, legalMoves: [],
                     }));
@@ -186,6 +194,7 @@ export const useGameStore = create<GameState>((set, get) => {
     requestRematch: () => { net.send({ t: 'rematch' }); set({ iVotedRematch: true }); },
 
     rollDice: () => {
+        if (get().viewIndex !== null) set({ viewIndex: null });
         const { status, board, turn, mode, myColor } = get();
         if (mode === 'online') {
             if (status === 'rolling' && turn === myColor) net.send({ t: 'roll' });
@@ -221,6 +230,7 @@ export const useGameStore = create<GameState>((set, get) => {
 
     selectPiece: (pos: Position) => {
         const { board, turn, status, selectedPosition, mode, myColor, pendingPromotion } = get();
+        if (get().viewIndex !== null) { set({ viewIndex: null }); return; } // a tap on the board while browsing history returns to the live game
         if (status !== 'moving' || pendingPromotion) return;
         if (mode === 'online' && turn !== myColor) return;
         startLocalClock();
@@ -264,6 +274,7 @@ export const useGameStore = create<GameState>((set, get) => {
         }
         if (get().variant === 'chess') return;
         set({
+            moves: [...get().moves, { c: turn, sk: true, d: [...get().dice] }], viewIndex: null,
             turn: turn === 'white' ? 'black' : 'white',
             status: 'rolling',
             dice: [],
@@ -273,6 +284,36 @@ export const useGameStore = create<GameState>((set, get) => {
             lastMove: null,
             clock: switchLocalClock(),
         });
+    },
+
+    requestTakeback: () => {
+        const s = get();
+        if (s.status === 'gameover') return;
+        if (s.mode === 'online') {
+            if (s.myColor && !s.takeback && takebackSteps(s.moves, s.myColor)) net.send({ t: 'takeback' });
+            return;
+        }
+        // Hot-seat: both players are at the same screen, so the last move is simply undone.
+        if (!takebackSteps(s.moves, other(s.turn))) return;
+        const u = undoState(s.variant, INITIAL_BOARD, s.moves, 1);
+        const wasRunning = !!s.clock?.active;
+        const stopped = stopLocalClock(); // charge the elapsed time, then hand the clock to the player who is back on move
+        set({
+            ...u, selectedPosition: null, legalMoves: [], pendingPromotion: null, reason: null, viewIndex: null,
+            clock: stopped ? { ...stopped, active: wasRunning ? u.turn : null } : null,
+        });
+    },
+    cancelTakeback: () => { if (get().mode === 'online') net.send({ t: 'takeback_cancel' }); },
+    answerTakeback: (ok: boolean) => { if (get().mode === 'online') net.send({ t: 'takeback_answer', ok }); },
+    setView: (i: number | null) => {
+        const n = get().moves.length;
+        set({ viewIndex: i === null || i >= n ? null : Math.max(0, i) });
+    },
+    stepView: (delta: number) => {
+        const { moves, viewIndex } = get();
+        const cur = viewIndex ?? moves.length;
+        const next = Math.max(0, Math.min(moves.length, cur + delta));
+        set({ viewIndex: next >= moves.length ? null : next });
     },
 
     resetGame: () => {

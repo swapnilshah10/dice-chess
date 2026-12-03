@@ -1,5 +1,6 @@
 import { Board, Castling, ClockSnap, GameStatus, PieceType, Player, Position, Variant } from '../types';
 import type { PromoType } from './chessRules';
+import type { MoveRec } from './history';
 
 // Messages the browser sends to the server.
 export type ClientMsg =
@@ -9,7 +10,10 @@ export type ClientMsg =
     | { t: 'move'; from: Position; to: Position; promo?: PromoType }
     | { t: 'resign' }
     | { t: 'skip' }
-    | { t: 'rematch' };
+    | { t: 'rematch' }
+    | { t: 'takeback' }                       // ask the opponent to undo your last move
+    | { t: 'takeback_answer'; ok: boolean }   // opponent accepts or declines
+    | { t: 'takeback_cancel' };
 
 // Authoritative game snapshot. The server is the only thing that rolls dice or applies moves.
 export interface RoomSnapshot {
@@ -31,6 +35,8 @@ export interface RoomSnapshot {
     ep: Position | null;
     halfmove: number;
     reason: string | null;
+    moves: MoveRec[];
+    takeback: Player | null; // who has an open takeback request
 }
 
 export type ServerMsg =

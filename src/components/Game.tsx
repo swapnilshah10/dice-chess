@@ -3,6 +3,7 @@
 import React, { useEffect } from 'react';
 import { Board } from '@/components/Board';
 import { DiceDock, WinnerModal } from '@/components/Dice';
+import { MoveList } from '@/components/MoveList';
 import { PlayerBar } from '@/components/ClockBar';
 import { GameSetup } from '@/components/GameSetup';
 import { timePreset } from '@/lib/constants';
@@ -11,7 +12,7 @@ import { useGameStore } from '@/store/useGameStore';
 import { RotateCcw } from 'lucide-react';
 
 export function Game() {
-    const { resetGame, mode, variant, timeId, myColor, clock, tickClock } = useGameStore();
+    const { resetGame, mode, variant, timeId, myColor, clock, tickClock, stepView, setView } = useGameStore();
     // Local hot-seat games count the clock down here; online games are timed by the server.
     const localRunning = mode === 'local' && !!clock?.active;
     useEffect(() => {
@@ -19,11 +20,24 @@ export function Game() {
         const id = setInterval(tickClock, 200);
         return () => clearInterval(id);
     }, [localRunning, tickClock]);
+    // Arrow keys browse the move history; Home/End jump to the start / the live position.
+    useEffect(() => {
+        const onKey = (e: KeyboardEvent) => {
+            const t = e.target as HTMLElement | null;
+            if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+            if (e.key === 'ArrowLeft') { e.preventDefault(); stepView(-1); }
+            else if (e.key === 'ArrowRight') { e.preventDefault(); stepView(1); }
+            else if (e.key === 'Home') { e.preventDefault(); setView(0); }
+            else if (e.key === 'End') { e.preventDefault(); setView(null); }
+        };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [stepView, setView]);
     const topColor = mode === 'online' && myColor === 'black' ? 'white' : 'black';
     const bottomColor = topColor === 'white' ? 'black' : 'white';
 
     return (
-        <main id="main" className="min-h-[calc(100vh-56px)] bg-[#312e2b] flex flex-col items-center justify-start lg:justify-center p-3 sm:p-4 pb-44 font-sans text-[#c3c0bb]">
+        <main id="main" className="min-h-[calc(100vh-56px)] bg-[#312e2b] flex flex-col items-center justify-start lg:justify-center p-3 sm:p-4 pb-56 font-sans text-[#c3c0bb]">
 
             <div className="max-w-7xl w-full grid grid-cols-1 lg:grid-cols-[1fr_400px] gap-4 lg:gap-8 items-start">
 
@@ -61,6 +75,8 @@ export function Game() {
                     <div className="flex-1 p-6 flex flex-col gap-6">
                         {mode === 'local' && <div className="hidden lg:block"><GameSetup /></div>}
                         <OnlinePanel />
+
+                        <MoveList />
 
                         <div className="bg-[#312e2b] p-4 rounded-lg border border-[#403d39]">
                             <h2 className="text-white font-bold mb-2 text-sm uppercase tracking-wider">Rules</h2>

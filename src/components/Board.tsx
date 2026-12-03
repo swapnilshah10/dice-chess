@@ -6,6 +6,8 @@ import { Position, PieceType, Player } from '../types';
 import clsx from 'clsx';
 import { motion } from 'framer-motion';
 import { inCheck } from '../lib/chessRules';
+import { INITIAL_BOARD } from '../lib/constants';
+import { replay } from '../lib/history';
 
 // Use filled variants for BOTH sides to achieve "fully filled" look, colored via CSS
 // Use filled variants for BOTH sides to achieve "fully filled" look, colored via CSS
@@ -26,10 +28,21 @@ const PIECE_IMAGES: Record<string, string> = {
 };
 
 export const Board: React.FC = () => {
-    const { board, turn, dice, status, selectedPosition, legalMoves, selectPiece, myColor, mode, lastMove, variant, pendingPromotion, choosePromotion, cancelPromotion } = useGameStore();
+    const { board: liveBoard, turn: liveTurn, dice, status: liveStatus, selectedPosition: liveSel, legalMoves: liveLegal, selectPiece, myColor, mode, lastMove: liveLast, variant, pendingPromotion, choosePromotion, cancelPromotion, moves, viewIndex } = useGameStore();
+    // Browsing history: show the replayed position, read-only (no selection, dots or live-only highlights).
+    const viewing = viewIndex !== null;
+    const steps = React.useMemo(() => (viewing ? replay(variant, INITIAL_BOARD, moves) : null), [viewing, variant, moves]);
+    const at = viewing && steps ? steps[Math.min(viewIndex, steps.length - 1)] : null;
+    const rec = viewing && viewIndex > 0 ? moves[viewIndex - 1] : null;
+    const board = at ? at.board : liveBoard;
+    const turn = at ? at.turn : liveTurn;
+    const status = viewing ? 'rolling' : liveStatus;
+    const selectedPosition = viewing ? null : liveSel;
+    const legalMoves = viewing ? [] : liveLegal;
+    const lastMove = viewing ? (rec && !rec.sk && rec.f && rec.t ? { from: rec.f, to: rec.t } : null) : liveLast;
     // Normal chess: mark the king of the side to move when it is in check.
     let checkSq: Position | null = null;
-    if (variant === 'chess' && status !== 'gameover' && inCheck(board, turn)) {
+    if (variant === 'chess' && (viewing ? !!at?.check : status !== 'gameover') && inCheck(board, turn)) {
         for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (board[r][c]?.type === 'king' && board[r][c]?.player === turn) checkSq = { row: r, col: c };
     }
     // Black sees the board from their own side (rotated 180 degrees).

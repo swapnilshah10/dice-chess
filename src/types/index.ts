@@ -1,3 +1,5 @@
+import type { MoveRec } from '../lib/history';
+
 export type Player = 'white' | 'black';
 
 export type PieceType = 'pawn' | 'rook' | 'knight' | 'bishop' | 'queen' | 'king';
@@ -42,6 +44,15 @@ export interface GameState {
     halfmove: number;
     reason: string | null;
     pendingPromotion: { from: Position; to: Position } | null;
+    // Move history (everything else is replayed from it), the open takeback request, and which past position is on screen (null = live).
+    moves: MoveRec[];
+    takeback: Player | null;
+    viewIndex: number | null;
+    requestTakeback: () => void;
+    cancelTakeback: () => void;
+    answerTakeback: (ok: boolean) => void;
+    setView: (i: number | null) => void;
+    stepView: (delta: number) => void;
     setVariant: (v: Variant) => void;
     setTimeId: (id: string) => void;
     choosePromotion: (t: 'queen' | 'rook' | 'bishop' | 'knight') => void;

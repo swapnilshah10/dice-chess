@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { TakebackButton, TakebackPrompt } from './Takeback';
 import { useGameStore } from '../store/useGameStore';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Dices, SkipForward } from 'lucide-react';
@@ -194,8 +195,12 @@ const DiceDockInner: React.FC = () => {
                         {online ? (myTurn ? 'Your Turn' : "Opponent's Turn") : turn === 'white' ? "White's Turn" : "Black's Turn"}
                     </span>
                 </div>
-                {online && myColor && <span className="text-xs text-[#989693]">You: {myColor === 'white' ? 'White' : 'Black'}</span>}
+                <div className="flex items-center gap-2">
+                    {online && myColor && <span className="text-xs text-[#989693]">You: {myColor === 'white' ? 'White' : 'Black'}</span>}
+                    <TakebackButton />
+                </div>
             </div>
+            <TakebackPrompt />
             <div className="flex items-center gap-2">
                 <div className="flex gap-1.5 shrink-0" aria-live="polite">
                     {[0, 1, 2].map(i => dice[i] ? (
@@ -297,8 +302,12 @@ export const ChessDock: React.FC = () => {
                     <span className="text-gray-200 font-bold text-sm">{over ? 'Game over' : label}</span>
                     {check && <span className="text-[#fa7369] font-bold text-sm">Check!</span>}
                 </div>
-                {online && myColor && <span className="text-xs text-[#989693]">You: {myColor === 'white' ? 'White' : 'Black'}</span>}
+                <div className="flex items-center gap-2">
+                    {online && myColor && <span className="text-xs text-[#989693]">You: {myColor === 'white' ? 'White' : 'Black'}</span>}
+                    <TakebackButton />
+                </div>
             </div>
+            <TakebackPrompt />
             {waiting ? (
                 <button onClick={copy} disabled={!link} className="w-full h-12 rounded-lg font-bold text-base bg-[#4a7a24] text-white disabled:bg-[#403d39] disabled:text-[#989693]">
                     {link ? (copied ? 'Link copied' : 'Copy invite link') : 'Connecting…'}

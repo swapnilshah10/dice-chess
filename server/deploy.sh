@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 VM="ubuntu@144.24.158.149"; KEY="$HOME/.ssh/oracle_key2.pem"; DEST="dice-chess-server"
 SSH="ssh -i $KEY"
-rsync -az --delete -e "$SSH" --exclude 'smoke.ts' --exclude 'fullgame.ts' --exclude 'clientplay.ts' --exclude 'perft.ts' --exclude 'chesstest.ts' server/ "$VM:$DEST/server/"
+rsync -az --delete -e "$SSH" --exclude 'smoke.ts' --exclude 'fullgame.ts' --exclude 'clientplay.ts' --exclude 'perft.ts' --exclude 'chesstest.ts' --exclude 'takeback.ts' server/ "$VM:$DEST/server/"
 npx next build >/dev/null
 rsync -az --delete -e "$SSH" out/ "$VM:$DEST/out/"
 rsync -az --delete -e "$SSH" src/lib src/types "$VM:$DEST/src/"

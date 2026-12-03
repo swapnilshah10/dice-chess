@@ -8,6 +8,7 @@ import { applyMove, findLegalMove, outcome, INITIAL_CASTLING, PROMO_TYPES, type 
 import { hasAnyLegalMoves, isKingMissing, isValidMove } from '../src/lib/gameLogic';
 import type { Board, Castling, GameStatus, PieceType, Player, Position, Variant } from '../src/types';
 import type { ClientMsg, RoomSnapshot, ServerMsg } from '../src/lib/protocol';
+import { MAX_MOVES, takebackSteps, undoState, type MoveRec } from '../src/lib/history';
 
 const PORT = Number(process.env.PORT ?? 5080);
 const HOST = process.env.HOST ?? '127.0.0.1';
@@ -54,6 +55,10 @@ interface Room {
     clockMs: Record<Player, number>;
     clockActive: Player | null;
     clockAt: number;
+    moves: MoveRec[];
+    startBoard: Board;
+    takeback: Player | null;
+    tbUsed: Record<Player, number>;
 }
 
 const rooms = new Map<string, Room>();
@@ -103,12 +108,16 @@ function freshGame(room: Room) {
     room.canMove = true;
     room.lastMove = null;
     room.rematch.clear();
+    room.moves = [];
+    room.startBoard = cloneBoard(room.board);
+    room.takeback = null;
+    room.tbUsed = { white: 0, black: 0 };
 }
 
 function createRoom(variant: Variant, timeId: string): Room {
     const room: Room = {
         variant, timeId, castling: { ...INITIAL_CASTLING }, ep: null, halfmove: 0, reason: null,
-        clockMs: { white: 0, black: 0 }, clockActive: null, clockAt: 0,
+        clockMs: { white: 0, black: 0 }, clockActive: null, clockAt: 0, moves: [], startBoard: [], takeback: null, tbUsed: { white: 0, black: 0 },
         id: newRoomId(), board: [], turn: 'white', dice: [], status: 'rolling', winner: null,
         canMove: true, lastMove: null, seats: { white: null, black: null }, rematch: new Set(), lastActive: Date.now(),
     };
@@ -126,7 +135,7 @@ function snapshot(room: Room, you: Player): RoomSnapshot {
         room: room.id, you, board: room.board, turn: room.turn, dice: room.dice, status: room.status,
         winner: room.winner, canMove: room.canMove, lastMove: room.lastMove,
         opponentConnected: !!room.seats[other(you)]?.ws, rematchVotes: room.rematch.size,
-        variant: room.variant, timeId: room.timeId, castling: room.castling, ep: room.ep, halfmove: room.halfmove, reason: room.reason,
+        variant: room.variant, timeId: room.timeId, castling: room.castling, ep: room.ep, halfmove: room.halfmove, reason: room.reason, moves: room.moves, takeback: room.takeback,
         clock: timePreset(room.timeId).base
             ? { white: Math.max(0, Math.round(clockLeft(room, 'white'))), black: Math.max(0, Math.round(clockLeft(room, 'black'))), active: room.clockActive }
             : null,
@@ -160,6 +169,7 @@ function endGame(room: Room, winner: Player | null, reason: string) {
     settleClock(room);
     room.clockActive = null;
     room.winner = winner;
+    room.takeback = null;
     room.reason = reason;
     room.status = 'gameover';
     room.dice = [];
@@ -261,10 +271,43 @@ function handle(ws: WebSocket, msg: ClientMsg) {
         return broadcast(room);
     }
 
+    const bothHere = !!room.seats.white?.ws && !!room.seats.black?.ws;
+    if (msg.t === 'takeback') {
+        if (!bothHere || room.winner) return send(ws, { t: 'error', code: 'illegal', msg: 'Takeback is not available now' });
+        if (flagged(room)) return broadcast(room);
+        if (room.takeback) return send(ws, { t: 'error', code: 'illegal', msg: 'A takeback request is already open' });
+        if (room.tbUsed[color] >= 5) return send(ws, { t: 'error', code: 'illegal', msg: 'No more takeback requests this game' });
+        if (!takebackSteps(room.moves, color)) return send(ws, { t: 'error', code: 'illegal', msg: 'You have no move to take back' });
+        room.takeback = color;
+        room.tbUsed[color]++;
+        return broadcast(room);
+    }
+    if (msg.t === 'takeback_cancel') {
+        if (room.takeback === color) { room.takeback = null; broadcast(room); }
+        return;
+    }
+    if (msg.t === 'takeback_answer') {
+        const asker = room.takeback;
+        if (!asker || asker === color || room.winner) return;
+        room.takeback = null;
+        if (flagged(room)) return broadcast(room);
+        const n = msg.ok === true ? takebackSteps(room.moves, asker) : 0;
+        if (n) {
+            const u = undoState(room.variant, room.startBoard, room.moves, n);
+            room.moves = u.moves; room.board = u.board; room.turn = u.turn; room.castling = u.castling; room.ep = u.ep;
+            room.halfmove = u.halfmove; room.dice = u.dice; room.status = u.status; room.canMove = u.canMove; room.lastMove = u.lastMove;
+            room.reason = null;
+            if (timePreset(room.timeId).base) { settleClock(room); room.clockActive = room.turn; room.clockAt = Date.now(); }
+        }
+        return broadcast(room);
+    }
+
     // Everything below is a turn action: must be your turn, and the game must have two players.
     if (!room.seats.white?.ws || !room.seats.black?.ws) return send(ws, { t: 'error', code: 'illegal', msg: 'Waiting for opponent' });
     if (room.winner || room.turn !== color) return send(ws, { t: 'error', code: 'illegal', msg: 'Not your turn' });
     if (flagged(room)) return broadcast(room);
+    if (room.moves.length >= MAX_MOVES) { endGame(room, null, 'Move limit'); return broadcast(room); }
+    if (msg.t === 'move' || msg.t === 'skip') room.takeback = null;
 
     if (msg.t === 'roll') {
         if (room.variant === 'chess') return send(ws, { t: 'error', code: 'illegal', msg: 'No dice in normal chess' });
@@ -278,6 +321,7 @@ function handle(ws: WebSocket, msg: ClientMsg) {
     if (msg.t === 'skip') {
         if (room.variant === 'chess') return send(ws, { t: 'error', code: 'illegal', msg: 'No skipping in normal chess' });
         if (room.status !== 'moving' || room.canMove) return send(ws, { t: 'error', code: 'illegal', msg: 'You have legal moves' });
+        room.moves.push({ c: room.turn, sk: true, d: [...room.dice] });
         switchClock(room);
         nextTurn(room);
         room.lastMove = null;
@@ -292,6 +336,7 @@ function handle(ws: WebSocket, msg: ClientMsg) {
             const m = findLegalMove(chessPos(room), msg.from, msg.to, promo);
             if (!m) return send(ws, { t: 'error', code: 'illegal', msg: 'Illegal move' });
             const r = applyMove(chessPos(room), m);
+            room.moves.push({ c: room.turn, f: msg.from, t: msg.to, ...(m.promo ? { pr: m.promo } : {}), d: [] });
             room.board = r.pos.board; room.castling = r.pos.castling; room.ep = r.pos.ep; room.halfmove = r.pos.halfmove; room.turn = r.pos.turn;
             room.lastMove = { from: msg.from, to: msg.to };
             const o = outcome(r.pos);
@@ -301,6 +346,7 @@ function handle(ws: WebSocket, msg: ClientMsg) {
         if (!isValidMove(room.board, msg.from, msg.to, room.turn, room.dice)) {
             return send(ws, { t: 'error', code: 'illegal', msg: 'Illegal move' });
         }
+        room.moves.push({ c: room.turn, f: msg.from, t: msg.to, d: [...room.dice] });
         const b = cloneBoard(room.board);
         b[msg.to.row][msg.to.col] = b[msg.from.row][msg.from.col];
         b[msg.from.row][msg.from.col] = null;
