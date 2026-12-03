@@ -1,4 +1,4 @@
-export const SITE_URL = 'https://dice.silentkillerop.me';
+export const SITE_URL = 'https://dicechess.silentkillerop.me';
 export const SITE_NAME = 'Dice Chess';
 export const UPDATED = '2026-12-02';
 

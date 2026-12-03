@@ -6,7 +6,7 @@ services:
     restart: unless-stopped
     ports: ["127.0.0.1:5080:5080"]   # loopback only; Cloudflare tunnel is the sole way in
     environment:
-      ALLOWED_ORIGINS: https://dice.silentkillerop.me
+      ALLOWED_ORIGINS: https://dicechess.silentkillerop.me
     read_only: true
     tmpfs: ["/tmp:size=16m,noexec,nosuid"]
     user: "65534:65534"

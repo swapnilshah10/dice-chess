@@ -183,7 +183,7 @@ const DiceDockInner: React.FC = () => {
     const btn = 'w-full h-14 rounded-lg font-bold text-lg shadow-[0_4px_0_0_rgba(0,0,0,0.2)] active:shadow-none active:translate-y-[4px] transition-all';
 
     return (
-        <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#262421] border-t border-[#3d3b39] px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(0,0,0,0.45)]">
+        <div className="fixed bottom-0 inset-x-0 lg:inset-x-auto lg:left-auto lg:right-[max(1rem,calc((100vw-80rem)/2+1rem))] lg:w-[400px] lg:rounded-t-xl lg:border-x z-40 bg-[#262421] border-t border-[#3d3b39] px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(0,0,0,0.45)]">
             <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
                     <div className={clsx(
@@ -289,7 +289,7 @@ export const ChessDock: React.FC = () => {
         try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { /* clipboard blocked */ }
     };
     return (
-        <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#262421] border-t border-[#3d3b39] px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(0,0,0,0.45)]">
+        <div className="fixed bottom-0 inset-x-0 lg:inset-x-auto lg:left-auto lg:right-[max(1rem,calc((100vw-80rem)/2+1rem))] lg:w-[400px] lg:rounded-t-xl lg:border-x z-40 bg-[#262421] border-t border-[#3d3b39] px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(0,0,0,0.45)]">
             <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
                     <div className={clsx('w-6 h-6 rounded flex items-center justify-center text-xs font-bold border-2',

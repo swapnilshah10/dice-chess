@@ -21,7 +21,7 @@ const SECURITY_HEADERS: Record<string, string> = {
     'strict-transport-security': 'max-age=31536000',
     'content-security-policy': [
         "default-src 'self'", "script-src 'self' 'unsafe-inline'", "style-src 'self' 'unsafe-inline'",
-        "img-src 'self' data:", "font-src 'self'", "connect-src 'self' wss://dice.silentkillerop.me",
+        "img-src 'self' data:", "font-src 'self'", "connect-src 'self' wss://dicechess.silentkillerop.me",
         "frame-ancestors 'self' https://personal.silentkillerop.me https://silentkillerop.me https://www.silentkillerop.me", "base-uri 'self'", "form-action 'self'", "object-src 'none'",
     ].join('; '),
     'x-content-type-options': 'nosniff',
@@ -318,9 +318,9 @@ function handle(ws: WebSocket, msg: ClientMsg) {
 }
 
 const http = createServer((req, res) => {
-    // The old hostname permanently redirects to the canonical one (keeps old links and SEO consolidated).
-    if ((req.headers.host ?? '').split(':')[0] === 'dicechess.silentkillerop.me') {
-        res.writeHead(301, { location: `https://dice.silentkillerop.me${req.url ?? '/'}` }).end();
+    // The old dice.* hostname permanently redirects to the canonical dicechess.* one (keeps old links and SEO consolidated).
+    if ((req.headers.host ?? '').split(':')[0] === 'dice.silentkillerop.me') {
+        res.writeHead(301, { location: `https://dicechess.silentkillerop.me${req.url ?? '/'}` }).end();
         return;
     }
     if (req.url === '/health') {

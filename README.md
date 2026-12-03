@@ -2,7 +2,7 @@
 
 A unique chess variant where your moves are determined by the roll of the dice. Built with **Next.js**, **TypeScript**, and **Zustand**.
 
-**▶ Play free: [dice.silentkillerop.me](https://dice.silentkillerop.me)** · [How to play](https://dice.silentkillerop.me/how-to-play) · [Rules](https://dice.silentkillerop.me/rules) · [Strategy](https://dice.silentkillerop.me/strategy) · [Odds calculator](https://dice.silentkillerop.me/odds-calculator)
+**▶ Play free: [dicechess.silentkillerop.me](https://dicechess.silentkillerop.me)** · [How to play](https://dicechess.silentkillerop.me/how-to-play) · [Rules](https://dicechess.silentkillerop.me/rules) · [Strategy](https://dicechess.silentkillerop.me/strategy) · [Odds calculator](https://dicechess.silentkillerop.me/odds-calculator)
 
 Two modes: **Dice Chess** and **Normal chess** (full rules: check, checkmate, castling, en passant, promotion), each untimed or with a clock (1, 3, 5, 10, 15 min, optional increment).
 
