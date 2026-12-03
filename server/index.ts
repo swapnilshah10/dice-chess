@@ -318,6 +318,11 @@ function handle(ws: WebSocket, msg: ClientMsg) {
 }
 
 const http = createServer((req, res) => {
+    // The old hostname permanently redirects to the canonical one (keeps old links and SEO consolidated).
+    if ((req.headers.host ?? '').split(':')[0] === 'dicechess.silentkillerop.me') {
+        res.writeHead(301, { location: `https://dice.silentkillerop.me${req.url ?? '/'}` }).end();
+        return;
+    }
     if (req.url === '/health') {
         res.writeHead(200, { 'content-type': 'application/json' });
         return void res.end(JSON.stringify({ ok: true, rooms: rooms.size }));
