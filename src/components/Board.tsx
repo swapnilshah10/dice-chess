@@ -119,6 +119,7 @@ export const Board: React.FC = () => {
                                         <img
                                             src={PIECE_IMAGES[`${piece.player}-${piece.type}`]}
                                             alt={`${piece.player} ${piece.type}`}
+                                            width={64} height={64}
                                             className="w-[85%] h-[85%] object-contain drop-shadow-sm"
                                         />
                                     </motion.div>
@@ -151,7 +152,7 @@ export const Board: React.FC = () => {
                             {(['queen', 'rook', 'bishop', 'knight'] as const).map(t => (
                                 <button key={t} onClick={() => choosePromotion(t)} aria-label={t}
                                     className="w-16 h-16 rounded-lg bg-[#eeeed2] hover:bg-[#bbc05c] flex items-center justify-center transition-colors">
-                                    <img src={PIECE_IMAGES[`${turn}-${t}`]} alt={t} className="w-[85%] h-[85%] object-contain" />
+                                    <img src={PIECE_IMAGES[`${turn}-${t}`]} alt={t} width={64} height={64} className="w-[85%] h-[85%] object-contain" />
                                 </button>
                             ))}
                         </div>

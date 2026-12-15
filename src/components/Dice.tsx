@@ -65,6 +65,7 @@ export const Dice: React.FC = () => {
                                 <img
                                     src={PIECE_IMAGES[`${turn}-${face}`]}
                                     alt={face}
+                                    width={64} height={64}
                                     className="w-[80%] h-[80%] object-contain drop-shadow-sm"
                                 />
                             </motion.div>
@@ -211,7 +212,7 @@ const DiceDockInner: React.FC = () => {
                             transition={{ type: 'spring', stiffness: 250, damping: 20, delay: i * 0.1 }}
                             className="w-14 h-14 bg-[#312e2b] rounded-lg flex items-center justify-center border border-[#403d39]"
                         >
-                            <img src={PIECE_IMAGES[`${turn}-${dice[i]}`]} alt={dice[i]} className="w-[80%] h-[80%] object-contain" />
+                            <img src={PIECE_IMAGES[`${turn}-${dice[i]}`]} alt={dice[i]} width={64} height={64} className="w-[80%] h-[80%] object-contain" />
                         </motion.div>
                     ) : (
                         <div key={`empty-${i}`} className="w-14 h-14 rounded-lg border border-dashed border-[#403d39] flex items-center justify-center text-[#5c5a57]">
