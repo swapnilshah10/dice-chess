@@ -35,11 +35,10 @@ export default function Home() {
         <>
             <JsonLd data={ld} />
             <SiteNav />
-            <h1 className="sr-only">Dice Chess: play chess with dice online</h1>
             <Game />
             <section className="bg-[#312e2b] text-[#c3c0bb] font-sans px-4 pb-12" aria-labelledby="about-game">
                 <div className="max-w-5xl mx-auto dc-prose">
-                    <h2 id="about-game" className="!text-3xl !mt-6">Chess, but the dice decide your piece</h2>
+                    <h1 id="about-game" className="!text-3xl !mt-6">Dice Chess: chess where the dice decide your piece</h1>
                     <p className="lead max-w-3xl">Roll three dice, move a piece that matches, and capture the enemy king. Same board, same moves, a lot more surprise. Free, no account, and you can play a friend with one link.</p>
                     <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-6">
                         <div className="dc-card"><b>1. Roll</b><p className="!mt-1 text-sm">Three dice show which piece types you may move this turn.</p></div>
@@ -51,6 +50,22 @@ export default function Home() {
                         <a href="#main" className="dc-btn">Play now</a>
                         <Link href="/how-to-play" className="dc-btn dc-btn-ghost">How to play</Link>
                     </div>
+
+                    <h2 className="!mt-12">Why play Dice Chess?</h2>
+                    <ul className="list-disc pl-5 space-y-2 max-w-3xl">
+                        <li><b>Every roll is a puzzle.</b> You rarely get the piece you want, so you plan around what the three dice can give you, not just what the board offers.</li>
+                        <li><b>Same chess moves, new odds.</b> Pieces move exactly as in chess. Pawns, knights and kings show up most, and the dice odds change as pieces leave the board.</li>
+                        <li><b>Play in seconds.</b> No account, no download. Start a game, send one invite link and your friend joins from any browser, on phone or desktop.</li>
+                        <li><b>Fair for beginners.</b> Luck narrows the gap between a new player and a strong one, but good players still win more often over a few games.</li>
+                    </ul>
+
+                    <h2 className="!mt-12">Quick answers</h2>
+                    <dl className="max-w-3xl space-y-3">
+                        <div><dt className="text-white font-bold">Is Dice Chess free?</dt><dd>Yes. It is free, with no sign-up, no ads and no download.</dd></div>
+                        <div><dt className="text-white font-bold">How do I play Dice Chess online with a friend?</dt><dd>Create a game, copy the invite link and send it. When your friend opens it, the game starts. See <Link href="/play-online-with-friends">playing online with friends</Link>.</dd></div>
+                        <div><dt className="text-white font-bold">How is it different from normal chess?</dt><dd>Three dice decide which piece types you may move, and the game ends when a king is captured. Read the full <Link href="/dice-chess-vs-chess">Dice Chess vs chess</Link> comparison.</dd></div>
+                        <div><dt className="text-white font-bold">What if my roll gives me no legal move?</dt><dd>Your turn is skipped. About 30% of first rolls do this. See the <Link href="/opening-rolls">opening rolls odds</Link>.</dd></div>
+                    </dl>
 
                     <h2 className="!mt-12">Learn the game</h2>
                     <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-3">

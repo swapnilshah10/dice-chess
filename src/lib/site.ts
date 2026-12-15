@@ -1,6 +1,6 @@
 export const SITE_URL = 'https://dicechess.silentkillerop.me';
 export const SITE_NAME = 'Dice Chess';
-export const UPDATED = '2026-12-02';
+export const UPDATED = '2026-12-15';
 
 export interface PageInfo { path: string; title: string; nav: string; description: string; group: 'Learn' | 'Pieces' | 'Tools' | 'Site'; inNav?: boolean; parent?: string }
 
