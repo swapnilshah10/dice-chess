@@ -1,0 +1,51 @@
+import { canonical } from '@/lib/site';
+import type { LangContent } from '@/components/LangPage';
+
+export const HREFLANG = {
+    en: canonical('/how-to-play'),
+    ru: canonical('/ru'),
+    pt: canonical('/pt'),
+    'x-default': canonical('/how-to-play'),
+};
+
+export const RU: LangContent = {
+    lang: 'ru', path: '/ru',
+    title: 'Dice Chess: шахматы с кубиками, правила и игра онлайн',
+    description: 'Dice Chess: шахматы, где кубики выбирают фигуру. Бросьте три кубика, походите подходящей фигурой и захватите короля. Бесплатно, без регистрации.',
+    h1: 'Dice Chess: шахматы с кубиками',
+    intro: 'Обычная доска и обычные ходы фигур, но каждый ход вы бросаете три кубика, а они решают, какой фигурой можно ходить. Игра бесплатная, без регистрации и скачивания, и в неё можно играть с другом онлайн по одной ссылке.',
+    sections: [
+        { h2: 'Как играть', items: [
+            'В начале хода бросьте три кубика. На каждом выпадает тип фигуры: пешка, конь, слон, ладья, ферзь или король.',
+            'Можно сделать один ход любой фигурой, чей тип выпал хотя бы на одном кубике. Если тип выпал дважды, ход всё равно один.',
+            'Фигуры ходят как в обычных шахматах. Рокировки, взятия на проходе и превращения пешки нет.',
+            'Нельзя делать ход, после которого ваш король остаётся под ударом.',
+            'Если подходящих ходов нет, ход пропускается.',
+            'Выигрывает тот, кто захватит короля соперника.'] },
+        { h2: 'Как играть онлайн с другом', p: 'Создайте игру, скопируйте ссылку-приглашение и отправьте другу. Когда он откроет ссылку, партия начнётся. Если соединение пропало, откройте ту же ссылку в том же браузере, и вы продолжите игру.' },
+        { h2: 'Шансы', p: 'Каждый кубик выбирает тип среди фигур, которые у вас ещё остались. В начале партии вероятность, что нужный тип выпадет хотя бы на одном из трёх кубиков, равна 42%. По мере обмена фигур она растёт. В первом броске у белых нет ходов в 29,6% случаев, потому что выпали только ладьи, слоны, ферзь и король.' },
+    ],
+    cta: 'Готовы бросить кубики? Играйте бесплатно, без регистрации.', play: 'Играть в Dice Chess',
+    guide: 'Подробные правила и советы на английском: How to play', updated: 'Обновлено',
+};
+
+export const PT: LangContent = {
+    lang: 'pt', path: '/pt',
+    title: 'Dice Chess: xadrez com dados, regras e jogo online',
+    description: 'Dice Chess: xadrez em que os dados escolhem a peça. Role três dados, mova uma peça correspondente e capture o rei. Grátis, sem cadastro.',
+    h1: 'Dice Chess: xadrez com dados',
+    intro: 'O tabuleiro e os movimentos são os do xadrez, mas a cada turno você rola três dados e eles decidem qual peça pode se mover. O jogo é grátis, sem cadastro e sem download, e você pode jogar online com um amigo por um único link.',
+    sections: [
+        { h2: 'Como jogar', items: [
+            'No início do turno, role três dados. Cada dado mostra um tipo de peça: peão, cavalo, bispo, torre, dama ou rei.',
+            'Você pode mover uma peça cujo tipo apareça em pelo menos um dado. Se o mesmo tipo aparecer duas vezes, você ainda faz só um movimento.',
+            'As peças se movem como no xadrez normal. Não há roque, en passant nem promoção do peão.',
+            'Não é permitido fazer um movimento que deixe o seu rei sob ataque.',
+            'Se nenhuma peça correspondente puder se mover, o turno é pulado.',
+            'Vence quem capturar o rei do adversário.'] },
+        { h2: 'Como jogar online com um amigo', p: 'Crie uma partida, copie o link de convite e envie ao seu amigo. Quando ele abrir o link, o jogo começa. Se a conexão cair, abra o mesmo link no mesmo navegador para voltar à partida.' },
+        { h2: 'As probabilidades', p: 'Cada dado escolhe entre os tipos de peça que você ainda tem. No início, a chance de um tipo específico aparecer em pelo menos um dos três dados é de 42%, e ela sobe conforme as peças são trocadas. Na primeira jogada, as brancas ficam sem movimento em 29,6% dos casos.' },
+    ],
+    cta: 'Pronto para rolar os dados? Jogue grátis, sem cadastro.', play: 'Jogar Dice Chess',
+    guide: 'Regras completas e estratégia, em inglês: How to play', updated: 'Atualizado em',
+};

@@ -2,12 +2,13 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArticlePage } from '@/components/SiteShell';
 import { PAGES, canonical } from '@/lib/site';
+import { HREFLANG } from '@/lib/lang';
 
 const info = PAGES.find(p => p.path === '/how-to-play')!;
 export const metadata: Metadata = {
     title: { absolute: info.title },
     description: info.description,
-    alternates: { canonical: canonical(info.path) },
+    alternates: { canonical: canonical(info.path), languages: HREFLANG },
     openGraph: { type: 'article', title: info.title, description: info.description, url: canonical(info.path), siteName: 'Dice Chess', images: ['/opengraph-image'] },
     twitter: { card: 'summary_large_image', title: info.title, description: info.description, images: ['/opengraph-image'] },
 };

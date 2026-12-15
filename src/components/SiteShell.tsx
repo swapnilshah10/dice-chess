@@ -54,7 +54,8 @@ export function SiteFooter() {
                     <li><a href="https://github.com/swapnilshah10/dice-chess" className="hover:text-white inline-block py-1">Source on GitHub</a></li>
                 </ul>
             </div>
-            <p className="mt-6">© {new Date(UPDATED).getFullYear()} {SITE_NAME}. Free to play, no account needed.</p>
+            <p className="mt-6 flex flex-wrap gap-x-4"><Link href="/ru" hrefLang="ru" lang="ru" className="hover:text-white inline-block py-1">Русский</Link><Link href="/pt" hrefLang="pt" lang="pt" className="hover:text-white inline-block py-1">Português</Link></p>
+            <p className="mt-2">© {new Date(UPDATED).getFullYear()} {SITE_NAME}. Free to play, no account needed.</p>
         </footer>
     );
 }

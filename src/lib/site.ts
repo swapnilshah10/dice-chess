@@ -47,6 +47,16 @@ export const PAGES: PageInfo[] = [
       description: 'What Dice Chess is, why it was made, how the online multiplayer works, and how to get in touch.' },
     { path: '/privacy', nav: 'Privacy', group: 'Site', title: 'Privacy Policy: What Dice Chess Stores and What It Does Not',
       description: 'Dice Chess has no accounts, no ads and no analytics. This page lists exactly what is stored in your browser and on the game server.' },
+    { path: '/dice-chess-unblocked', nav: 'Unblocked', group: 'Learn', title: 'Dice Chess Unblocked: Play at School or Work (Free)',
+      description: 'Dice Chess unblocked: free, no download, no sign-up. Works in any browser on phone, tablet or Chromebook. Play a friend online with one link.' },
+    { path: '/dice-chess-app', nav: 'App', group: 'Learn', title: 'Dice Chess App: No Download, Play in Your Browser',
+      description: 'Looking for a Dice Chess app? There is nothing to install. Play free in your browser on any device, or add it to your home screen in seconds.' },
+    { path: '/dice-chess-variants', nav: 'Variants', group: 'Learn', title: 'Dice Chess Variants: One Die vs Three, Compared',
+      description: 'Chess with dice comes in many forms: one die, two dice or three. See how each variant works, how the odds differ and which one this site uses.' },
+    { path: '/how-chess-pieces-move', nav: 'How pieces move', group: 'Learn', title: 'How Chess Pieces Move: Quick Guide for Beginners',
+      description: 'How does a rook move? What does a bishop do? A one-minute guide to how every chess piece moves and captures, plus a moves summary table.' },
+    { path: '/dice-chess-simulation', nav: 'Simulation', group: 'Tools', title: 'Dice Chess Simulation: What 3,000 Random Games Show',
+      description: 'We simulated 3,000 Dice Chess games with random legal moves. Game length, skip rate, captures and win rates, with the method and the code.' },
 ];
 
 export const canonical = (path: string) => `${SITE_URL}${path === '/' ? '' : path}`;

@@ -76,6 +76,9 @@ export default function Home() {
                             ['/pieces', 'The six pieces', 'How each piece behaves when the dice choose.'],
                             ['/odds-calculator', 'Odds calculator', 'Your chance of rolling the piece you need.'],
                             ['/play-online-with-friends', 'Play with friends', 'Invite links, rejoining and troubleshooting.'],
+                            ['/how-chess-pieces-move', 'How pieces move', 'A one-minute guide to every chess piece.'],
+                            ['/dice-chess-variants', 'Variants compared', 'One die, two dice or three: how they differ.'],
+                            ['/dice-chess-simulation', 'Simulation data', '3,000 random games: skips, captures and length.'],
                         ].map(([href, name, text]) => (
                             <Link key={href} href={href} prefetch={false} className="dc-card"><b className="text-white">{name}</b><span className="block text-sm text-[#b5b2ad] mt-1">{text}</span></Link>
                         ))}
