@@ -5,8 +5,8 @@ import { JsonLd } from '@/components/JsonLd';
 import { SiteFooter, SiteNav } from '@/components/SiteShell';
 import { SITE_NAME, SITE_URL, UPDATED, canonical } from '@/lib/site';
 
-const title = 'Dice Chess: Play Chess With Dice Online Free';
-const description = 'Roll three dice, move the piece that comes up and capture the king. Dice Chess is a free chess variant: play a friend online with one invite link, no sign-up.';
+const title = 'Dice Chess: Roll the Dice, Capture the King (Play Free)';
+const description = 'Chess where the dice pick your piece. Play Dice Chess free: one invite link, no sign-up, no download. Roll, move, capture the king. Can you beat the dice?';
 
 export const metadata: Metadata = {
     title: { absolute: title },
