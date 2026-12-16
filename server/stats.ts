@@ -1,6 +1,7 @@
 // Monte Carlo statistics for the SEO pages. Random legal mover, real engine. npx tsx server/stats.ts
 import { INITIAL_BOARD, SIX_SIDED_DICE } from '../src/lib/constants';
-import { getLegalMoves, hasAnyLegalMoves, isKingMissing } from '../src/lib/gameLogic';
+import { applyDiceMove, getLegalMoves, hasAnyLegalMoves, isKingMissing } from '../src/lib/gameLogic';
+import { INITIAL_CASTLING } from '../src/lib/chessRules';
 import type { Board, PieceType, Player, Position } from '../src/types';
 
 const types: PieceType[] = ['pawn', 'knight', 'bishop', 'rook', 'queen', 'king'];
@@ -9,10 +10,10 @@ const roll = (b: Board, t: Player): PieceType[] => {
     const s = new Set<PieceType>(); b.forEach(r => r.forEach(p => { if (p && p.player === t) s.add(p.type); }));
     const pool = s.size ? [...s] : SIX_SIDED_DICE; return [pick(pool), pick(pool), pick(pool)];
 };
-const legalFor = (b: Board, t: Player, dice: PieceType[]) => {
+const legalFor = (b: Board, t: Player, dice: PieceType[], cs = INITIAL_CASTLING) => {
     const out: { from: Position; to: Position }[] = [];
     for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { const p = b[r][c];
-        if (p?.player === t && dice.includes(p.type)) for (const to of getLegalMoves(b, { row: r, col: c }, t, dice)) out.push({ from: { row: r, col: c }, to }); }
+        if (p?.player === t && dice.includes(p.type)) for (const to of getLegalMoves(b, { row: r, col: c }, t, dice, cs)) out.push({ from: { row: r, col: c }, to }); }
     return out;
 };
 // exact: first roll for white
@@ -30,13 +31,13 @@ const skipByWindow = [0, 0, 0, 0, 0, 0]; const turnsByWindow = [0, 0, 0, 0, 0, 0
 let movesSum = 0, movesTurns = 0, ended = 0, endedPly: number[] = [];
 const stuckByType: Record<string, [number, number]> = {};
 for (let g = 0; g < N; g++) {
-    let board: Board = INITIAL_BOARD.map(r => [...r]); let turn: Player = 'white';
+    let board: Board = INITIAL_BOARD.map(r => [...r]); let cs = { ...INITIAL_CASTLING }; let turn: Player = 'white';
     for (let ply = 0; ply < PLIES; ply++) {
-        const dice = roll(board, turn); const moves = legalFor(board, turn, dice);
+        const dice = roll(board, turn); const moves = legalFor(board, turn, dice, cs);
         const w = Math.min(5, Math.floor(ply / 10)); turnsByWindow[w]++;
         if (!moves.length) { skipByWindow[w]++; }
         else { movesSum += moves.length; movesTurns++;
-            const m = pick(moves); const nb = board.map(r => [...r]); nb[m.to.row][m.to.col] = nb[m.from.row][m.from.col]; nb[m.from.row][m.from.col] = null; board = nb;
+            const m = pick(moves); const r = applyDiceMove(board, cs, m.from, m.to); board = r.board; cs = r.castling;
             const w2 = isKingMissing(board); if (w2) { ended++; endedPly.push(ply); break; } }
         turn = turn === 'white' ? 'black' : 'white';
     }

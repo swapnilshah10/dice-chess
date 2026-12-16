@@ -30,7 +30,7 @@ export default function Image() {
                         <span style={{ color: '#fff', fontWeight: 800 }}>Capture the king.</span>
                     </div>
                 </div>
-                <div style={{ display: 'flex', fontSize: 34, color: '#81b64c', marginTop: 44 }}>Free · play a friend online · no sign-up</div>
+                <div style={{ display: 'flex', fontSize: 34, color: '#81b64c', marginTop: 44 }}>Play vs Stockfish · or a friend · free, no sign-up</div>
             </div>
         ),
         size,

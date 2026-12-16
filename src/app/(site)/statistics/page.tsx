@@ -43,11 +43,11 @@ export default function Page() {
             <table>
                 <thead><tr><th>Turns</th><th>Share of turns with no legal move</th></tr></thead>
                 <tbody>
-                    <tr><td>1 to 10</td><td>13.5%</td></tr>
-                    <tr><td>11 to 20</td><td>2.9%</td></tr>
-                    <tr><td>21 to 30</td><td>1.7%</td></tr>
-                    <tr><td>31 to 40</td><td>1.5%</td></tr>
-                    <tr><td>41 to 50</td><td>1.9%</td></tr>
+                    <tr><td>1 to 10</td><td>13.3%</td></tr>
+                    <tr><td>11 to 20</td><td>2.5%</td></tr>
+                    <tr><td>21 to 30</td><td>1.9%</td></tr>
+                    <tr><td>31 to 40</td><td>1.7%</td></tr>
+                    <tr><td>41 to 50</td><td>1.8%</td></tr>
                     <tr><td>51 to 60</td><td>1.9%</td></tr>
                 </tbody>
             </table>

@@ -13,7 +13,7 @@ export const RU: LangContent = {
     title: 'Dice Chess: шахматы с кубиками, правила и игра онлайн',
     description: 'Dice Chess: шахматы, где кубики выбирают фигуру. Бросьте три кубика, походите подходящей фигурой и захватите короля. Бесплатно, без регистрации.',
     h1: 'Dice Chess: шахматы с кубиками',
-    intro: 'Обычная доска и обычные ходы фигур, но каждый ход вы бросаете три кубика, а они решают, какой фигурой можно ходить. Игра бесплатная, без регистрации и скачивания, и в неё можно играть с другом онлайн по одной ссылке.',
+    intro: 'Обычная доска и обычные ходы фигур, но каждый ход вы бросаете три кубика, а они решают, какой фигурой можно ходить. Игра бесплатная, без регистрации и скачивания, и в неё можно играть с другом онлайн по одной ссылке или против компьютера Stockfish (три уровня: Easy, Normal, Hard).',
     sections: [
         { h2: 'Как играть', items: [
             'В начале хода бросьте три кубика. На каждом выпадает тип фигуры: пешка, конь, слон, ладья, ферзь или король.',
@@ -34,6 +34,7 @@ export const RU: LangContent = {
             'Игра бесплатная? Да. Без рекламы, регистрации и установки, работает в браузере на телефоне и компьютере.',
             'Что если пропало соединение? Откройте ту же ссылку в том же браузере, место за вами сохраняется.',
             'Можно ли жульничать с кубиками? Нет, в онлайн-партии кубики бросает сервер и он же проверяет каждый ход.',
+            'Можно ли играть против компьютера? Да: на главной странице нажмите Easy, Normal или Hard в блоке «Play vs Stockfish». Компьютер выбирает лучший ход из тех, что разрешают ваши кубики.',
             'Как выиграть? Захватите короля соперника. Отдельного объявления мата нет.'] },
     ],
     cta: 'Готовы бросить кубики? Играйте бесплатно, без регистрации.', play: 'Играть в Dice Chess',
@@ -45,7 +46,7 @@ export const PT: LangContent = {
     title: 'Dice Chess: xadrez com dados, regras e jogo online',
     description: 'Dice Chess: xadrez em que os dados escolhem a peça. Role três dados, mova uma peça correspondente e capture o rei. Grátis, sem cadastro.',
     h1: 'Dice Chess: xadrez com dados',
-    intro: 'O tabuleiro e os movimentos são os do xadrez, mas a cada turno você rola três dados e eles decidem qual peça pode se mover. O jogo é grátis, sem cadastro e sem download, e você pode jogar online com um amigo por um único link.',
+    intro: 'O tabuleiro e os movimentos são os do xadrez, mas a cada turno você rola três dados e eles decidem qual peça pode se mover. O jogo é grátis, sem cadastro e sem download, e você pode jogar online com um amigo por um único link ou contra o computador Stockfish (três níveis: Easy, Normal e Hard).',
     sections: [
         { h2: 'Como jogar', items: [
             'No início do turno, role três dados. Cada dado mostra um tipo de peça: peão, cavalo, bispo, torre, dama ou rei.',
@@ -66,6 +67,7 @@ export const PT: LangContent = {
             'O jogo é grátis? Sim. Sem anúncios, cadastro ou instalação, direto no navegador do celular ou do computador.',
             'E se a conexão cair? Abra o mesmo link no mesmo navegador: o seu lugar fica guardado.',
             'Dá para trapacear nos dados? Não. No jogo online o servidor rola os dados e confere cada lance.',
+            'Dá para jogar contra o computador? Sim: na página inicial, toque em Easy, Normal ou Hard em «Play vs Stockfish». O computador escolhe o melhor lance entre os que os dados permitem.',
             'Como se vence? Capturando o rei do adversário. Não há anúncio separado de xeque-mate.'] },
     ],
     cta: 'Pronto para rolar os dados? Jogue grátis, sem cadastro.', play: 'Jogar Dice Chess',
