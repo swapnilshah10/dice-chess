@@ -107,7 +107,7 @@ export function ArticlePage({ path, title, h1, intro, children, related, ldExtra
                     {children}
                     <div className="dc-cta">
                         <p><b>Ready to roll?</b> Start a game against a friend. No sign-up, just share the link.</p>
-                        <Link href="/" className="dc-btn">Play Dice Chess</Link>
+                        <div className="flex flex-wrap gap-3"><Link href="/#play-computer" className="dc-btn">Play vs Stockfish</Link><Link href="/" className="dc-btn dc-btn-ghost">Play a friend</Link></div>
                     </div>
                     {relatedPages.length > 0 && (
                         <section aria-labelledby="related">

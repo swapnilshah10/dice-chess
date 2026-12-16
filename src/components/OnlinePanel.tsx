@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { Copy, Check, Users, LogOut } from 'lucide-react';
+import { Bot, Copy, Check, Users, LogOut } from 'lucide-react';
 import { useGameStore } from '@/store/useGameStore';
 import { timePreset } from '@/lib/constants';
 
@@ -26,27 +26,30 @@ export const OnlinePanel: React.FC = () => {
 
     if (mode === 'local') {
         return (
-            <div className="bg-[#312e2b] p-4 rounded-lg border border-[#403d39] space-y-3">
-                <h2 className="text-white font-bold text-sm uppercase tracking-wider flex items-center gap-2"><Users className="w-4 h-4" /> Play online</h2>
-                <button onClick={() => createOnline()} className="w-full py-3 rounded-lg font-bold bg-[#4a7a24] text-white hover:bg-[#3f6a1e] transition-colors">
-                    Invite a friend
-                </button>
-                <div role="group" aria-label="Play the computer" className="space-y-2">
-                    <p className="text-xs text-[#c3c0bb] font-bold">Play the computer (Stockfish)</p>
-                    <div className="grid grid-cols-3 gap-2">
+            <div className="space-y-3">
+                <div id="play-computer" className="bg-[#312e2b] p-4 rounded-lg border-2 border-[#4a7a24] space-y-3 scroll-mt-20">
+                    <h2 className="text-white font-bold text-sm uppercase tracking-wider flex items-center gap-2"><Bot className="w-4 h-4 text-[#81b64c]" /> Play vs Stockfish</h2>
+                    <p className="text-xs text-[#b5b2ad]">Face the chess engine. You play White and move first. Pick a level:</p>
+                    <div role="group" aria-label="Play vs Stockfish" className="grid grid-cols-3 gap-2">
                         {(['easy', 'normal', 'hard'] as const).map(l => (
-                            <button key={l} onClick={() => createOnline(l)} className="py-2 rounded bg-[#403d39] text-white hover:bg-[#4a4743] font-bold text-sm capitalize">{l}</button>
+                            <button key={l} onClick={() => createOnline(l)} className="py-3 rounded-lg font-bold bg-[#4a7a24] text-white hover:bg-[#3f6a1e] transition-colors capitalize">{l}</button>
                         ))}
                     </div>
                 </div>
-                <form className="flex gap-2" onSubmit={e => { e.preventDefault(); if (code.trim()) joinOnline(code.trim().toUpperCase()); }}>
-                    <input
-                        value={code} onChange={e => setCode(e.target.value)} placeholder="Game code" maxLength={8} aria-label="Game code"
-                        className="flex-1 min-w-0 bg-[#262421] border border-[#403d39] rounded px-3 py-2 text-white uppercase placeholder:normal-case outline-none focus:border-[#81b64c]"
-                    />
-                    <button type="submit" className="px-4 rounded bg-[#403d39] text-white hover:bg-[#4a4743] font-bold">Join</button>
-                </form>
-                <p className="text-xs text-[#989693]">Or keep playing below on this screen with a friend next to you.</p>
+                <div className="bg-[#312e2b] p-4 rounded-lg border border-[#403d39] space-y-3">
+                    <h2 className="text-white font-bold text-sm uppercase tracking-wider flex items-center gap-2"><Users className="w-4 h-4" /> Play a friend online</h2>
+                    <button onClick={() => createOnline()} className="w-full py-3 rounded-lg font-bold bg-[#403d39] text-white hover:bg-[#4a4743] transition-colors">
+                        Invite a friend
+                    </button>
+                    <form className="flex gap-2" onSubmit={e => { e.preventDefault(); if (code.trim()) joinOnline(code.trim().toUpperCase()); }}>
+                        <input
+                            value={code} onChange={e => setCode(e.target.value)} placeholder="Game code" maxLength={8} aria-label="Game code"
+                            className="flex-1 min-w-0 bg-[#262421] border border-[#403d39] rounded px-3 py-2 text-white uppercase placeholder:normal-case outline-none focus:border-[#81b64c]"
+                        />
+                        <button type="submit" className="px-4 rounded bg-[#403d39] text-white hover:bg-[#4a4743] font-bold">Join</button>
+                    </form>
+                    <p className="text-xs text-[#989693]">Or keep playing below on this screen with a friend next to you.</p>
+                </div>
             </div>
         );
     }

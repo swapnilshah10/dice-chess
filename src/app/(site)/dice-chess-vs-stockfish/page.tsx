@@ -1,0 +1,74 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { ArticlePage } from '@/components/SiteShell';
+import { PAGES, canonical } from '@/lib/site';
+
+const info = PAGES.find(p => p.path === '/dice-chess-vs-stockfish')!;
+export const metadata: Metadata = {
+    title: { absolute: info.title },
+    description: info.description,
+    alternates: { canonical: canonical(info.path) },
+    openGraph: { type: 'article', title: info.title, description: info.description, url: canonical(info.path), siteName: 'Dice Chess', images: ['/opengraph-image'] },
+    twitter: { card: 'summary_large_image', title: info.title, description: info.description, images: ['/opengraph-image'] },
+};
+
+const QA: [string, string][] = [
+    ['Can I play Dice Chess against Stockfish?', 'Yes. Open the game and press Easy, Normal or Hard under "Play vs Stockfish". There is no sign-up and nothing to install.'],
+    ['Is the Stockfish opponent free?', 'Yes. It is free, with no account, no ads and no download. Stockfish runs on the game server, not on your device.'],
+    ['Does Stockfish know about the dice?', 'It does not roll or predict dice. Each turn the server rolls for it, works out which moves the dice allow, and asks Stockfish to pick the best one among only those moves.'],
+    ['Can I play normal chess against Stockfish here?', 'Yes. Switch the game type to Normal chess before you start, and the same three levels play full standard chess with castling, en passant and promotion.'],
+    ['Can I beat it?', 'On Easy and Normal, yes, often. On Hard it plays its best move every time, so expect to lose more in normal chess. In Dice Chess the dice add luck for both sides, so even Hard can be beaten.'],
+];
+const faqLd = { '@type': 'FAQPage', mainEntity: QA.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
+
+export default function Page() {
+    return (
+        <ArticlePage path={info.path} title={info.title} h1="Play Dice Chess against Stockfish"
+            intro="Roll three dice, move a piece they name, and try to capture the king of Stockfish, the world's strongest open-source chess engine. Free, instant, no account."
+            related={["/rules", "/strategy", "/opening-rolls"]} ldExtra={[faqLd]}>
+
+            <p><Link href="/#play-computer" className="dc-btn">Play vs Stockfish now</Link></p>
+
+            <h2>How to start</h2>
+            <ol>
+                <li>Open the <Link href="/#play-computer">game</Link> and find <b>Play vs Stockfish</b>.</li>
+                <li>Choose <b>Easy</b>, <b>Normal</b> or <b>Hard</b>. You play White and move first.</li>
+                <li>Roll the dice, then move a piece of a type that shows. Stockfish answers a moment later.</li>
+                <li>Capture the enemy king to win. When the game ends, press rematch and the colours swap.</li>
+            </ol>
+            <p>Want normal chess instead? Switch the game type to <b>Normal chess</b> before you press a level. You can also add a clock.</p>
+
+            <h2>The three levels</h2>
+            <table>
+                <thead><tr><th>Level</th><th>Engine setting</th><th>What to expect</th></tr></thead>
+                <tbody>
+                    <tr><td>Easy</td><td>Skill 2, depth 4, plays a random move 30% of the time</td><td>Good for learning the dice rules</td></tr>
+                    <tr><td>Normal</td><td>Skill 10, depth 8, plays a random move 8% of the time</td><td>A fair fight for club players</td></tr>
+                    <tr><td>Hard</td><td>Full strength skill 20, depth 12</td><td>Always plays its best option</td></tr>
+                </tbody>
+            </table>
+
+            <h2>How the bot works with dice</h2>
+            <p>Stockfish only understands standard chess, so the game server does the dice part. On the bot&apos;s turn the server rolls three dice from the piece types the bot still owns, then lists every legal move for those types. It sends that list to Stockfish with the UCI <code>searchmoves</code> command, so Stockfish can only choose among moves the dice allow. If the dice allow a king capture, the bot takes it at once.</p>
+            <p>The bot cannot cheat: it uses the same rules, dice and clock as a human player, and the server checks every move. It can also be slow or unavailable, and in that case it falls back to a simple capture-first move instead of freezing.</p>
+
+            <h2>Honest limits</h2>
+            <ul>
+                <li>Stockfish picks the best move for <b>normal chess</b> among the allowed ones. It does not weigh how likely it is to roll the right piece next turn, so it can walk into positions where the dice hurt it.</li>
+                <li>That makes Dice Chess against Stockfish winnable, because planning around the dice odds is exactly what the engine does not do. See <Link href="/strategy">the strategy guide</Link> and the <Link href="/odds-calculator">odds calculator</Link>.</li>
+                <li>Normal chess against Hard is a real engine, not a toy.</li>
+            </ul>
+
+            <h2>Tips to beat it</h2>
+            <ul>
+                <li>Keep more piece <b>types</b> alive than the bot: each lost type removes a face from its dice.</li>
+                <li>Attack the king when the bot owns few types, because it may roll nothing that can defend.</li>
+                <li>Do not leave your own king with only one escape type. See <Link href="/beginner-mistakes">common mistakes</Link>.</li>
+                <li>Know the <Link href="/rules">rules</Link> first, including castling on a king die.</li>
+            </ul>
+
+            <h2>Questions</h2>
+            {QA.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
+        </ArticlePage>
+    );
+}

@@ -6,8 +6,8 @@ import { SiteFooter, SiteNav } from '@/components/SiteShell';
 import { ORG, SITE_NAME, SITE_URL, UPDATED, canonical } from '@/lib/site';
 import { HREFLANG } from '@/lib/lang';
 
-const title = 'Dice Chess: Roll the Dice, Capture the King (Play Free)';
-const description = 'Chess where the dice pick your piece. Play Dice Chess free: one invite link, no sign-up, no download. Roll, move, capture the king. Can you beat the dice?';
+const title = 'Dice Chess vs Stockfish: Play the Computer Free';
+const description = 'Play Dice Chess against Stockfish or a friend, free. Roll three dice, move the piece they name, capture the king. Easy, Normal and Hard levels, no sign-up.';
 
 export const metadata: Metadata = {
     title: { absolute: title },
@@ -41,8 +41,8 @@ export default function Home() {
             <Game />
             <section className="bg-[#312e2b] text-[#c3c0bb] font-sans px-4 pb-12" aria-labelledby="about-game">
                 <div className="max-w-5xl mx-auto dc-prose">
-                    <h1 id="about-game" className="!text-3xl !mt-6">Dice Chess: chess where the dice decide your piece</h1>
-                    <p className="lead max-w-3xl">Roll three dice, move a piece that matches, and capture the enemy king. Same board, same moves, a lot more surprise. Free, no account, and you can play a friend with one link.</p>
+                    <h1 id="about-game" className="!text-3xl !mt-6">Dice Chess: play Stockfish, or a friend, where the dice decide your piece</h1>
+                    <p className="lead max-w-3xl">Roll three dice, move a piece that matches, and capture the enemy king. Play the <b>Stockfish</b> computer on Easy, Normal or Hard, or send one link to a friend. Free, no account.</p>
                     <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-6">
                         <div className="dc-card"><b>1. Roll</b><p className="!mt-1 text-sm">Three dice show which piece types you may move this turn.</p></div>
                         <div className="dc-card"><b>2. Move</b><p className="!mt-1 text-sm">Pick a matching piece. It moves exactly like in chess.</p></div>
@@ -50,12 +50,13 @@ export default function Home() {
                         <div className="dc-card"><b>4. Capture the king</b><p className="!mt-1 text-sm">The first king captured ends the game.</p></div>
                     </div>
                     <div className="flex flex-wrap gap-3 mt-6">
-                        <a href="#main" className="dc-btn">Play now</a>
-                        <Link href="/how-to-play" className="dc-btn dc-btn-ghost">How to play</Link>
+                        <a href="#play-computer" className="dc-btn">Play vs Stockfish</a>
+                        <Link href="/dice-chess-vs-stockfish" className="dc-btn dc-btn-ghost">About the Stockfish bot</Link><Link href="/how-to-play" className="dc-btn dc-btn-ghost">How to play</Link>
                     </div>
 
                     <h2 className="!mt-12">Why play Dice Chess?</h2>
                     <ul className="list-disc pl-5 space-y-2 max-w-3xl">
+                        <li><b>Play Stockfish.</b> Choose Easy, Normal or Hard and face the chess engine in Dice Chess or in normal chess, with no account.</li>
                         <li><b>Every roll is a puzzle.</b> You rarely get the piece you want, so you plan around what the three dice can give you, not just what the board offers.</li>
                         <li><b>Same chess moves, new odds.</b> Pieces move exactly as in chess. Pawns, knights and kings show up most, and the dice odds change as pieces leave the board.</li>
                         <li><b>Play in seconds.</b> No account, no download. Start a game, send one invite link and your friend joins from any browser, on phone or desktop.</li>
@@ -64,6 +65,7 @@ export default function Home() {
 
                     <h2 className="!mt-12">Quick answers</h2>
                     <dl className="max-w-3xl space-y-3">
+                        <div><dt className="text-white font-bold">Can I play Dice Chess against Stockfish?</dt><dd>Yes. Press Easy, Normal or Hard under Play vs Stockfish. The engine picks its best move among the ones your dice rolls allow. See <Link href="/dice-chess-vs-stockfish">playing Dice Chess vs Stockfish</Link>.</dd></div>
                         <div><dt className="text-white font-bold">Is Dice Chess free?</dt><dd>Yes. It is free, with no sign-up, no ads and no download.</dd></div>
                         <div><dt className="text-white font-bold">How do I play Dice Chess online with a friend?</dt><dd>Create a game, copy the invite link and send it. When your friend opens it, the game starts. See <Link href="/play-online-with-friends">playing online with friends</Link>.</dd></div>
                         <div><dt className="text-white font-bold">How is it different from normal chess?</dt><dd>Three dice decide which piece types you may move, and the game ends when a king is captured. Read the full <Link href="/dice-chess-vs-chess">Dice Chess vs chess</Link> comparison.</dd></div>

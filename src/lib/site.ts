@@ -5,6 +5,8 @@ export const UPDATED = '2026-12-16';
 export interface PageInfo { path: string; title: string; nav: string; description: string; group: 'Learn' | 'Pieces' | 'Tools' | 'Site'; inNav?: boolean; parent?: string }
 
 export const PAGES: PageInfo[] = [
+    { path: '/dice-chess-vs-stockfish', nav: 'vs Stockfish', group: 'Learn', inNav: true, title: 'Play Dice Chess vs Stockfish: Free Computer Opponent',
+      description: 'Play Dice Chess against Stockfish for free: roll three dice, move the piece they name and capture the king. Easy, Normal and Hard levels, no sign-up.' },
     { path: '/how-to-play', nav: 'How to play', group: 'Learn', inNav: true, title: 'How to Play Dice Chess in 2 Minutes (Free, No Sign-Up)',
       description: 'Learn how to play Dice Chess in two minutes: roll three dice, move a piece that matches, and capture the enemy king. Play free online with a friend, no sign-up.' },
     { path: '/rules', nav: 'Rules', group: 'Learn', inNav: true, title: 'Dice Chess Rules: The Dice Pick Your Piece (Full Guide)',
