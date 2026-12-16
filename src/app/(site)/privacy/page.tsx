@@ -18,12 +18,12 @@ export default function Page() {
             intro="What Dice Chess stores in your browser and on its server, in plain language."
             related={["/about","/faq"]}>
 
-            <p>The short version: Dice Chess has no accounts, no advertising and no analytics. It does not ask for your name, email or location.</p>
+            <p>The short version: Dice Chess has no accounts and no advertising. It uses one privacy-focused, cookieless analytics service (Cloudflare Web Analytics) to count visits. It does not ask for your name, email or location.</p>
 
             <h2>What is stored in your browser</h2>
             <ul>
                 <li><b>A game seat token.</b> When you start or join an online game, your browser saves the game code and a random token in local storage so you can rejoin the same seat after a refresh. You can remove it by leaving the game or clearing site data.</li>
-                <li>No cookies are set and no tracking identifiers are created.</li>
+                <li>No cookies are set by the game, and the game creates no tracking identifiers.</li>
             </ul>
 
             <h2>What the game server holds</h2>
@@ -32,10 +32,20 @@ export default function Page() {
                 <li><b>Your IP address</b> is seen by the network provider that carries the traffic (Cloudflare) and by the server when a connection opens, as with any website. The game does not store it with your games or use it to identify you.</li>
             </ul>
 
+            <h2>Analytics</h2>
+            <p>The site uses <b>Cloudflare Web Analytics</b>, a cookieless analytics service, to see how many people visit, which pages they read, which countries and browsers they come from, and how fast pages load. We use it to improve the site and the guides.</p>
+            <ul>
+                <li>The analytics script sets <b>no cookies</b> and does not use local storage, and it does not build a profile of you or follow you across other sites.</li>
+                <li>It collects page address, referrer, browser and device type, approximate country and page-load timings. These are processed by Cloudflare, which also carries the site&apos;s traffic.</li>
+                <li>It does not see your games, moves, game codes or anything you type.</li>
+                <li>You can avoid it with a content or tracker blocker in your browser. The game works the same without it.</li>
+            </ul>
+            <p>More from the provider: <a href="https://www.cloudflare.com/web-analytics/" rel="noopener">Cloudflare Web Analytics</a>.</p>
+
             <h2>What we do not do</h2>
             <ul>
-                <li>We do not use analytics, advertising or social tracking scripts.</li>
-                <li>We do not sell or share data, because we do not collect any.</li>
+                <li>We do not use advertising or social tracking scripts.</li>
+                <li>We do not sell your data, and we do not collect personal information such as your name or email.</li>
                 <li>We do not show ads.</li>
             </ul>
 

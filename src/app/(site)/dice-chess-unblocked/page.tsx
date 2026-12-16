@@ -22,7 +22,7 @@ export default function Page() {
             <ul>
                 <li><b>No download.</b> The whole game loads as an ordinary web page.</li>
                 <li><b>No sign-up.</b> Open the page and press Roll. Nothing is stored except a small token in your browser so you can rejoin a game.</li>
-                <li><b>No ads, no pop-ups, no tracking.</b> See the <Link href="/privacy">privacy page</Link> for exactly what is stored.</li>
+                <li><b>No ads, no pop-ups, no cookies.</b> See the <Link href="/privacy">privacy page</Link> for exactly what is stored.</li>
                 <li><b>Light on devices.</b> It runs on school laptops, Chromebooks, older phones and tablets.</li>
             </ul>
 

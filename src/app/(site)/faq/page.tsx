@@ -26,7 +26,7 @@ const QA: [string, string][] = [
     ["How many players can join a game?", "Two. A third person who opens a full game link sees a message that the game already has two players."],
     ["Can I play on one screen with a friend?", "Yes. If you do not create an online game, both players use the same board and take turns. The Reset Board button starts a fresh game."],
     ["Does it work on a phone?", "Yes. The layout adapts to small screens, and the invite link opens straight into the game."],
-    ["What does the site store about me?", "Nothing personal. The page remembers your seat for the current game in your browser so you can rejoin. See the privacy page for the full list."],
+    ["What does the site store about me?", "Nothing personal. The page remembers your seat for the current game in your browser so you can rejoin. The site also uses cookieless Cloudflare Web Analytics to count visits. See the privacy page for the full list."],
 ];
 const qa = (i: number) => <details key={i}><summary>{QA[i][0]}</summary><p>{QA[i][1]}</p></details>;
 const faqLd = { '@type': 'FAQPage', mainEntity: QA.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
