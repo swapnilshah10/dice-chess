@@ -1,4 +1,4 @@
-import { Board, PieceType, Player } from '../types';
+import { Board, PieceType } from '../types';
 
 export const INITIAL_BOARD: Board = [
     [

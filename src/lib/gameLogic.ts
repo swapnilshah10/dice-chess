@@ -1,4 +1,4 @@
-import { Board, Castling, Piece, PieceType, Player, Position } from '../types';
+import { Board, Castling, PieceType, Player, Position } from '../types';
 import { isAttacked } from './chessRules';
 
 export function isValidMove(

@@ -25,7 +25,6 @@ function client(name: string) {
 }
 let fails = 0;
 const check = (ok: boolean, msg: string) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${msg}`); if (!ok) fails++; };
-const sq = (s: string) => ({ row: 8 - +s[1], col: s.charCodeAt(0) - 97 });
 async function game(variant: string, time: string) {
     const a = client('A'), b = client('B');
     await a.open(); a.send({ t: 'create', variant, time });
@@ -35,12 +34,6 @@ async function game(variant: string, time: string) {
     await a.until(s => s.opponentConnected);
     return { a, b };
 }
-const mv = async (c: ReturnType<typeof client>, o: ReturnType<typeof client>, f: string, t: string, promo?: string) => {
-    const turn = c.state().turn;
-    c.send({ t: 'move', from: sq(f), to: sq(t), promo });
-    const moved = (s: S) => s.turn !== turn || s.status === 'gameover';
-    await Promise.all([c.until(moved), o.until(moved)]); // both sides must have seen it before the next move
-};
 
 
 const wait = (ms: number) => new Promise(r => setTimeout(r, ms));

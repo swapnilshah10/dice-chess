@@ -264,7 +264,7 @@ export const useGameStore = create<GameState>((set, get) => {
     },
 
     movePiece: (to: Position) => {
-        const { board, selectedPosition, variant } = get();
+        const { board, selectedPosition } = get();
         if (!selectedPosition) return;
         if (needsPromotion(board, selectedPosition, to)) {
             set({ pendingPromotion: { from: selectedPosition, to }, selectedPosition: null, legalMoves: [] });

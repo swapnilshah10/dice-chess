@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { ArticlePage } from '@/components/SiteShell';
 import { PAGES, canonical } from '@/lib/site';
 

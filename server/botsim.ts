@@ -15,10 +15,10 @@ function roll(board: Board, who: Player): PieceType[] {
 }
 async function game(level: BotLevel, botSide: Player) {
     let board: Board = INITIAL_BOARD.map(r => [...r]), castling = { ...INITIAL_CASTLING }, turn: Player = 'white';
-    let skips = 0; const t0 = Date.now(); let botMs = 0, botMoves = 0;
+    let botMs = 0, botMoves = 0;
     for (let ply = 0; ply < MAXT * 2; ply++) {
         const dice = roll(board, turn);
-        if (!hasAnyLegalMoves(board, turn, dice, castling)) { if (turn === botSide) skips++; turn = other(turn); continue; }
+        if (!hasAnyLegalMoves(board, turn, dice, castling)) { turn = other(turn); continue; }
         let mv;
         if (turn === botSide) { const s = Date.now(); mv = await chooseMove('dice', level, { board, turn, castling, ep: null, halfmove: 0, dice }); botMs += Date.now() - s; botMoves++; }
         else {

@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useGameStore } from '../store/useGameStore';
-import { Position, PieceType, Player } from '../types';
+import { Position } from '../types';
 import clsx from 'clsx';
 import { motion } from 'framer-motion';
 import { inCheck } from '../lib/chessRules';
@@ -55,7 +55,6 @@ export const Board: React.FC = () => {
         // Chess.com style colors
         const lightSquare = 'bg-[#eeeed2]';
         const darkSquare = 'bg-[#769656]';
-        const highlight = 'bg-[#bbc05c]'; // Selected or Move
 
         if (isSelected) return 'bg-[#bbc05c]'; // Selected piece
         if (isLastMove) return isSquareDark(r, c) ? 'bg-[#aaa23a]' : 'bg-[#cdd26a]';

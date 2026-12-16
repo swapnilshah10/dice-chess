@@ -50,7 +50,7 @@ class Client {
 
     // Play (rolling + skipping when stuck) until the mover has a legal move.
     const by: Record<string, Client> = { white: a, black: b };
-    let mv: any = null, mover: Client = a, skips = 0;
+    let mv: any = null, mover: Client = a;
     for (let i = 0; i < 20 && !mv; i++) {
         mover = by[a.last!.turn];
         await mover.send({ t: 'roll' });
@@ -68,7 +68,6 @@ class Client {
             const turnBefore = s.turn;
             await mover.send({ t: 'skip' });
             check('skip passes turn when stuck', mover.last!.turn !== turnBefore);
-            skips++;
         }
     }
     const turn0 = mover.last!.turn;

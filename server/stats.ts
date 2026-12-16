@@ -30,7 +30,6 @@ const N = 3000, PLIES = 60;
 const skipByWindow = [0, 0, 0, 0, 0, 0]; const turnsByWindow = [0, 0, 0, 0, 0, 0];
 let movesSum = 0, movesTurns = 0, ended = 0;
 const endedPly: number[] = [];
-const stuckByType: Record<string, [number, number]> = {};
 for (let g = 0; g < N; g++) {
     let board: Board = INITIAL_BOARD.map(r => [...r]); let cs = { ...INITIAL_CASTLING }; let turn: Player = 'white';
     for (let ply = 0; ply < PLIES; ply++) {

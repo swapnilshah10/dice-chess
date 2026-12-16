@@ -5,9 +5,8 @@ import { TakebackButton, TakebackPrompt } from './Takeback';
 import { DockActions, DrawPrompt } from './DrawResign';
 import { useGameStore } from '../store/useGameStore';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Dices, Flag, Handshake, SkipForward, Trophy } from 'lucide-react';
+import { Dices, Flag, Handshake, Trophy } from 'lucide-react';
 import clsx from 'clsx';
-import { PieceType } from '../types';
 import { inCheck } from '../lib/chessRules';
 
 const PIECE_IMAGES: Record<string, string> = {
@@ -26,7 +25,7 @@ const PIECE_IMAGES: Record<string, string> = {
 };
 
 export const Dice: React.FC = () => {
-    const { dice, status, rollDice, turn, winner, canMove, skipTurn, mode, myColor, opponentConnected, rematchVotes, iVotedRematch, requestRematch, leaveOnline } = useGameStore();
+    const { dice, status, rollDice, turn, winner, canMove, skipTurn, mode, myColor, opponentConnected } = useGameStore();
     const online = mode === 'online';
     const myTurn = !online || turn === myColor;
 
