@@ -51,7 +51,7 @@ export const MoveList: React.FC = () => {
             >{notation(moves[i], steps[i + 1])}</button>
         );
     };
-    const exp = 'px-2 py-1 rounded border border-[#403d39] font-bold text-gray-200 hover:bg-[#3d3b39] disabled:opacity-50';
+    const exp = 'px-3 min-h-9 rounded-md border border-[#403d39] font-bold text-gray-200 hover:bg-[#3d3b39] disabled:opacity-50';
     const nav = 'w-10 h-9 rounded-md bg-[#312e2b] border border-[#403d39] text-gray-200 flex items-center justify-center hover:bg-[#3d3b39] disabled:opacity-35 disabled:hover:bg-[#312e2b]';
 
     return (

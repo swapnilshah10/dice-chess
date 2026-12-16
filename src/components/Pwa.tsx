@@ -2,6 +2,7 @@
 
 import React, { useEffect, useSyncExternalStore } from 'react';
 import { Download } from 'lucide-react';
+import { useGameStore } from '../store/useGameStore';
 
 interface InstallEvent extends Event { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> }
 
@@ -27,12 +28,13 @@ export function PwaRegister() {
 /** "Install" button, shown only when the browser says the app can be installed. */
 export const InstallButton: React.FC = () => {
     const ev = useSyncExternalStore(f => { subs.add(f); return () => { subs.delete(f); }; }, () => deferred, () => null);
-    if (!ev) return null;
+    const started = useGameStore(s => s.moves.length > 0);
+    if (!ev || started) return null;
     const install = async () => { await ev.prompt(); await ev.userChoice.catch(() => null); deferred = null; emit(); };
     return (
         <button onClick={install} title="Install Dice Chess as an app"
-            className="flex items-center gap-1 text-xs font-bold text-gray-200 px-2 py-1 rounded border border-[#403d39] hover:bg-[#3d3b39]">
-            <Download className="w-3.5 h-3.5" /> Install
+            className="flex items-center gap-1.5 text-sm font-bold text-gray-200 px-3 min-h-9 rounded-md border border-[#403d39] hover:bg-[#3d3b39]">
+            <Download className="w-4 h-4" /> Install
         </button>
     );
 };

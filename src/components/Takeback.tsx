@@ -13,7 +13,7 @@ export const TakebackButton: React.FC = () => {
     const online = mode === 'online';
     if (status === 'gameover') return null;
     if (online && takeback && takeback === myColor) {
-        return <button onClick={cancelTakeback} className="text-xs font-bold text-[#989693] hover:text-white px-2 py-1 rounded border border-[#403d39]">Asked… Cancel</button>;
+        return <button onClick={cancelTakeback} className="text-sm font-bold text-[#989693] hover:text-white px-3 min-h-9 rounded-md border border-[#403d39]">Asked… Cancel</button>;
     }
     const who = online ? myColor : other(turn);
     const can = !!who && takebackSteps(moves, who) > 0 && !(online && (!opponentConnected || !!takeback));
@@ -21,10 +21,10 @@ export const TakebackButton: React.FC = () => {
         <button
             onClick={requestTakeback}
             disabled={!can}
-            className="flex items-center gap-1 text-xs font-bold text-gray-200 px-2 py-1 rounded border border-[#403d39] hover:bg-[#3d3b39] disabled:opacity-35 disabled:hover:bg-transparent"
+            className="flex items-center gap-1.5 text-sm font-bold text-gray-200 px-3 min-h-9 rounded-md border border-[#403d39] hover:bg-[#3d3b39] disabled:opacity-35 disabled:hover:bg-transparent"
             title={online ? 'Ask your opponent to let you take back your last move' : 'Undo the last move'}
         >
-            <Undo2 className="w-3.5 h-3.5" /> Takeback
+            <Undo2 className="w-4 h-4" /> Takeback
         </button>
     );
 };

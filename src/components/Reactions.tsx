@@ -11,8 +11,8 @@ export const MuteButton: React.FC = () => {
     const muted = useSyncExternalStore(subscribeMuted, isMuted, () => false);
     return (
         <button onClick={() => setMuted(!muted)} aria-pressed={muted} aria-label={muted ? 'Turn sound on' : 'Mute sound'} title={muted ? 'Sound off' : 'Sound on'}
-            className="text-gray-200 px-2 py-1 rounded border border-[#403d39] hover:bg-[#3d3b39]">
-            {muted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+            className="text-gray-200 w-9 min-h-9 flex items-center justify-center rounded-md border border-[#403d39] hover:bg-[#3d3b39]">
+            {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
         </button>
     );
 };
@@ -25,12 +25,12 @@ export const ReactionPicker: React.FC = () => {
     return (
         <div className="relative">
             <button onClick={() => setOpen(o => !o)} aria-expanded={open} aria-label="Send a reaction" title="Send a reaction"
-                className="text-xs px-2 py-1 rounded border border-[#403d39] hover:bg-[#3d3b39]">😀</button>
+                className="text-base w-9 min-h-9 rounded-md border border-[#403d39] hover:bg-[#3d3b39]">😀</button>
             {open && (
                 <div role="menu" className="absolute bottom-full right-0 mb-2 flex gap-1 rounded-lg bg-[#262421] border border-[#403d39] p-1.5 shadow-lg z-50">
                     {REACTIONS.map((e, n) => (
                         <button key={e} role="menuitem" onClick={() => { sendReaction(n); setOpen(false); }}
-                            className="w-9 h-9 text-xl rounded hover:bg-[#3d3b39]" aria-label={`React ${e}`} data-s={status}>{e}</button>
+                            className="w-10 h-10 text-xl rounded hover:bg-[#3d3b39]" aria-label={`React ${e}`} data-s={status}>{e}</button>
                     ))}
                 </div>
             )}

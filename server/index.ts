@@ -488,10 +488,20 @@ const http = createServer((req, res) => {
         return void (existsSync(nf) ? createReadStream(nf).pipe(res) : res.end('Not found'));
     }
     const immutable = file.includes(`${join(STATIC_DIR, '_next', 'static')}`);
+    // Hashed build files never change. Piece art and icons rarely do, so browsers may reuse them for a week. HTML and the service worker are always revalidated.
+    const longLived = /^\/(pieces\/|icon-|apple-icon|favicon)/.test(path);
+    const st = statSync(file);
+    const etag = `W/"${st.size.toString(16)}-${Math.floor(st.mtimeMs).toString(16)}"`;
+    const cache = immutable ? 'public, max-age=31536000, immutable' : longLived ? 'public, max-age=604800, stale-while-revalidate=86400' : 'no-cache';
+    if (req.headers['if-none-match'] === etag) {
+        res.writeHead(304, { ...SECURITY_HEADERS, etag, 'cache-control': cache });
+        return void res.end();
+    }
     res.writeHead(200, {
         ...SECURITY_HEADERS,
         'content-type': file.endsWith('opengraph-image') ? 'image/png' : MIME[extname(file)] ?? 'application/octet-stream',
-        'cache-control': immutable ? 'public, max-age=31536000, immutable' : 'no-cache',
+        'cache-control': cache,
+        etag,
     });
     if (req.method === 'HEAD') return void res.end();
     createReadStream(file).pipe(res);

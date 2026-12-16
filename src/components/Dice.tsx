@@ -5,7 +5,7 @@ import { TakebackButton, TakebackPrompt } from './Takeback';
 import { DockActions, DrawPrompt } from './DrawResign';
 import { useGameStore } from '../store/useGameStore';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Dices, SkipForward } from 'lucide-react';
+import { Dices, Flag, Handshake, SkipForward, Trophy } from 'lucide-react';
 import clsx from 'clsx';
 import { PieceType } from '../types';
 import { inCheck } from '../lib/chessRules';
@@ -117,53 +117,75 @@ export const Dice: React.FC = () => {
     );
 };
 
-/** Game-over overlay; rendered once from Game so it covers the whole screen. */
+/** Game-over overlay; rendered once from Game so it covers the whole screen. "View board" lets players study the final position. */
 export const WinnerModal: React.FC = () => {
     const { winner, status, reason, mode, myColor, opponentConnected, iVotedRematch, rematchVotes, requestRematch, leaveOnline, resetGame } = useGameStore();
     const online = mode === 'online';
-    const detail = !winner ? (reason ?? 'Draw') : online ? `${winner === myColor ? 'You win' : 'You lose'} · ${reason ?? ''}` : (reason ?? '');
+    const [hiddenFor, setHiddenFor] = React.useState<string | null>(null);
+    const key = `${status}|${winner}|${reason}`;
+    const open = status === 'gameover' && hiddenFor !== key;
+    const primary = React.useRef<HTMLButtonElement>(null);
+    React.useEffect(() => {
+        const show = () => setHiddenFor(null);
+        window.addEventListener('dicechess:result', show);
+        return () => window.removeEventListener('dicechess:result', show);
+    }, []);
+    React.useEffect(() => {
+        if (!open) return;
+        primary.current?.focus();
+        const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setHiddenFor(key); };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [open, key]);
+    const won = online ? winner === myColor : !!winner;
+    const lost = online && !!winner && winner !== myColor;
+    const title = !winner ? 'Draw' : online ? (won ? 'You win!' : 'You lose') : `${winner === 'white' ? 'White' : 'Black'} wins!`;
+    const Icon = !winner ? Handshake : lost ? Flag : Trophy;
+    const tone = !winner ? 'text-[#c3c0bb]' : lost ? 'text-[#fa7369]' : 'text-[#f7c631]';
     return (
-        <>
-        {/* Winner Modal Overlay */}
         <AnimatePresence>
-            {status === 'gameover' && (
+            {open && (
                 <motion.div
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
                     className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
+                    role="dialog" aria-modal="true" aria-labelledby="gameover-title"
                 >
                     <motion.div
-                        initial={{ scale: 0.8, y: 20 }}
+                        initial={{ scale: 0.9, y: 16 }}
                         animate={{ scale: 1, y: 0 }}
-                        className="bg-[#262421] p-8 rounded-xl border border-[#403d39] text-center max-w-sm w-full shadow-2xl"
+                        className="bg-[#262421] p-6 sm:p-8 rounded-xl border border-[#403d39] text-center max-w-sm w-full shadow-2xl"
                     >
-                        <div className="text-6xl mb-4">{winner ? '🏆' : '🤝'}</div>
-                        <h2 className="text-3xl font-black text-white mb-2">{winner ? `${winner.toUpperCase()} WINS!` : 'DRAW'}</h2>
-                        <p className="text-gray-400 mb-6">{detail}</p>
-                        {online ? (
-                            <div className="space-y-3">
+                        <Icon className={clsx('w-14 h-14 mx-auto mb-3', tone)} aria-hidden />
+                        <h2 id="gameover-title" className="text-3xl font-black text-white mb-1">{title}</h2>
+                        <p className="text-gray-400 mb-6">{reason ?? (winner ? '' : 'Draw')}</p>
+                        <div className="space-y-2">
+                            {online ? (
                                 <button
+                                    ref={primary}
                                     onClick={requestRematch}
                                     disabled={iVotedRematch}
-                                    className="w-full py-3 rounded-lg font-bold text-lg bg-[#4a7a24] text-white hover:bg-[#3f6a1e] disabled:bg-[#403d39] disabled:text-[#989693] shadow-[0_4px_0_0_rgba(0,0,0,0.2)] active:translate-y-[4px] active:shadow-none transition-all"
+                                    className="w-full min-h-12 py-3 rounded-lg font-bold text-lg bg-[#4a7a24] text-white hover:bg-[#3f6a1e] disabled:bg-[#403d39] disabled:text-[#989693] shadow-[0_4px_0_0_rgba(0,0,0,0.2)] active:translate-y-[4px] active:shadow-none transition-all"
                                 >
-                                    {iVotedRematch ? (opponentConnected ? 'Waiting for opponent…' : 'Opponent left') : rematchVotes > 0 ? 'Accept Rematch' : 'Rematch (swap colours)'}
+                                    {iVotedRematch ? (opponentConnected ? 'Waiting for opponent…' : 'Opponent left') : rematchVotes > 0 ? 'Accept rematch' : 'Rematch (swap colours)'}
                                 </button>
-                                <button onClick={leaveOnline} className="w-full py-2 text-[#989693] hover:text-white">Leave game</button>
-                            </div>
-                        ) : (
-                        <button
-                            onClick={resetGame}
-                            className="w-full py-3 rounded-lg font-bold text-lg bg-[#4a7a24] text-white hover:bg-[#3f6a1e] shadow-[0_4px_0_0_rgba(0,0,0,0.2)] active:translate-y-[4px] active:shadow-none transition-all"
-                        >
-                            New Game
-                        </button>
-                        )}
+                            ) : (
+                                <button
+                                    ref={primary}
+                                    onClick={resetGame}
+                                    className="w-full min-h-12 py-3 rounded-lg font-bold text-lg bg-[#4a7a24] text-white hover:bg-[#3f6a1e] shadow-[0_4px_0_0_rgba(0,0,0,0.2)] active:translate-y-[4px] active:shadow-none transition-all"
+                                >
+                                    New game
+                                </button>
+                            )}
+                            <button onClick={() => setHiddenFor(key)} className="w-full min-h-11 rounded-lg font-bold text-gray-200 border border-[#403d39] hover:bg-[#3d3b39]">View board</button>
+                            {online && <button onClick={leaveOnline} className="w-full min-h-11 text-[#989693] hover:text-white">Leave game</button>}
+                        </div>
                     </motion.div>
                 </motion.div>
             )}
         </AnimatePresence>
-        </>
     );
 };
 
@@ -217,8 +239,8 @@ const DiceDockInner: React.FC = () => {
                 </div>
                 <div className="flex items-center gap-2">
                     {online && myColor && <span className="text-xs text-[#989693]">You: {myColor === 'white' ? 'White' : 'Black'}</span>}
-                    <label className="flex items-center gap-1 text-xs text-[#989693] cursor-pointer select-none" title="Roll the dice automatically at the start of your turn">
-                        <input type="checkbox" checked={autoRoll !== false} onChange={e => setAutoRoll(e.target.checked)} className="accent-[#4a7a24] w-3.5 h-3.5" />
+                    <label className="flex items-center gap-1.5 text-sm text-[#989693] cursor-pointer select-none min-h-9 px-1" title="Roll the dice automatically at the start of your turn">
+                        <input type="checkbox" checked={autoRoll !== false} onChange={e => setAutoRoll(e.target.checked)} className="accent-[#4a7a24] w-4 h-4" />
                         Auto-roll
                     </label>
                     <TakebackButton />
@@ -335,9 +357,9 @@ export const ChessDock: React.FC = () => {
                 <button onClick={copy} disabled={!link} className="w-full h-12 rounded-lg font-bold text-base bg-[#4a7a24] text-white disabled:bg-[#403d39] disabled:text-[#989693]">
                     {link ? (copied ? 'Link copied' : 'Copy invite link') : 'Connecting…'}
                 </button>
-            ) : !over ? (
+            ) : (
                 <DockActions />
-            ) : null}
+            )}
         </div>
     );
 };

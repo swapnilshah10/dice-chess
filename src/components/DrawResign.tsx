@@ -5,26 +5,41 @@ import { useGameStore } from '../store/useGameStore';
 import { MuteButton, ReactionPicker } from './Reactions';
 import { InstallButton } from './Pwa';
 
-const btn = 'text-xs font-bold px-2 py-1 rounded border disabled:opacity-35';
+const btn = 'text-sm font-bold px-3 min-h-9 rounded-md border disabled:opacity-35 transition-colors';
 
 /** Dock header buttons: offer a draw and resign. Online, a draw needs the opponent to accept. */
 export const DrawResignButtons: React.FC = () => {
     const { mode, myColor, status, draw, opponentConnected, offerDraw, cancelDraw, resign } = useGameStore();
     const online = mode === 'online';
+    // Two taps instead of a blocking browser dialog: the first arms the button for 3 seconds, the second confirms.
+    const [armed, setArmed] = React.useState<'draw' | 'resign' | null>(null);
+    React.useEffect(() => {
+        if (!armed) return;
+        const id = setTimeout(() => setArmed(null), 3000);
+        return () => clearTimeout(id);
+    }, [armed]);
     if (status === 'gameover') return null;
-    const confirmDraw = () => { if (online || window.confirm('Both players agree to a draw?')) offerDraw(); };
-    const confirmResign = () => { if (window.confirm('Resign this game?')) resign(); };
+    const tap = (what: 'draw' | 'resign') => {
+        if (what === 'draw' && online) return offerDraw(); // online, the opponent's answer is the confirmation
+        if (armed !== what) return setArmed(what);
+        setArmed(null);
+        if (what === 'draw') offerDraw(); else resign();
+    };
     return (
         <>
             {online && draw && draw === myColor ? (
                 <button onClick={cancelDraw} className={`${btn} text-[#989693] hover:text-white border-[#403d39]`}>Draw offered… Cancel</button>
             ) : (
-                <button onClick={confirmDraw} disabled={online && (!opponentConnected || !!draw)}
+                <button onClick={() => tap('draw')} disabled={online && (!opponentConnected || !!draw)}
                     title={online ? 'Offer your opponent a draw' : 'End the game as a draw'}
-                    className={`${btn} text-gray-200 border-[#403d39] hover:bg-[#3d3b39] disabled:hover:bg-transparent`}>Draw</button>
+                    className={`${btn} ${armed === 'draw' ? 'bg-[#4a7a24] border-[#4a7a24] text-white' : 'text-gray-200 border-[#403d39] hover:bg-[#3d3b39] disabled:hover:bg-transparent'}`}>
+                    {armed === 'draw' ? 'Both agree?' : 'Draw'}
+                </button>
             )}
-            <button onClick={confirmResign} disabled={online && !opponentConnected}
-                className={`${btn} text-[#fa7369] border-[#fa7369]/40 hover:bg-[#fa7369]/10`}>Resign</button>
+            <button onClick={() => tap('resign')} disabled={online && !opponentConnected}
+                className={`${btn} ${armed === 'resign' ? 'bg-[#fa7369] border-[#fa7369] text-[#1f1d1b]' : 'text-[#fa7369] border-[#fa7369]/40 hover:bg-[#fa7369]/10'}`}>
+                {armed === 'resign' ? 'Tap to resign' : 'Resign'}
+            </button>
         </>
     );
 };
@@ -45,6 +60,12 @@ export const DrawPrompt: React.FC = () => {
 };
 
 /** The action row at the bottom of every dock. */
-export const DockActions: React.FC = () => (
-    <div className="flex gap-2 justify-end items-center mt-1.5"><InstallButton /><MuteButton /><ReactionPicker /><DrawResignButtons /></div>
-);
+export const DockActions: React.FC = () => {
+    const over = useGameStore(s => s.status === 'gameover');
+    return (
+        <div className="flex flex-wrap gap-2 justify-end items-center mt-2">
+            <InstallButton /><MuteButton /><ReactionPicker /><DrawResignButtons />
+            {over && <button onClick={() => window.dispatchEvent(new Event('dicechess:result'))} className={`${btn} bg-[#4a7a24] border-[#4a7a24] text-white`}>Game over: show result</button>}
+        </div>
+    );
+};
