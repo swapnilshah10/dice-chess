@@ -167,12 +167,13 @@ export const WinnerModal: React.FC = () => {
 };
 
 /** Mobile-only bottom dock: turn, dice and the Roll / Skip button stay on screen without scrolling. */
-const AUTO_ROLL_MS = 2500;
+const AUTO_ROLL_MS = 0;
 const AUTO_ROLL_KEY = 'dicechess-autoroll';
 /** Auto-roll preference: on by default, remembered in this browser. */
-function useAutoRollSetting(): [boolean, (v: boolean) => void] {
-    const [on, setOn] = React.useState(true);
-    React.useEffect(() => { try { if (localStorage.getItem(AUTO_ROLL_KEY) === '0') setOn(false); } catch { /* private mode */ } }, []);
+function useAutoRollSetting(): [boolean | null, (v: boolean) => void] {
+    // null until the saved choice is read, so an opted-out player is never auto-rolled on first render.
+    const [on, setOn] = React.useState<boolean | null>(null);
+    React.useEffect(() => { try { setOn(localStorage.getItem(AUTO_ROLL_KEY) !== '0'); } catch { setOn(true); /* private mode */ } }, []);
     const set = (v: boolean) => { setOn(v); try { localStorage.setItem(AUTO_ROLL_KEY, v ? '1' : '0'); } catch { /* ignore */ } };
     return [on, set];
 }
@@ -189,9 +190,9 @@ const DiceDockInner: React.FC = () => {
     const myTurn = !online || turn === myColor;
     const waiting = online && !winner && !opponentConnected;
     const [autoRoll, setAutoRoll] = useAutoRollSetting();
-    // Roll for the player if they have not rolled within AUTO_ROLL_MS of their roll phase starting.
+    // Roll for the player as soon as their roll phase starts (0 ms = next tick).
     React.useEffect(() => {
-        if (!autoRoll || status !== 'rolling' || winner || !myTurn || waiting) return;
+        if (autoRoll !== true || status !== 'rolling' || winner || !myTurn || waiting) return;
         const id = setTimeout(rollDice, AUTO_ROLL_MS);
         return () => clearTimeout(id);
     }, [autoRoll, status, winner, myTurn, waiting, turn, rollDice]);
@@ -215,8 +216,8 @@ const DiceDockInner: React.FC = () => {
                 </div>
                 <div className="flex items-center gap-2">
                     {online && myColor && <span className="text-xs text-[#989693]">You: {myColor === 'white' ? 'White' : 'Black'}</span>}
-                    <label className="flex items-center gap-1 text-xs text-[#989693] cursor-pointer select-none" title="Roll the dice automatically after a few seconds">
-                        <input type="checkbox" checked={autoRoll} onChange={e => setAutoRoll(e.target.checked)} className="accent-[#4a7a24] w-3.5 h-3.5" />
+                    <label className="flex items-center gap-1 text-xs text-[#989693] cursor-pointer select-none" title="Roll the dice automatically at the start of your turn">
+                        <input type="checkbox" checked={autoRoll !== false} onChange={e => setAutoRoll(e.target.checked)} className="accent-[#4a7a24] w-3.5 h-3.5" />
                         Auto-roll
                     </label>
                     <TakebackButton />
