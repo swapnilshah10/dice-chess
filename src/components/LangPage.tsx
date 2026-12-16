@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { JsonLd } from './JsonLd';
 import { SiteFooter, SiteNav } from './SiteShell';
-import { SITE_NAME, SITE_URL, UPDATED, canonical } from '@/lib/site';
+import { ORG, ORG_REF, SITE_URL, UPDATED, canonical } from '@/lib/site';
 
 export interface LangContent {
     lang: 'ru' | 'pt'; path: string; title: string; description: string; h1: string; intro: string;
@@ -12,11 +12,12 @@ export function LangPage({ c }: { c: LangContent }) {
     const url = canonical(c.path);
     const ld = {
         '@context': 'https://schema.org',
+        '@graph': [{
         '@type': 'Article', headline: c.title, description: c.description, url, mainEntityOfPage: url,
         inLanguage: c.lang, dateModified: UPDATED, datePublished: '2026-12-15',
-        author: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
-        publisher: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
+        author: ORG_REF, publisher: ORG_REF,
         image: `${SITE_URL}/opengraph-image`,
+        }, ORG],
     };
     return (
         <div className="min-h-screen bg-[#312e2b] text-[#c3c0bb] font-sans">

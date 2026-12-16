@@ -17,7 +17,7 @@ const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS ?? '').split(',').map(s => 
 // Optional regex so Vercel preview URLs of this project can connect too.
 const ORIGIN_REGEX = process.env.ALLOWED_ORIGIN_REGEX ? new RegExp(process.env.ALLOWED_ORIGIN_REGEX) : null;
 const STATIC_DIR = resolve(process.env.STATIC_DIR ?? join(__dirname, '..', 'out'));
-const MIME: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.json': 'application/json', '.txt': 'text/plain', '.png': 'image/png', '.woff2': 'font/woff2', '.xml': 'application/xml; charset=utf-8' };
+const MIME: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.json': 'application/json', '.txt': 'text/plain', '.png': 'image/png', '.woff2': 'font/woff2', '.xml': 'application/xml; charset=utf-8', '.webmanifest': 'application/manifest+json' };
 const SECURITY_HEADERS: Record<string, string> = {
     'strict-transport-security': 'max-age=31536000',
     'content-security-policy': [
@@ -378,6 +378,9 @@ const http = createServer((req, res) => {
     let path = '/';
     try { path = decodeURIComponent((req.url ?? '/').split('?')[0]); } catch { return void res.writeHead(400).end(); }
     if (path.length > 1 && path.endsWith('/')) { res.writeHead(301, { location: path.slice(0, -1) }); return void res.end(); }
+    // Next export files must not be reachable as duplicates: /index.html -> /, /rules.html -> /rules.
+    if (path === '/index.html') { res.writeHead(301, { location: '/' }); return void res.end(); }
+    if (path.endsWith('.html') && path !== '/404.html') { res.writeHead(301, { location: path.slice(0, -5) }); return void res.end(); }
     let file = normalize(join(STATIC_DIR, path === '/' ? 'index.html' : path));
     if (!file.startsWith(STATIC_DIR)) return void res.writeHead(403).end();
     // Next export writes /rules as rules.html next to a rules/ directory of payload files: prefer the page.

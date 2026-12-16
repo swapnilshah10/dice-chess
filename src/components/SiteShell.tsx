@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { JsonLd } from './JsonLd';
-import { PAGES, type PageInfo, SITE_NAME, SITE_URL, UPDATED, canonical } from '@/lib/site';
+import { ORG, ORG_REF, PAGES, type PageInfo, SITE_NAME, SITE_URL, UPDATED, canonical } from '@/lib/site';
 
 export function SiteNav() {
     const links = PAGES.filter(p => p.inNav);
@@ -61,8 +61,8 @@ export function SiteFooter() {
 }
 
 /** Article page: header/nav, breadcrumb, JSON-LD (Article + BreadcrumbList), body, CTA, footer. */
-export function ArticlePage({ path, title, h1, intro, children, related }: {
-    path: string; title: string; h1: string; intro: string; children: ReactNode; related?: string[];
+export function ArticlePage({ path, title, h1, intro, children, related, ldExtra }: {
+    path: string; title: string; h1: string; intro: string; children: ReactNode; related?: string[]; ldExtra?: object[];
 }) {
     const url = canonical(path);
     const page = PAGES.find(p => p.path === path)!;
@@ -73,10 +73,11 @@ export function ArticlePage({ path, title, h1, intro, children, related }: {
             {
                 '@type': 'Article', headline: title, description: page.description, url, mainEntityOfPage: url,
                 inLanguage: 'en', dateModified: UPDATED, datePublished: '2026-12-02',
-                author: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
-                publisher: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
+                author: ORG_REF, publisher: ORG_REF,
                 image: `${SITE_URL}/opengraph-image`,
             },
+            ORG,
+            ...(ldExtra ?? []),
             {
                 '@type': 'BreadcrumbList',
                 itemListElement: [

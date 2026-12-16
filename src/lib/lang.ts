@@ -2,10 +2,10 @@ import { canonical } from '@/lib/site';
 import type { LangContent } from '@/components/LangPage';
 
 export const HREFLANG = {
-    en: canonical('/how-to-play'),
+    en: canonical('/'),
     ru: canonical('/ru'),
     pt: canonical('/pt'),
-    'x-default': canonical('/how-to-play'),
+    'x-default': canonical('/'),
 };
 
 export const RU: LangContent = {
@@ -24,6 +24,17 @@ export const RU: LangContent = {
             'Выигрывает тот, кто захватит короля соперника.'] },
         { h2: 'Как играть онлайн с другом', p: 'Создайте игру, скопируйте ссылку-приглашение и отправьте другу. Когда он откроет ссылку, партия начнётся. Если соединение пропало, откройте ту же ссылку в том же браузере, и вы продолжите игру.' },
         { h2: 'Шансы', p: 'Каждый кубик выбирает тип среди фигур, которые у вас ещё остались. В начале партии вероятность, что нужный тип выпадет хотя бы на одном из трёх кубиков, равна 42%. По мере обмена фигур она растёт. В первом броске у белых нет ходов в 29,6% случаев, потому что выпали только ладьи, слоны, ферзь и король.' },
+        { h2: 'Советы новичкам', items: [
+            'Кубики выбирают тип фигуры, а не конкретную фигуру. Считайте, какие типы у вас ещё остались.',
+            'Держите у короля хотя бы два пути спасения разных типов: нужный кубик может не выпасть.',
+            'Не выводите ферзя слишком рано: если выпадет ферзь, ходить придётся им, даже когда это невыгодно.',
+            'Не гоните пешки на последнюю горизонталь: превращения нет, там пешка бесполезна.',
+            'Открывайте слонов и ладей пешечными ходами. В первом броске ходить могут только пешки и кони.'] },
+        { h2: 'Частые вопросы', items: [
+            'Игра бесплатная? Да. Без рекламы, регистрации и установки, работает в браузере на телефоне и компьютере.',
+            'Что если пропало соединение? Откройте ту же ссылку в том же браузере, место за вами сохраняется.',
+            'Можно ли жульничать с кубиками? Нет, в онлайн-партии кубики бросает сервер и он же проверяет каждый ход.',
+            'Как выиграть? Захватите короля соперника. Отдельного объявления мата нет.'] },
     ],
     cta: 'Готовы бросить кубики? Играйте бесплатно, без регистрации.', play: 'Играть в Dice Chess',
     guide: 'Подробные правила и советы на английском: How to play', updated: 'Обновлено',
@@ -45,6 +56,17 @@ export const PT: LangContent = {
             'Vence quem capturar o rei do adversário.'] },
         { h2: 'Como jogar online com um amigo', p: 'Crie uma partida, copie o link de convite e envie ao seu amigo. Quando ele abrir o link, o jogo começa. Se a conexão cair, abra o mesmo link no mesmo navegador para voltar à partida.' },
         { h2: 'As probabilidades', p: 'Cada dado escolhe entre os tipos de peça que você ainda tem. No início, a chance de um tipo específico aparecer em pelo menos um dos três dados é de 42%, e ela sobe conforme as peças são trocadas. Na primeira jogada, as brancas ficam sem movimento em 29,6% dos casos.' },
+        { h2: 'Dicas para iniciantes', items: [
+            'Os dados escolhem o tipo da peça, não uma peça específica. Conte quais tipos você ainda tem.',
+            'Deixe o seu rei com pelo menos duas saídas de tipos diferentes: o dado certo pode não aparecer.',
+            'Não traga a dama cedo demais: se ela sair nos dados, pode ser que você tenha de movê-la mesmo sem querer.',
+            'Não corra com peões até a última fileira: não existe promoção, e lá o peão fica inútil.',
+            'Abra caminho para bispos e torres com movimentos de peão. No primeiro lance só peões e cavalos podem mover.'] },
+        { h2: 'Perguntas frequentes', items: [
+            'O jogo é grátis? Sim. Sem anúncios, cadastro ou instalação, direto no navegador do celular ou do computador.',
+            'E se a conexão cair? Abra o mesmo link no mesmo navegador: o seu lugar fica guardado.',
+            'Dá para trapacear nos dados? Não. No jogo online o servidor rola os dados e confere cada lance.',
+            'Como se vence? Capturando o rei do adversário. Não há anúncio separado de xeque-mate.'] },
     ],
     cta: 'Pronto para rolar os dados? Jogue grátis, sem cadastro.', play: 'Jogar Dice Chess',
     guide: 'Regras completas e estratégia, em inglês: How to play', updated: 'Atualizado em',

@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { Game } from '@/components/Game';
 import { JsonLd } from '@/components/JsonLd';
 import { SiteFooter, SiteNav } from '@/components/SiteShell';
-import { SITE_NAME, SITE_URL, UPDATED, canonical } from '@/lib/site';
+import { ORG, SITE_NAME, SITE_URL, UPDATED, canonical } from '@/lib/site';
+import { HREFLANG } from '@/lib/lang';
 
 const title = 'Dice Chess: Roll the Dice, Capture the King (Play Free)';
 const description = 'Chess where the dice pick your piece. Play Dice Chess free: one invite link, no sign-up, no download. Roll, move, capture the king. Can you beat the dice?';
@@ -11,7 +12,7 @@ const description = 'Chess where the dice pick your piece. Play Dice Chess free:
 export const metadata: Metadata = {
     title: { absolute: title },
     description,
-    alternates: { canonical: canonical('/') },
+    alternates: { canonical: canonical('/'), languages: HREFLANG },
     openGraph: { type: 'website', title, description, url: SITE_URL, siteName: SITE_NAME },
     twitter: { card: 'summary_large_image', title, description },
 };
@@ -26,7 +27,9 @@ const ld = {
             browserRequirements: 'Requires JavaScript', isAccessibleForFree: true, inLanguage: 'en',
             numberOfPlayers: { '@type': 'QuantitativeValue', value: 2 }, dateModified: UPDATED,
             offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+            publisher: { '@id': ORG['@id'] },
         },
+        ORG,
     ],
 };
 

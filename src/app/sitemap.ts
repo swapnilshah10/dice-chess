@@ -6,7 +6,7 @@ export const dynamic = 'force-static';
 
 export default function sitemap(): MetadataRoute.Sitemap {
     return [
-        { url: SITE_URL, lastModified: UPDATED },
+        { url: SITE_URL, lastModified: UPDATED, alternates: { languages: HREFLANG } },
         { url: `${SITE_URL}/ru`, lastModified: UPDATED, alternates: { languages: HREFLANG } },
         { url: `${SITE_URL}/pt`, lastModified: UPDATED, alternates: { languages: HREFLANG } },
         ...PAGES.map(p => ({

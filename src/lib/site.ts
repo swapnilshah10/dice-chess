@@ -1,6 +1,6 @@
 export const SITE_URL = 'https://dicechess.silentkillerop.me';
 export const SITE_NAME = 'Dice Chess';
-export const UPDATED = '2026-12-15';
+export const UPDATED = '2026-12-16';
 
 export interface PageInfo { path: string; title: string; nav: string; description: string; group: 'Learn' | 'Pieces' | 'Tools' | 'Site'; inNav?: boolean; parent?: string }
 
@@ -60,3 +60,11 @@ export const PAGES: PageInfo[] = [
 ];
 
 export const canonical = (path: string) => `${SITE_URL}${path === '/' ? '' : path}`;
+
+export const ORG = {
+    '@type': 'Organization', '@id': `${SITE_URL}/#org`, name: SITE_NAME, url: SITE_URL,
+    logo: `${SITE_URL}/icon-512.png`,
+    founder: { '@type': 'Person', name: 'Swapnil Shah', url: 'https://personal.silentkillerop.me' },
+    sameAs: ['https://github.com/swapnilshah10/dice-chess', 'https://personal.silentkillerop.me'],
+};
+export const ORG_REF = { '@id': ORG['@id'] };
