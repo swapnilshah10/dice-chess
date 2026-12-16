@@ -1,3 +1,4 @@
+import type { BotLevel } from '../lib/protocol';
 import type { MoveRec } from '../lib/history';
 
 export type Player = 'white' | 'black';
@@ -69,7 +70,8 @@ export interface GameState {
     iVotedRematch: boolean;
     lastMove: { from: Position; to: Position } | null;
     netError: string | null;
-    createOnline: () => void;
+    createOnline: (bot?: BotLevel) => void;
+    botLevel: BotLevel | null;
     joinOnline: (room: string) => void;
     leaveOnline: () => void;
     requestRematch: () => void;

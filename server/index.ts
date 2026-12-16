@@ -7,7 +7,8 @@ import { INITIAL_BOARD, SIX_SIDED_DICE, timePreset, TIME_PRESETS } from '../src/
 import { applyMove, findLegalMove, outcome, INITIAL_CASTLING, PROMO_TYPES, type ChessPos } from '../src/lib/chessRules';
 import { hasAnyLegalMoves, isKingMissing, isValidMove } from '../src/lib/gameLogic';
 import type { Board, Castling, GameStatus, PieceType, Player, Position, Variant } from '../src/types';
-import type { ClientMsg, RoomSnapshot, ServerMsg } from '../src/lib/protocol';
+import type { BotLevel, ClientMsg, RoomSnapshot, ServerMsg } from '../src/lib/protocol';
+import { chooseMove } from './bot';
 import { MAX_MOVES, takebackSteps, undoState, type MoveRec } from '../src/lib/history';
 
 const PORT = Number(process.env.PORT ?? 5080);
@@ -59,6 +60,8 @@ interface Room {
     startBoard: Board;
     takeback: Player | null;
     tbUsed: Record<Player, number>;
+    bot: { level: BotLevel; seat: Seat; ws: WebSocket } | null;
+    botTimer: ReturnType<typeof setTimeout> | null;
 }
 
 const rooms = new Map<string, Room>();
@@ -117,7 +120,7 @@ function freshGame(room: Room) {
 function createRoom(variant: Variant, timeId: string): Room {
     const room: Room = {
         variant, timeId, castling: { ...INITIAL_CASTLING }, ep: null, halfmove: 0, reason: null,
-        clockMs: { white: 0, black: 0 }, clockActive: null, clockAt: 0, moves: [], startBoard: [], takeback: null, tbUsed: { white: 0, black: 0 },
+        clockMs: { white: 0, black: 0 }, clockActive: null, clockAt: 0, moves: [], startBoard: [], takeback: null, tbUsed: { white: 0, black: 0 }, bot: null, botTimer: null,
         id: newRoomId(), board: [], turn: 'white', dice: [], status: 'rolling', winner: null,
         canMove: true, lastMove: null, seats: { white: null, black: null }, rematch: new Set(), lastActive: Date.now(),
     };
@@ -135,7 +138,7 @@ function snapshot(room: Room, you: Player): RoomSnapshot {
         room: room.id, you, board: room.board, turn: room.turn, dice: room.dice, status: room.status,
         winner: room.winner, canMove: room.canMove, lastMove: room.lastMove,
         opponentConnected: !!room.seats[other(you)]?.ws, rematchVotes: room.rematch.size,
-        variant: room.variant, timeId: room.timeId, castling: room.castling, ep: room.ep, halfmove: room.halfmove, reason: room.reason, moves: room.moves, takeback: room.takeback,
+        variant: room.variant, timeId: room.timeId, castling: room.castling, ep: room.ep, halfmove: room.halfmove, reason: room.reason, moves: room.moves, takeback: room.takeback, bot: room.bot?.level ?? null,
         clock: timePreset(room.timeId).base
             ? { white: Math.max(0, Math.round(clockLeft(room, 'white'))), black: Math.max(0, Math.round(clockLeft(room, 'black'))), active: room.clockActive }
             : null,
@@ -186,6 +189,33 @@ function broadcast(room: Room) {
     for (const color of ['white', 'black'] as Player[]) {
         send(room.seats[color]?.ws, { t: 'state', s: snapshot(room, color) });
     }
+    if (room.bot) scheduleBot(room);
+}
+
+// --- Computer opponent. The bot sits in a normal seat behind a fake socket, so every rule, clock and takeback path is the same as for a human.
+const MAX_BOT_ROOMS = 40;
+const botColor = (room: Room): Player | null => (room.bot ? (room.seats.white === room.bot.seat ? 'white' : room.seats.black === room.bot.seat ? 'black' : null) : null);
+function scheduleBot(room: Room) {
+    if (room.botTimer) return;
+    room.botTimer = setTimeout(() => { room.botTimer = null; botStep(room).catch(e => console.error('bot error', e)); }, 600 + Math.random() * 500);
+}
+async function botStep(room: Room) {
+    const bot = room.bot, bc = botColor(room);
+    if (!bot || !bc || !room.seats[other(bc)]?.ws) return;
+    if (room.status === 'gameover') { if (!room.rematch.has(bc)) { room.rematch.add(bc); broadcast(room); } return; }
+    if (room.takeback && room.takeback !== bc) return handle(bot.ws, { t: 'takeback_answer', ok: true });
+    if (room.turn !== bc || room.winner) return;
+    if (flagged(room)) return broadcast(room);
+    if (room.variant === 'dice') {
+        if (room.status === 'rolling') return handle(bot.ws, { t: 'roll' });
+        if (!room.canMove) return handle(bot.ws, { t: 'skip' });
+    }
+    const n = room.moves.length;
+    const m = await chooseMove(room.variant, bot.level, { board: room.board, turn: bc, castling: room.castling, ep: room.ep, halfmove: room.halfmove, dice: room.dice });
+    // The position may have changed while Stockfish was thinking (takeback, resign, flag).
+    if (room.moves.length !== n || room.turn !== bc || room.status !== 'moving' || room.winner) return;
+    if (!m) return;
+    handle(bot.ws, { t: 'move', from: m.from, to: m.to, ...(m.promo ? { promo: m.promo } : {}) });
 }
 
 function rollFor(room: Room): PieceType[] {
@@ -208,11 +238,21 @@ function handle(ws: WebSocket, msg: ClientMsg) {
         if (rooms.size >= MAX_ROOMS) return send(ws, { t: 'error', code: 'busy', msg: 'Server is full, try later' });
         const variant: Variant = msg.variant === 'chess' ? 'chess' : 'dice';
         const timeId = TIME_PRESETS.some(t => t.id === msg.time) ? (msg.time as string) : 'none';
+        const level = (['easy', 'normal', 'hard'] as const).find(l => l === msg.bot);
+        if (level && [...rooms.values()].filter(r => r.bot).length >= MAX_BOT_ROOMS) return send(ws, { t: 'error', code: 'busy', msg: 'Too many computer games right now, try later' });
         const room = createRoom(variant, timeId);
         const token = randomUUID();
         room.seats.white = { token, ws };
         clientInfo.set(ws, { room, color: 'white' });
+        if (level) {
+            const botWs = { readyState: WebSocket.OPEN, send() {}, close() {} } as unknown as WebSocket;
+            const seat: Seat = { token: randomUUID(), ws: botWs };
+            room.seats.black = seat;
+            room.bot = { level, seat, ws: botWs };
+            clientInfo.set(botWs, { room, color: 'black' });
+        }
         send(ws, { t: 'joined', room: room.id, color: 'white', token });
+        if (room.bot) startClock(room);
         return broadcast(room);
     }
 
@@ -456,7 +496,7 @@ setInterval(() => {
 setInterval(() => {
     const now = Date.now();
     for (const [id, room] of rooms) {
-        const anyoneHere = room.seats.white?.ws || room.seats.black?.ws;
+        const anyoneHere = [room.seats.white, room.seats.black].some(st => st?.ws && st.ws !== room.bot?.ws);
         if (!anyoneHere && now - room.lastActive > ROOM_IDLE_MS) rooms.delete(id);
     }
 }, 60_000);

@@ -5,7 +5,7 @@ import { getLegalMoves, isKingMissing, hasAnyLegalMoves } from '../lib/gameLogic
 import { applyMove, findLegalMove, INITIAL_CASTLING, legalMovesFrom, needsPromotion, outcome, type ChessPos } from '../lib/chessRules';
 import { takebackSteps, undoState, type MoveRec } from '../lib/history';
 import * as net from '../lib/online';
-import type { ServerMsg } from '../lib/protocol';
+import type { BotLevel, ServerMsg } from '../lib/protocol';
 
 const other = (p: Player): Player => (p === 'white' ? 'black' : 'white');
 
@@ -37,7 +37,7 @@ const chessPosOf = (s: { board: GameState['board']; turn: Player; castling: Game
     ({ board: s.board, turn: s.turn, castling: s.castling, ep: s.ep, halfmove: s.halfmove });
 const ONLINE_RESET = {
     mode: 'local' as const, myColor: null, room: null, connection: 'idle' as const,
-    opponentConnected: false, rematchVotes: 0, iVotedRematch: false, netError: null,
+    opponentConnected: false, rematchVotes: 0, iVotedRematch: false, netError: null, botLevel: null as BotLevel | null,
 };
 
 export const useGameStore = create<GameState>((set, get) => {
@@ -131,7 +131,7 @@ export const useGameStore = create<GameState>((set, get) => {
                     const x = m.s;
                     set(s => ({
                         board: x.board, turn: x.turn, dice: x.dice, status: x.status, winner: x.winner, canMove: x.canMove,
-                        opponentConnected: x.opponentConnected, rematchVotes: x.rematchVotes, lastMove: x.lastMove,
+                        botLevel: x.bot, opponentConnected: x.opponentConnected, rematchVotes: x.rematchVotes, lastMove: x.lastMove,
                         variant: x.variant, timeId: x.timeId, castling: x.castling, ep: x.ep, halfmove: x.halfmove, reason: x.reason,
                         clock: x.clock ? { ...x.clock, at: Date.now() } : null, pendingPromotion: null,
                         moves: x.moves, takeback: x.takeback,
@@ -180,7 +180,7 @@ export const useGameStore = create<GameState>((set, get) => {
         });
     },
 
-    createOnline: () => startNet({ t: 'create', variant: get().variant, time: get().timeId }, null),
+    createOnline: (bot?: BotLevel) => startNet({ t: 'create', variant: get().variant, time: get().timeId, ...(bot ? { bot } : {}) }, null),
     joinOnline: (room: string) => {
         const saved = net.loadSession(room);
         startNet({ t: 'join', room, token: saved?.token }, room);

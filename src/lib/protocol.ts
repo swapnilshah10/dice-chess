@@ -2,9 +2,11 @@ import { Board, Castling, ClockSnap, GameStatus, PieceType, Player, Position, Va
 import type { PromoType } from './chessRules';
 import type { MoveRec } from './history';
 
+export type BotLevel = 'easy' | 'normal' | 'hard';
+
 // Messages the browser sends to the server.
 export type ClientMsg =
-    | { t: 'create'; variant?: Variant; time?: string }
+    | { t: 'create'; variant?: Variant; time?: string; bot?: BotLevel }
     | { t: 'join'; room: string; token?: string }
     | { t: 'roll' }
     | { t: 'move'; from: Position; to: Position; promo?: PromoType }
@@ -37,6 +39,7 @@ export interface RoomSnapshot {
     reason: string | null;
     moves: MoveRec[];
     takeback: Player | null; // who has an open takeback request
+    bot: BotLevel | null;    // set when the opponent is the computer
 }
 
 export type ServerMsg =
