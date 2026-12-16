@@ -24,7 +24,7 @@ export default function Page() {
                 <tbody>
                     <tr><td>Choosing a move</td><td>Any legal move with any piece</td><td>Roll three dice; move a piece whose type shows</td></tr>
                     <tr><td>Winning</td><td>Checkmate</td><td>Capture the king</td></tr>
-                    <tr><td>Check</td><td>Must be answered; the game announces checkmate</td><td>You cannot expose your own king, and the king is captured if the dice give no answer</td></tr>
+                    <tr><td>Check</td><td>Must be answered; the game announces checkmate</td><td>You cannot step into a new pin, but when in check any move is allowed, and the king is captured if the dice give no answer</td></tr>
                     <tr><td>Passing</td><td>Not allowed</td><td>Allowed only when no matching piece has a legal move</td></tr>
                     <tr><td>Castling</td><td>Yes</td><td>Yes, but only when a king die shows</td></tr>
                     <tr><td>En passant</td><td>Yes</td><td>No</td></tr>

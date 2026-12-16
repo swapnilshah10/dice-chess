@@ -71,7 +71,7 @@ export default function Page() {
             <p>If none of the pieces that match your dice has a legal move, the game shows <i>No legal moves available</i> and you press <i>Skip Turn</i>. Your turn passes to the opponent, and nothing else changes. You can only skip when you truly have no legal move; in online games the server refuses a skip otherwise.</p>
 
             <h2>Winning</h2>
-            <p>You win by <b>capturing the opposing king</b>. There is no separate checkmate announcement. Since you cannot make a move that exposes your own king, a king can only be captured when its owner was attacked and the dice gave no legal way out. When that happens, the next player simply captures it and the game ends immediately.</p>
+            <p>You win by <b>capturing the opposing king</b>. There is no separate checkmate announcement. If your king is in check you may make any move the dice allow, so you get a chance to run. A king can only be captured when its owner was attacked and did not escape. When that happens, the next player simply captures it and the game ends immediately.</p>
             <p>There is no draw by repetition, stalemate or move limit. A lone king can wander for a long time, so in practice most games end well before that.</p>
 
             <h2>Online play rules</h2>

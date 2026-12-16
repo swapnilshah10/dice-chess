@@ -1,5 +1,5 @@
 import { Board, Castling, PieceType, Player, Position } from '../types';
-import { isAttacked } from './chessRules';
+import { inCheck, isAttacked } from './chessRules';
 
 export function isValidMove(
     board: Board,
@@ -21,7 +21,9 @@ export function isValidMove(
     if (target && target.player === turn) return false; // Cannot capture own piece
 
     // Pinning Check: Does this move expose the King?
-    if (wouldExposeKing(board, from, to, turn)) return false;
+    // Skipped while the king is already in check: the dice may not offer an escape,
+    // so any move is allowed and the player gets a chance to run (opponent can capture the king).
+    if (!inCheck(board, turn) && wouldExposeKing(board, from, to, turn)) return false;
 
     const dy = to.row - from.row;
     const dx = to.col - from.col;

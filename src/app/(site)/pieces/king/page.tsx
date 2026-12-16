@@ -28,7 +28,7 @@ export default function Page() {
             <p>If a king is the only matching piece with a legal move, you must move it. That is rarely a problem in the opening, but with an open board a forced king step can walk into a position where your opponent now has an attack. When you see a roll showing only the king, check whether that step leaves your position safe.</p>
 
             <h2>How a king is captured</h2>
-            <p>You cannot make a move that leaves your own king attacked, so a king can only be captured when its owner was attacked and the dice gave no legal way out. That is the whole game: attack the king when your opponent is unlikely to roll the right answer. Count their possible answers: moving the king, capturing the attacker, or blocking. The odds of rolling one of them are on the <Link href="/odds-calculator">calculator</Link>.</p>
+            <p>When your king is in check you may make any move the dice allow, so you get a chance to run. A king can only be captured when its owner was attacked and did not escape. That is the whole game: attack the king when your opponent is unlikely to roll the right answer. Count their possible answers: moving the king, capturing the attacker, or blocking. The odds of rolling one of them are on the <Link href="/odds-calculator">calculator</Link>.</p>
 
             <h2>Keeping your king safe</h2>
             <ul>

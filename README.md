@@ -51,7 +51,7 @@ Here's a quick overview of the key files in the project:
 -   **`src/lib/gameLogic.ts`**: The brain of the chess engine. Contains:
     -   `getLegalMoves`: Calculates valid moves for a piece.
     -   `isPathClear`: Checks for blocking pieces.
-    -   `isKingInCheck` / `willMoveExposeKing`: Validates moves to prevent illegal states (though King capture ends the game, you still can't move into check).
+    -   `isKingInCheck` / `willMoveExposeKing`: Validates moves to prevent illegal states (skipped while the king is already in check, so the player can try to run; King capture ends the game).
 -   **`src/store/useGameStore.ts`**: A global Zustand store that manages:
     -   `board`: The current state of the 8x8 grid.
     -   `turn`: Whose turn it is ('white' or 'black').

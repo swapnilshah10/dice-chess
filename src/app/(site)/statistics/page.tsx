@@ -57,7 +57,7 @@ export default function Page() {
             <ul>
                 <li><b>Skips are an opening problem.</b> Almost all skipped turns happen in the first ten turns, while bishops, rooks and the queen are still boxed in. After that, skipping is rare.</li>
                 <li><b>You usually have choices.</b> With around 13 legal moves per roll, the dice narrow your options but rarely force one move.</li>
-                <li><b>King captures need intent.</b> Only about 2% of the random games ended with a captured king in 60 turns. The rule that you cannot expose your own king makes captures rare unless a player deliberately attacks.</li>
+                <li><b>King captures need intent.</b> Only about 2% of the random games ended with a captured king in 60 turns. Captures stay rare unless a player deliberately attacks and the dice give no answer.</li>
             </ul>
 
             <h2>Method</h2>

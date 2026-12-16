@@ -46,7 +46,7 @@ export default function Home() {
                     <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-6">
                         <div className="dc-card"><b>1. Roll</b><p className="!mt-1 text-sm">Three dice show which piece types you may move this turn.</p></div>
                         <div className="dc-card"><b>2. Move</b><p className="!mt-1 text-sm">Pick a matching piece. It moves exactly like in chess.</p></div>
-                        <div className="dc-card"><b>3. Protect your king</b><p className="!mt-1 text-sm">You can never leave your king attacked, and you cannot always roll the answer.</p></div>
+                        <div className="dc-card"><b>3. Protect your king</b><p className="!mt-1 text-sm">A king in check can still be left there, and you cannot always roll the answer.</p></div>
                         <div className="dc-card"><b>4. Capture the king</b><p className="!mt-1 text-sm">The first king captured ends the game.</p></div>
                     </div>
                     <div className="flex flex-wrap gap-3 mt-6">
