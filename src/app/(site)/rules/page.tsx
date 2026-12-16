@@ -48,7 +48,16 @@ export default function Page() {
                 <li><b>Queen:</b> any distance like a rook or a bishop.</li>
                 <li><b>King:</b> one square in any direction.</li>
             </ul>
-            <p>You cannot capture your own pieces. The following chess rules are <b>not</b> used: castling, en passant and pawn promotion. A pawn that reaches the far rank stays a pawn and cannot move again.</p>
+            <p>You cannot capture your own pieces. <b>En passant and pawn promotion are not used</b>: a pawn that reaches the far rank stays a pawn and cannot move again. <b>Castling is allowed</b> (see below).</p>
+
+            <h2>Castling</h2>
+            <p>You can castle when a <b>king</b> die shows. Move the king two squares toward a rook and that rook jumps to the other side of the king, as in chess. It works only if all of this is true:</p>
+            <ul>
+                <li>The king and that rook have <b>never moved</b> (a rook captured on its home square also ends the right).</li>
+                <li>Every square between the king and the rook is empty.</li>
+                <li>The king is <b>not attacked</b> now, does not pass over an attacked square and does not land on one.</li>
+            </ul>
+            <p>A rook die alone cannot castle, because the king is the piece that moves. Castling uses your turn, like any other move.</p>
 
             <h2>Your king must stay safe</h2>
             <p>A move is illegal if it would leave <b>your own king attacked</b>. That covers three situations:</p>

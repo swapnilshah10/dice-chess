@@ -1,11 +1,13 @@
-import { Board, Piece, PieceType, Player, Position } from '../types';
+import { Board, Castling, Piece, PieceType, Player, Position } from '../types';
+import { isAttacked } from './chessRules';
 
 export function isValidMove(
     board: Board,
     from: Position,
     to: Position,
     turn: Player,
-    dice: PieceType[]
+    dice: PieceType[],
+    castling?: Castling   // castling rights; castling is only possible when this is passed (a king die is needed)
 ): boolean {
     const piece = board[from.row][from.col];
     if (!piece) return false;
@@ -59,10 +61,48 @@ export function isValidMove(
             if (dy !== 0 && dx !== 0 && absDy !== absDx) return false;
             return isPathClear(board, from, to);
         case 'king':
-            return absDy <= 1 && absDx <= 1;
+            if (absDy <= 1 && absDx <= 1) return true;
+            return !!castling && dy === 0 && absDx === 2 && canCastle(board, from, dx > 0, turn, castling);
         default:
             return false;
     }
+}
+
+/** Castling needs the king die, unmoved king and rook, an empty path, and no attack on the king's start, crossing or landing square. */
+function canCastle(board: Board, from: Position, kingSide: boolean, me: Player, castling: Castling): boolean {
+    const row = me === 'white' ? 7 : 0;
+    if (from.row !== row || from.col !== 4) return false;
+    const opp: Player = me === 'white' ? 'black' : 'white';
+    const right = me === 'white' ? (kingSide ? castling.wK : castling.wQ) : (kingSide ? castling.bK : castling.bQ);
+    if (!right) return false;
+    const rookCol = kingSide ? 7 : 0;
+    const rook = board[row][rookCol];
+    if (rook?.type !== 'rook' || rook.player !== me) return false;
+    const between = kingSide ? [5, 6] : [1, 2, 3];
+    if (between.some(c => board[row][c])) return false;
+    const path = kingSide ? [4, 5, 6] : [4, 3, 2];
+    return !path.some(c => isAttacked(board, row, c, opp));
+}
+
+/** Plays a (validated) Dice Chess move: moves the rook when castling and updates the castling rights. No promotion or en passant here. */
+export function applyDiceMove(board: Board, castling: Castling, from: Position, to: Position): { board: Board; castling: Castling } {
+    const b = board.map(r => [...r]);
+    const piece = b[from.row][from.col]!;
+    b[to.row][to.col] = piece;
+    b[from.row][from.col] = null;
+    if (piece.type === 'king' && Math.abs(to.col - from.col) === 2) {
+        if (to.col === 6) { b[to.row][5] = b[to.row][7]; b[to.row][7] = null; }
+        else { b[to.row][3] = b[to.row][0]; b[to.row][0] = null; }
+    }
+    const c = { ...castling };
+    if (piece.type === 'king') { if (piece.player === 'white') c.wK = c.wQ = false; else c.bK = c.bQ = false; }
+    for (const sq of [from, to]) {
+        if (sq.row === 7 && sq.col === 0) c.wQ = false;
+        if (sq.row === 7 && sq.col === 7) c.wK = false;
+        if (sq.row === 0 && sq.col === 0) c.bQ = false;
+        if (sq.row === 0 && sq.col === 7) c.bK = false;
+    }
+    return { board: b, castling: c };
 }
 
 function isPathClear(board: Board, from: Position, to: Position): boolean {
@@ -83,12 +123,13 @@ export function getLegalMoves(
     board: Board,
     from: Position,
     turn: Player,
-    dice: PieceType[]
+    dice: PieceType[],
+    castling?: Castling
 ): Position[] {
     const moves: Position[] = [];
     for (let r = 0; r < 8; r++) {
         for (let c = 0; c < 8; c++) {
-            if (isValidMove(board, from, { row: r, col: c }, turn, dice)) {
+            if (isValidMove(board, from, { row: r, col: c }, turn, dice, castling)) {
                 moves.push({ row: r, col: c });
             }
         }
@@ -219,7 +260,8 @@ function wouldExposeKing(board: Board, from: Position, to: Position, turn: Playe
 export function hasAnyLegalMoves(
     board: Board,
     turn: Player,
-    dice: PieceType[]
+    dice: PieceType[],
+    castling?: Castling
 ): boolean {
     for (let r = 0; r < 8; r++) {
         for (let c = 0; c < 8; c++) {
@@ -227,7 +269,7 @@ export function hasAnyLegalMoves(
             if (piece && piece.player === turn && dice.includes(piece.type)) {
                 for (let tr = 0; tr < 8; tr++) {
                     for (let tc = 0; tc < 8; tc++) {
-                        if (isValidMove(board, { row: r, col: c }, { row: tr, col: tc }, turn, dice)) {
+                        if (isValidMove(board, { row: r, col: c }, { row: tr, col: tc }, turn, dice, castling)) {
                             return true;
                         }
                     }

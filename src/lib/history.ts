@@ -1,6 +1,6 @@
 import type { Board, Castling, PieceType, Player, Position, Variant } from '../types';
 import { applyMove, INITIAL_CASTLING, inCheck, type PromoType } from './chessRules';
-import { hasAnyLegalMoves } from './gameLogic';
+import { applyDiceMove, hasAnyLegalMoves } from './gameLogic';
 
 /**
  * One played action. Everything else (every board, castling rights, en passant, the notation) is derived by replaying these,
@@ -41,12 +41,10 @@ export function replay(variant: Variant, start: Board, moves: MoveRec[]): Step[]
             const r = applyMove({ board: cur.board, turn: cur.turn, castling: cur.castling, ep: cur.ep, halfmove: cur.halfmove }, { from: m.f, to: m.t, promo: m.pr });
             cur = { ...r.pos, piece, capture: r.capture, check: inCheck(r.pos.board, r.pos.turn) };
         } else {
-            const b = cur.board.map(row => [...row]);
-            const piece = b[m.f.row][m.f.col]?.type;
-            const capture = !!b[m.t.row][m.t.col];
-            b[m.t.row][m.t.col] = b[m.f.row][m.f.col];
-            b[m.f.row][m.f.col] = null;
-            cur = { ...cur, board: b, turn: other(cur.turn), piece, capture, check: false };
+            const piece = cur.board[m.f.row][m.f.col]?.type;
+            const capture = !!cur.board[m.t.row][m.t.col];
+            const r = applyDiceMove(cur.board, cur.castling, m.f, m.t);
+            cur = { ...cur, board: r.board, castling: r.castling, turn: other(cur.turn), piece, capture, check: false };
         }
         out.push(cur);
     }
@@ -82,7 +80,7 @@ export function undoState(variant: Variant, start: Board, moves: MoveRec[], n: n
         moves: kept,
         board: pos.board, turn: earliest.c, castling: pos.castling, ep: pos.ep, halfmove: pos.halfmove,
         dice, status: 'moving' as const,
-        canMove: variant === 'chess' ? true : hasAnyLegalMoves(pos.board, earliest.c, dice),
+        canMove: variant === 'chess' ? true : hasAnyLegalMoves(pos.board, earliest.c, dice, pos.castling),
         lastMove: last && !last.sk && last.f && last.t ? { from: last.f, to: last.t } : null,
     };
 }

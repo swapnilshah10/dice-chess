@@ -19,7 +19,7 @@ export default function Page() {
             related={["/pieces/pawn","/strategy","/glossary"]}>
 
             <h2>How the king moves</h2>
-            <p>The king moves one square in any direction, and you may never move it onto a square an enemy piece attacks. The two kings can never stand next to each other. There is no castling.</p>
+            <p>The king moves one square in any direction, and you may never move it onto a square an enemy piece attacks. The two kings can never stand next to each other. You can castle when a king die shows, if neither the king nor that rook has moved, the squares between are empty and the king does not start in, cross or land on an attacked square. See the <Link href="/rules">rules</Link>.</p>
 
             <h2>The king is always in the pool</h2>
             <p>While the game runs, your king is on the board, so king is one of the faces your dice can show. In the opening that is a 42.1% chance per roll, but a king roll on turn one gives no legal move because the king is boxed in. In the endgame, when few types remain, the king shows up all the time and becomes an active piece.</p>

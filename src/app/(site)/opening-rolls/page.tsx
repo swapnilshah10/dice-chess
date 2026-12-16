@@ -57,7 +57,7 @@ export default function Page() {
                 <li>Use a knight roll to develop a knight toward the centre.</li>
                 <li>Use your first bishop roll to put a bishop on an active diagonal, not to chase pawns.</li>
                 <li>Do not rush the queen. A queen out early can be attacked by pawns and knights, and a forced queen roll may move her again.</li>
-                <li>Keep your king where it is until you understand the enemy's piece types. There is no castling.</li>
+                <li>Keep your king where it is until you understand the enemy's piece types. Castling needs a king die, so do not count on it.</li>
             </ol>
             <p>For skip frequency after the opening, see the <Link href="/statistics">statistics page</Link>.</p>
         </ArticlePage>

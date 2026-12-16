@@ -5,7 +5,7 @@ import { extname, join, normalize, resolve } from 'node:path';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { INITIAL_BOARD, SIX_SIDED_DICE, timePreset, TIME_PRESETS } from '../src/lib/constants';
 import { applyMove, findLegalMove, outcome, INITIAL_CASTLING, PROMO_TYPES, type ChessPos } from '../src/lib/chessRules';
-import { hasAnyLegalMoves, isKingMissing, isValidMove } from '../src/lib/gameLogic';
+import { applyDiceMove, hasAnyLegalMoves, isKingMissing, isValidMove } from '../src/lib/gameLogic';
 import type { Board, Castling, GameStatus, PieceType, Player, Position, Variant } from '../src/types';
 import type { BotLevel, ClientMsg, RoomSnapshot, ServerMsg } from '../src/lib/protocol';
 import { chooseMove } from './bot';
@@ -353,7 +353,7 @@ function handle(ws: WebSocket, msg: ClientMsg) {
         if (room.variant === 'chess') return send(ws, { t: 'error', code: 'illegal', msg: 'No dice in normal chess' });
         if (room.status !== 'rolling') return send(ws, { t: 'error', code: 'illegal', msg: 'Already rolled' });
         room.dice = rollFor(room);
-        room.canMove = hasAnyLegalMoves(room.board, room.turn, room.dice);
+        room.canMove = hasAnyLegalMoves(room.board, room.turn, room.dice, room.castling);
         room.status = 'moving';
         return broadcast(room);
     }
@@ -383,14 +383,14 @@ function handle(ws: WebSocket, msg: ClientMsg) {
             if (o.over) endGame(room, o.winner, o.reason); else switchClock(room);
             return broadcast(room);
         }
-        if (!isValidMove(room.board, msg.from, msg.to, room.turn, room.dice)) {
+        if (!isValidMove(room.board, msg.from, msg.to, room.turn, room.dice, room.castling)) {
             return send(ws, { t: 'error', code: 'illegal', msg: 'Illegal move' });
         }
         room.moves.push({ c: room.turn, f: msg.from, t: msg.to, d: [...room.dice] });
-        const b = cloneBoard(room.board);
-        b[msg.to.row][msg.to.col] = b[msg.from.row][msg.from.col];
-        b[msg.from.row][msg.from.col] = null;
+        const dm = applyDiceMove(room.board, room.castling, msg.from, msg.to);
+        const b = dm.board;
         room.board = b;
+        room.castling = dm.castling;
         room.lastMove = { from: msg.from, to: msg.to };
         const winner = isKingMissing(b);
         if (winner) {

@@ -18,7 +18,7 @@ export const RU: LangContent = {
         { h2: 'Как играть', items: [
             'В начале хода бросьте три кубика. На каждом выпадает тип фигуры: пешка, конь, слон, ладья, ферзь или король.',
             'Можно сделать один ход любой фигурой, чей тип выпал хотя бы на одном кубике. Если тип выпал дважды, ход всё равно один.',
-            'Фигуры ходят как в обычных шахматах. Рокировки, взятия на проходе и превращения пешки нет.',
+            'Фигуры ходят как в обычных шахматах. Рокировка возможна, только если выпал король. Взятия на проходе и превращения пешки нет.',
             'Нельзя делать ход, после которого ваш король остаётся под ударом.',
             'Если подходящих ходов нет, ход пропускается.',
             'Выигрывает тот, кто захватит короля соперника.'] },
@@ -50,7 +50,7 @@ export const PT: LangContent = {
         { h2: 'Como jogar', items: [
             'No início do turno, role três dados. Cada dado mostra um tipo de peça: peão, cavalo, bispo, torre, dama ou rei.',
             'Você pode mover uma peça cujo tipo apareça em pelo menos um dado. Se o mesmo tipo aparecer duas vezes, você ainda faz só um movimento.',
-            'As peças se movem como no xadrez normal. Não há roque, en passant nem promoção do peão.',
+            'As peças se movem como no xadrez normal. O roque só é possível quando sai o rei nos dados. Não há en passant nem promoção do peão.',
             'Não é permitido fazer um movimento que deixe o seu rei sob ataque.',
             'Se nenhuma peça correspondente puder se mover, o turno é pulado.',
             'Vence quem capturar o rei do adversário.'] },

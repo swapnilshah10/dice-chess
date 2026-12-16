@@ -26,7 +26,7 @@ export default function Page() {
                     <tr><td>Winning</td><td>Checkmate</td><td>Capture the king</td></tr>
                     <tr><td>Check</td><td>Must be answered; the game announces checkmate</td><td>You cannot expose your own king, and the king is captured if the dice give no answer</td></tr>
                     <tr><td>Passing</td><td>Not allowed</td><td>Allowed only when no matching piece has a legal move</td></tr>
-                    <tr><td>Castling</td><td>Yes</td><td>No</td></tr>
+                    <tr><td>Castling</td><td>Yes</td><td>Yes, but only when a king die shows</td></tr>
                     <tr><td>En passant</td><td>Yes</td><td>No</td></tr>
                     <tr><td>Pawn promotion</td><td>Yes</td><td>No: a pawn on the last rank stays frozen</td></tr>
                     <tr><td>Draws</td><td>Stalemate, repetition, fifty moves</td><td>None built in</td></tr>

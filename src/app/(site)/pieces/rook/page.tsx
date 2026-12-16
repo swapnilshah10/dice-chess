@@ -15,11 +15,11 @@ export const metadata: Metadata = {
 export default function Page() {
     return (
         <ArticlePage path={info.path} title={info.title} h1="Rook in Dice Chess"
-            intro="Rooks start in the corners and take time to join in. This is how to get them into play without castling and how rook checks work."
+            intro="Rooks start in the corners and take time to join in. This is how to get them into play and how rook checks work."
             related={["/pieces/queen","/pieces/pawn","/odds-calculator"]}>
 
             <h2>How the rook moves</h2>
-            <p>The rook moves any number of squares along a rank or file and cannot jump. Because <b>castling is not part of Dice Chess</b>, a rook never moves alongside the king: it gets into play by itself.</p>
+            <p>The rook moves any number of squares along a rank or file and cannot jump. Castling needs a <b>king</b> die, so a rook die alone never castles. Otherwise a rook has to get into play by itself.</p>
 
             <h2>Slow starters</h2>
             <p>On turn one a rook roll gives no legal move because pawns and knights block the corners. A rook usually becomes active after the a or h pawn advances or a knight steps out. Compared with the pawn, which gives 16 opening moves, the rook needs preparation.</p>

@@ -35,11 +35,11 @@ export function fenOf(board: Board, turn: Player, castling: ChessPos['castling']
 }
 
 /** Dice Chess candidates: every legal move of a rolled piece type. */
-function diceCandidates(board: Board, turn: Player, dice: PieceType[]): BotMove[] {
+function diceCandidates(board: Board, turn: Player, dice: PieceType[], castling: ChessPos['castling']): BotMove[] {
     const out: BotMove[] = [];
     for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
         if (board[r][c]?.player !== turn) continue;
-        for (const to of getLegalMoves(board, { row: r, col: c }, turn, dice)) out.push({ from: { row: r, col: c }, to });
+        for (const to of getLegalMoves(board, { row: r, col: c }, turn, dice, castling)) out.push({ from: { row: r, col: c }, to });
     }
     return out;
 }
@@ -72,7 +72,7 @@ export async function chooseMove(
     if (variant === 'chess') {
         moves = legalMoves({ board: pos.board, turn: me, castling: pos.castling, ep: pos.ep, halfmove: pos.halfmove });
     } else {
-        moves = diceCandidates(pos.board, me, pos.dice);
+        moves = diceCandidates(pos.board, me, pos.dice, pos.castling);
     }
     if (!moves.length) return null;
     if (moves.length === 1) return moves[0];
@@ -99,7 +99,7 @@ export async function chooseMove(
     if (!usable) return heuristic(pos.board, moves);
 
     try {
-        const fen = fenOf(pos.board, me, variant === 'chess' ? pos.castling : null, variant === 'chess' ? pos.ep : null);
+        const fen = fenOf(pos.board, me, pos.castling, variant === 'chess' ? pos.ep : null);
         const best = await ask(fen, sfMoves, lv);
         const m = best && sfMoves.find(x => uci(x) === best);
         if (m) return m;

@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { GameState, Player, Position, PieceType, Variant } from '../types';
 import { INITIAL_BOARD, SIX_SIDED_DICE, timePreset } from '../lib/constants';
-import { getLegalMoves, isKingMissing, hasAnyLegalMoves } from '../lib/gameLogic';
+import { applyDiceMove, getLegalMoves, isKingMissing, hasAnyLegalMoves } from '../lib/gameLogic';
 import { applyMove, findLegalMove, INITIAL_CASTLING, legalMovesFrom, needsPromotion, outcome, type ChessPos } from '../lib/chessRules';
 import { takebackSteps, undoState, type MoveRec } from '../lib/history';
 import * as net from '../lib/online';
@@ -67,7 +67,7 @@ export const useGameStore = create<GameState>((set, get) => {
     };
     const highlightMoves = (pos: Position): Position[] => {
         const s = get();
-        return s.variant === 'chess' ? legalMovesFrom(chessPosOf(s), pos) : getLegalMoves(s.board, pos, s.turn, s.dice);
+        return s.variant === 'chess' ? legalMovesFrom(chessPosOf(s), pos) : getLegalMoves(s.board, pos, s.turn, s.dice, s.castling);
     };
     const canPick = (pos: Position): boolean => {
         const s = get();
@@ -98,17 +98,16 @@ export const useGameStore = create<GameState>((set, get) => {
             });
             return;
         }
-        const newBoard = s.board.map(row => [...row]);
-        newBoard[to.row][to.col] = newBoard[from.row][from.col];
-        newBoard[from.row][from.col] = null;
+        const dm = applyDiceMove(s.board, s.castling, from, to);
+        const newBoard = dm.board;
         const winner = isKingMissing(newBoard);
         if (winner) {
-            set({ moves: [...s.moves, { c: s.turn, f: from, t: to, d: [...s.dice] }], viewIndex: null, board: newBoard, winner, reason: 'King captured', status: 'gameover', lastMove: { from, to }, selectedPosition: null, legalMoves: [], clock: stopLocalClock() });
+            set({ moves: [...s.moves, { c: s.turn, f: from, t: to, d: [...s.dice] }], viewIndex: null, board: newBoard, castling: dm.castling, winner, reason: 'King captured', status: 'gameover', lastMove: { from, to }, selectedPosition: null, legalMoves: [], clock: stopLocalClock() });
             return;
         }
         set({
             moves: [...s.moves, { c: s.turn, f: from, t: to, d: [...s.dice] }], viewIndex: null,
-            board: newBoard, turn: other(s.turn), status: 'rolling', dice: [], lastMove: { from, to },
+            board: newBoard, castling: dm.castling, turn: other(s.turn), status: 'rolling', dice: [], lastMove: { from, to },
             selectedPosition: null, legalMoves: [], canMove: true, clock: switchLocalClock(),
         });
     };
@@ -223,7 +222,7 @@ export const useGameStore = create<GameState>((set, get) => {
             pool[Math.floor(Math.random() * pool.length)],
         ];
 
-        const canMove = hasAnyLegalMoves(board, turn, newDice);
+        const canMove = hasAnyLegalMoves(board, turn, newDice, get().castling);
 
         set({ dice: newDice, status: 'moving', canMove });
     },
