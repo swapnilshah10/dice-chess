@@ -15,17 +15,17 @@ export function formatClock(ms: number): string {
 /** Player strip with a live countdown. Renders nothing when the game has no clock. */
 export const PlayerBar: React.FC<{ color: Player }> = ({ color }) => {
     const { clock, mode, myColor, turn, status } = useGameStore();
-    const [, force] = useState(0);
+    const [now, setNow] = useState(() => Date.now());
     const running = !!clock?.active;
     useEffect(() => {
         if (!running) return;
-        const id = setInterval(() => force(n => n + 1), 100);
+        const id = setInterval(() => setNow(Date.now()), 100);
         return () => clearInterval(id);
     }, [running]);
     if (!clock) return null;
 
     const active = clock.active === color && status !== 'gameover';
-    const left = clock[color] - (clock.active === color ? Date.now() - clock.at : 0);
+    const left = clock[color] - (clock.active === color ? Math.max(0, now - clock.at) : 0);
     const label = mode === 'online' ? (color === myColor ? 'You' : 'Opponent') : color === 'white' ? 'White' : 'Black';
     const low = left < 10_000;
 

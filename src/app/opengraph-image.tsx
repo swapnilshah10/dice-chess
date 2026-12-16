@@ -20,7 +20,7 @@ export default function Image() {
                 <div style={{ display: 'flex', marginTop: 36 }}>
                     {dice.map((src, i) => (
                         <div key={i} style={{ display: 'flex', width: 150, height: 150, background: '#f0eee9', borderRadius: 28, alignItems: 'center', justifyContent: 'center', marginRight: 28, boxShadow: '0 8px 0 #1f1e1c', transform: `rotate(${(i - 1) * 7}deg)` }}>
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            { }
                             <img src={src} width={104} height={104} alt="" />
                         </div>
                     ))}

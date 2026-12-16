@@ -28,7 +28,7 @@ export default function Page() {
 
             <h2>What the game server holds</h2>
             <ul>
-                <li><b>Game state in memory:</b> the board, whose turn it is, the dice, and whether each player is connected. It lives in the server's memory only, is never written to a database, and is deleted two hours after both players have left or whenever the server restarts.</li>
+                <li><b>Game state in memory:</b> the board, whose turn it is, the dice, and whether each player is connected. It lives in the server&apos;s memory only, is never written to a database, and is deleted two hours after both players have left or whenever the server restarts.</li>
                 <li><b>Your IP address</b> is seen by the network provider that carries the traffic (Cloudflare) and by the server when a connection opens, as with any website. The game does not store it with your games or use it to identify you.</li>
             </ul>
 

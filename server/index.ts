@@ -9,6 +9,7 @@ import { applyDiceMove, hasAnyLegalMoves, isKingMissing, isValidMove } from '../
 import type { Board, Castling, GameStatus, PieceType, Player, Position, Variant } from '../src/types';
 import type { BotLevel, ClientMsg, RoomSnapshot, ServerMsg } from '../src/lib/protocol';
 import { chooseMove } from './bot';
+import { ConcurrencyCap, LIMITS, RateLimiter, clientIp } from './limits';
 import { MAX_MOVES, takebackSteps, undoState, type MoveRec } from '../src/lib/history';
 
 const PORT = Number(process.env.PORT ?? 5080);
@@ -37,6 +38,7 @@ const ROOM_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 interface Seat { token: string; ws: WebSocket | null }
 interface Room {
     id: string;
+    ownerIp: string;
     board: Board;
     turn: Player;
     dice: PieceType[];
@@ -66,6 +68,15 @@ interface Room {
 
 const rooms = new Map<string, Room>();
 const clientInfo = new WeakMap<WebSocket, { room: Room; color: Player }>();
+
+// Per-IP abuse limits (see server/limits.ts). Rooms live in memory, so these live in memory too.
+const ipOf = new WeakMap<WebSocket, string>();
+const socketsPerIp = new ConcurrencyCap(LIMITS.socketsPerIp);
+const connectLimit = new RateLimiter(LIMITS.connectsPerMin, 60_000);
+const createLimit = new RateLimiter(LIMITS.createsPer10Min, 600_000);
+const botCreateLimit = new RateLimiter(LIMITS.botCreatesPer10Min, 600_000);
+const joinLimit = new RateLimiter(LIMITS.joinsPerMin, 60_000);
+setInterval(() => { for (const l of [connectLimit, createLimit, botCreateLimit, joinLimit]) l.sweep(); }, 60_000).unref();
 
 // TEST_MODE=1 starts games from a near-finished position so game-over can be tested end to end.
 const TEST_MODE = process.env.TEST_MODE === '1';
@@ -121,7 +132,7 @@ function createRoom(variant: Variant, timeId: string): Room {
     const room: Room = {
         variant, timeId, castling: { ...INITIAL_CASTLING }, ep: null, halfmove: 0, reason: null,
         clockMs: { white: 0, black: 0 }, clockActive: null, clockAt: 0, moves: [], startBoard: [], takeback: null, tbUsed: { white: 0, black: 0 }, bot: null, botTimer: null,
-        id: newRoomId(), board: [], turn: 'white', dice: [], status: 'rolling', winner: null,
+        ownerIp: '', id: newRoomId(), board: [], turn: 'white', dice: [], status: 'rolling', winner: null,
         canMove: true, lastMove: null, seats: { white: null, black: null }, rematch: new Set(), lastActive: Date.now(),
     };
     freshGame(room);
@@ -239,8 +250,12 @@ function handle(ws: WebSocket, msg: ClientMsg) {
         const variant: Variant = msg.variant === 'chess' ? 'chess' : 'dice';
         const timeId = TIME_PRESETS.some(t => t.id === msg.time) ? (msg.time as string) : 'none';
         const level = (['easy', 'normal', 'hard'] as const).find(l => l === msg.bot);
+        const ip = ipOf.get(ws) ?? 'unknown';
+        if (!createLimit.take(ip) || (level && !botCreateLimit.take(ip))) return send(ws, { t: 'error', code: 'busy', msg: 'You are creating games too fast, wait a few minutes' });
+        if ([...rooms.values()].filter(r => r.ownerIp === ip).length >= LIMITS.openRoomsPerIp) return send(ws, { t: 'error', code: 'busy', msg: 'You already have several open games, finish or close one first' });
         if (level && [...rooms.values()].filter(r => r.bot).length >= MAX_BOT_ROOMS) return send(ws, { t: 'error', code: 'busy', msg: 'Too many computer games right now, try later' });
         const room = createRoom(variant, timeId);
+        room.ownerIp = ip;
         const token = randomUUID();
         room.seats.white = { token, ws };
         clientInfo.set(ws, { room, color: 'white' });
@@ -258,6 +273,7 @@ function handle(ws: WebSocket, msg: ClientMsg) {
 
     if (msg.t === 'join') {
         if (clientInfo.has(ws)) return send(ws, { t: 'error', code: 'busy', msg: 'Already in a room' });
+        if (!joinLimit.take(ipOf.get(ws) ?? 'unknown')) return send(ws, { t: 'error', code: 'busy', msg: 'Too many join attempts, wait a minute' });
         const room = typeof msg.room === 'string' ? rooms.get(msg.room.toUpperCase()) : undefined;
         if (!room) return send(ws, { t: 'error', code: 'no_room', msg: 'That game does not exist or has expired' });
         let color: Player | null = null;
@@ -444,14 +460,18 @@ const http = createServer((req, res) => {
 const wss = new WebSocketServer({
     server: http,
     maxPayload: 2048,
-    verifyClient: ({ origin }, done) => {
+    verifyClient: ({ origin, req }, done) => {
+        if (!connectLimit.take(clientIp(req))) return done(false, 429, 'Too many connections');
         if (ALLOWED_ORIGINS.length === 0 && !ORIGIN_REGEX) return done(true);
         if (origin && (ALLOWED_ORIGINS.includes(origin) || ORIGIN_REGEX?.test(origin))) return done(true);
         done(false, 403, 'Origin not allowed');
     },
 });
 
-wss.on('connection', ws => {
+wss.on('connection', (ws, req) => {
+    const ip = clientIp(req);
+    if (!socketsPerIp.acquire(ip)) return ws.close(1013, 'too many connections');
+    ipOf.set(ws, ip);
     let alive = true;
     ws.on('pong', () => { alive = true; });
     const ping = setInterval(() => {
@@ -477,6 +497,7 @@ wss.on('connection', ws => {
     ws.on('close', (code, reason) => {
         console.log(`close code=${code} reason=${reason.toString()}`);
         clearInterval(ping);
+        socketsPerIp.release(ip);
         const info = clientInfo.get(ws);
         if (!info) return;
         const seat = info.room.seats[info.color];

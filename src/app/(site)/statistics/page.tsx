@@ -25,7 +25,7 @@ export default function Page() {
                 <div className="dc-stat"><b>~2%</b><span>of random games end in 60 turns</span></div>
             </div>
             <h2>Exact numbers (all 216 possible rolls)</h2>
-            <p>There are six piece types and three dice, so 6 × 6 × 6 = 216 equally likely rolls on turn one. Using the game's own move generator we checked every one.</p>
+            <p>There are six piece types and three dice, so 6 × 6 × 6 = 216 equally likely rolls on turn one. Using the game&apos;s own move generator we checked every one.</p>
             <table>
                 <thead><tr><th>Question</th><th>Answer</th></tr></thead>
                 <tbody>
@@ -61,7 +61,7 @@ export default function Page() {
             </ul>
 
             <h2>Method</h2>
-            <p>The exact figures enumerate all 216 rolls against the opening board using the game's legal move code. The simulation uses the same code: each turn it rolls the dice from the piece types the player still owns, lists every legal move for pieces matching the dice, and plays one at random. A turn counts as skipped if the list is empty. Random play understates how often strong players find checks, so treat the king capture rate as a floor. See the <Link href="/odds-calculator">odds calculator</Link> to apply the odds to your own position.</p>
+            <p>The exact figures enumerate all 216 rolls against the opening board using the game&apos;s legal move code. The simulation uses the same code: each turn it rolls the dice from the piece types the player still owns, lists every legal move for pieces matching the dice, and plays one at random. A turn counts as skipped if the list is empty. Random play understates how often strong players find checks, so treat the king capture rate as a floor. See the <Link href="/odds-calculator">odds calculator</Link> to apply the odds to your own position.</p>
         </ArticlePage>
     );
 }

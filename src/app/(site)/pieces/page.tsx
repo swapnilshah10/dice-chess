@@ -36,7 +36,7 @@ export default function Page() {
                 ))}
             </div>
 
-            <h2>Why the dice change a piece's value</h2>
+            <h2>Why the dice change a piece&apos;s value</h2>
             <p>In normal chess a queen is worth nine pawns because she can do more in one move. In Dice Chess your three dice each show a piece <b>type</b>, so a single queen appears on a die exactly as often as your eight pawns together. That does not make a pawn and a queen equal, since the queen still does far more with a roll, but it does mean that <b>every piece type you keep is a face on your dice</b>.</p>
             <p>At the start of a game you own all six types, so each type has a 42.1% chance of appearing in a roll. As you lose types, the remaining ones appear more often. Use the <Link href="/odds-calculator">odds calculator</Link> to see the exact numbers for any position.</p>
 

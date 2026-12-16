@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+ 
 // Plays complete random games through the server to game over, then votes a rematch.
 import WebSocket from 'ws';
 import { getLegalMoves, isValidMove } from '../src/lib/gameLogic';

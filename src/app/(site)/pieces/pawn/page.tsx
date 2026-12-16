@@ -31,7 +31,7 @@ export default function Page() {
             <p>That also means pawns are valuable as a <i>type</i>, not just as material. Trading off your last pawn removes the most flexible face from your dice, and the remaining faces then come up more often, which makes your rolls easier for the opponent to predict.</p>
 
             <h2>Pawns and king safety</h2>
-            <p>Pawns attack diagonally, so a pawn in front of your king covers squares your opponent's pieces might want. Moving the pawns next to your king also removes cover and creates squares an enemy queen or bishop can use. Remember that in this game a pinned piece cannot move, and an attacked king may have no pawn move that helps.</p>
+            <p>Pawns attack diagonally, so a pawn in front of your king covers squares your opponent&apos;s pieces might want. Moving the pawns next to your king also removes cover and creates squares an enemy queen or bishop can use. Remember that in this game a pinned piece cannot move, and an attacked king may have no pawn move that helps.</p>
 
             <h2>Tactics and habits</h2>
             <ul>

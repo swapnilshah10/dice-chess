@@ -28,7 +28,7 @@ export default function Page() {
                 <dd>Two squares in one direction and one square at a right angle, an L shape. It is the only piece that jumps over others. See the <Link href="/pieces/knight">knight guide</Link>.</dd>
                 <dt><b>How does the queen move?</b></dt>
                 <dd>Like a rook and a bishop combined: any distance along a row, column or diagonal. See the <Link href="/pieces/queen">queen guide</Link>.</dd>
-                <dt><b>What are the king's rules in chess?</b></dt>
+                <dt><b>What are the king&apos;s rules in chess?</b></dt>
                 <dd>One square in any direction, and never onto a square an enemy piece attacks. See the <Link href="/pieces/king">king guide</Link>.</dd>
                 <dt><b>How do pawns move?</b></dt>
                 <dd>One square forward, or two from the starting row, and they capture one square diagonally forward. See the <Link href="/pieces/pawn">pawn guide</Link>.</dd>

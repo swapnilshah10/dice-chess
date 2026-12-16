@@ -28,7 +28,8 @@ for (const t of ['pawn', 'knight']) console.log('opening legal moves with', t, l
 // simulate
 const N = 3000, PLIES = 60;
 const skipByWindow = [0, 0, 0, 0, 0, 0]; const turnsByWindow = [0, 0, 0, 0, 0, 0];
-let movesSum = 0, movesTurns = 0, ended = 0, endedPly: number[] = [];
+let movesSum = 0, movesTurns = 0, ended = 0;
+const endedPly: number[] = [];
 const stuckByType: Record<string, [number, number]> = {};
 for (let g = 0; g < N; g++) {
     let board: Board = INITIAL_BOARD.map(r => [...r]); let cs = { ...INITIAL_CASTLING }; let turn: Player = 'white';

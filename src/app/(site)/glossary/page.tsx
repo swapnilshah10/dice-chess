@@ -30,7 +30,7 @@ export default function Page() {
                 <section id="game-code"><h2>Game code (room)</h2><p>The six-character code at the end of an invite link. It identifies one online game.</p></section>
                 <section id="invite-link"><h2>Invite link</h2><p>The web address you send to a friend so they can join your game as black.</p></section>
                 <section id="king-capture"><h2>King capture</h2><p>The way the game is won. There is no separate checkmate announcement.</p></section>
-                <section id="legal-move"><h2>Legal move</h2><p>A move that follows the piece's movement and does not leave your own king attacked.</p></section>
+                <section id="legal-move"><h2>Legal move</h2><p>A move that follows the piece&apos;s movement and does not leave your own king attacked.</p></section>
                 <section id="matching-piece"><h2>Matching piece</h2><p>A piece of yours whose type appears on at least one die. Only matching pieces can move.</p></section>
                 <section id="pin"><h2>Pin</h2><p>When a piece cannot move because doing so would expose its own king to attack.</p></section>
                 <section id="pool"><h2>Pool</h2><p>The set of piece types you still own. Each die picks from your pool, so losing a type removes its face from your dice.</p></section>

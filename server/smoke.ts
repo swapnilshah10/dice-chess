@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+ 
 // End-to-end check against a running server: npx tsx server/smoke.ts ws://127.0.0.1:5080
 import WebSocket from 'ws';
 import { getLegalMoves } from '../src/lib/gameLogic';

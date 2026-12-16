@@ -25,7 +25,7 @@ export default function Page() {
             <p>The bishop moves any number of squares diagonally and cannot jump. Each bishop stays on one colour of square for the whole game, so you have a light-squared and a dark-squared bishop.</p>
 
             <h2>Getting them out</h2>
-            <p>On turn one a bishop roll gives you <b>no legal move</b>, because pawns block both bishops. The bishop on c1 is freed by moving the b or d pawn, and the bishop on f1 by moving the e or g pawn (black's bishops on c8 and f8 work the same way). After one of those pawn moves a bishop roll becomes a real option.</p>
+            <p>On turn one a bishop roll gives you <b>no legal move</b>, because pawns block both bishops. The bishop on c1 is freed by moving the b or d pawn, and the bishop on f1 by moving the e or g pawn (black&apos;s bishops on c8 and f8 work the same way). After one of those pawn moves a bishop roll becomes a real option.</p>
             <p>A bishop appears on at least one die 42.1% of the time while you own all six types. If it cannot move when it shows up, that die is wasted, so open the diagonals before you need them.</p>
 
             <h2>Bishops and pins</h2>
