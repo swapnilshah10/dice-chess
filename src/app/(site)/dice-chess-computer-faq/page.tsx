@@ -22,7 +22,7 @@ const QA: [string, string][] = [
     ['How long does the bot take to move?', 'Usually about half a second of thinking plus a short pause so you can follow the move. In our test games the engine averaged roughly 0.35 to 0.4 seconds per move on Easy and Normal.'],
     ['What happens if the engine is unavailable?', 'The bot falls back to a simple move: it takes the biggest capture if there is one, otherwise a random legal move. The game never freezes waiting for it.'],
     ['Can the bot castle, skip a turn or take back a move?', 'It castles when a king die allows it and the position is safe, skips when its dice give no legal move, and always accepts your takeback request. It also agrees to a rematch.'],
-    ['Can I play the bot in normal chess?', 'Yes. Choose Normal chess in the game setup before pressing a level. The same three levels then play standard chess with castling, en passant and promotion.'],
+    ['Can I play the bot in normal chess?', 'Yes. Choose Normal chess in the game setup before pressing a level. The same three levels then play chess with castling, en passant and promotion. Check is not enforced: you may ignore a check, and the game ends when a king is captured.'],
     ['Do I need to sign in to save my game?', 'No account is needed. Your seat is saved in your browser, so reopening the same game link in the same browser resumes the game.'],
     ['Is it free?', 'Yes. There are no ads, no sign-up and no limit on games.'],
 ];

@@ -32,7 +32,7 @@ export default function Page() {
             <h2>What you get</h2>
             <ul>
                 <li>Two-player games on one screen or online with an invite link.</li>
-                <li>Standard chess and the Dice Chess variant, with optional time controls.</li>
+                <li>Normal chess (check is not enforced, capture the king to win) and the Dice Chess variant, with optional time controls.</li>
                 <li>Takeback requests and a move list you can step through.</li>
                 <li>No account and no ads.</li>
             </ul>

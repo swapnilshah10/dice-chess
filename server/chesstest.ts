@@ -55,8 +55,11 @@ const mv = async (c: ReturnType<typeof client>, o: ReturnType<typeof client>, f:
         check(a.errors.some(e => /Illegal/.test(e)), 'illegal pawn jump refused');
         await mv(a, b, 'e2', 'e4'); await mv(b, a, 'e7', 'e5'); await mv(a, b, 'd1', 'h5'); await mv(b, a, 'b8', 'c6');
         await mv(a, b, 'f1', 'c4'); await mv(b, a, 'g8', 'f6'); await mv(a, b, 'h5', 'f7');
+        check(a.state().status === 'moving', 'check is not enforced: game goes on after Qxf7+');
+        await mv(b, a, 'a7', 'a6'); // black ignores the check
+        await mv(a, b, 'f7', 'e8');
         const s = await a.until(x => x.status === 'gameover');
-        check(s.winner === 'white' && s.reason === 'Checkmate', `scholar's mate: ${s.winner} ${s.reason}`);
+        check(s.winner === 'white' && s.reason === 'King captured', `king capture ends the game: ${s.winner} ${s.reason}`);
         a.ws.close(); b.ws.close();
     }
     // 2. Castling + increment + resign (3+2)

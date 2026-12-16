@@ -86,8 +86,8 @@ export function Game() {
                             <ul className="space-y-2 text-sm text-[#989693]">
                                 {variant === 'chess' ? (
                                     <>
-                                        <li>• Standard chess rules.</li>
-                                        <li>• Checkmate wins; stalemate is a draw.</li>
+                                        <li>• Standard moves, but check is not enforced: you may ignore a check.</li>
+                                        <li>• Capture the king to win; no moves left is a draw.</li>
                                         <li>• Castling, en passant and promotion are on.</li>
                                     </>
                                 ) : (

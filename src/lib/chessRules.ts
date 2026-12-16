@@ -14,6 +14,13 @@ export interface ChessPos { board: Board; turn: Player; castling: Castling; ep: 
 export interface Move { from: Position; to: Position; promo?: PromoType }
 export type Outcome = { over: false } | { over: true; winner: Player | null; reason: string };
 
+/**
+ * House rule: nobody has to answer a check. You may leave your king in check or step into one, and the game ends when a king is
+ * captured. Tests that need textbook chess (perft) switch this on.
+ */
+export const rules = { enforceCheck: false };
+const safe = (pos: ChessPos, m: Move) => !rules.enforceCheck || !inCheck(applyMove(pos, m).pos.board, pos.turn);
+
 export const INITIAL_CASTLING: Castling = { wK: true, wQ: true, bK: true, bQ: true };
 
 const other = (p: Player): Player => (p === 'white' ? 'black' : 'white');
@@ -158,7 +165,7 @@ export function legalMoves(pos: ChessPos): Move[] {
     for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
         if (pos.board[r][c]?.player !== pos.turn) continue;
         for (const m of pseudoMoves(pos, { row: r, col: c })) {
-            if (!inCheck(applyMove(pos, m).pos.board, pos.turn)) out.push(m);
+            if (safe(pos, m)) out.push(m);
         }
     }
     return out;
@@ -171,7 +178,7 @@ export function legalMovesFrom(pos: ChessPos, from: Position): Position[] {
     for (const m of pseudoMoves(pos, from)) {
         const key = m.to.row * 8 + m.to.col;
         if (seen.has(key)) continue;
-        if (!inCheck(applyMove(pos, m).pos.board, pos.turn)) { seen.add(key); out.push(m.to); }
+        if (safe(pos, m)) { seen.add(key); out.push(m.to); }
     }
     return out;
 }
@@ -182,7 +189,7 @@ export function findLegalMove(pos: ChessPos, from: Position, to: Position, promo
     for (const m of pseudoMoves(pos, from)) {
         if (m.to.row !== to.row || m.to.col !== to.col) continue;
         if (m.promo && m.promo !== wanted) continue;
-        if (!inCheck(applyMove(pos, m).pos.board, pos.turn)) return m;
+        if (safe(pos, m)) return m;
     }
     return null;
 }
@@ -192,9 +199,21 @@ export function needsPromotion(board: Board, from: Position, to: Position): bool
     return !!p && p.type === 'pawn' && (to.row === 0 || to.row === 7);
 }
 
+/** Moves that also keep your own king safe (what a textbook chess engine may play). */
+export function strictLegalMoves(pos: ChessPos): Move[] {
+    const prev = rules.enforceCheck;
+    rules.enforceCheck = true;
+    try { return legalMoves(pos); } finally { rules.enforceCheck = prev; }
+}
+
 export function outcome(pos: ChessPos): Outcome {
+    if (!rules.enforceCheck) {
+        // The side that just moved captured the king if the side to move no longer has one.
+        if (!findKing(pos.board, pos.turn)) return { over: true, winner: other(pos.turn), reason: 'King captured' };
+        if (!findKing(pos.board, other(pos.turn))) return { over: true, winner: pos.turn, reason: 'King captured' };
+    }
     if (legalMoves(pos).length === 0) {
-        return inCheck(pos.board, pos.turn)
+        return rules.enforceCheck && inCheck(pos.board, pos.turn)
             ? { over: true, winner: other(pos.turn), reason: 'Checkmate' }
             : { over: true, winner: null, reason: 'Stalemate' };
     }

@@ -25,7 +25,7 @@ export const GameSetup: React.FC = () => {
                 ))}
             </div>
             <p className="text-xs text-[#989693]">
-                {variant === 'dice' ? 'Roll three dice, move a piece they name. Capture the king to win.' : 'Standard chess: check, checkmate, castling, en passant and promotion.'}
+                {variant === 'dice' ? 'Roll three dice, move a piece they name. Capture the king to win.' : 'Chess where check is not enforced: capture the king to win. Castling, en passant and promotion are on.'}
                 {timeId !== 'none' && ' Your clock runs on your turn; "3 | 2" means 3 minutes plus 2 seconds per move.'}
             </p>
         </div>

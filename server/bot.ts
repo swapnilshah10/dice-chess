@@ -1,5 +1,5 @@
 import { getLegalMoves } from '../src/lib/gameLogic';
-import { isAttacked, legalMoves, type ChessPos, type PromoType } from '../src/lib/chessRules';
+import { isAttacked, legalMoves, strictLegalMoves, type ChessPos, type PromoType } from '../src/lib/chessRules';
 import type { Board, PieceType, Player, Position, Variant } from '../src/types';
 import type { BotLevel } from '../src/lib/protocol';
 
@@ -95,12 +95,18 @@ export async function chooseMove(
         for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { const p = pos.board[r][c]; if (p?.type === 'king' && p.player !== me) k = { row: r, col: c }; }
         if (!k || isAttacked(pos.board, k.row, k.col, me)) usable = false;
     }
+    // Normal chess lets players ignore check, but Stockfish only understands textbook chess: give it the textbook moves only.
+    let sfMoves = moves;
+    if (variant === 'chess') {
+        const strict = strictLegalMoves({ board: pos.board, turn: me, castling: pos.castling, ep: pos.ep, halfmove: pos.halfmove });
+        if (strict.length) sfMoves = strict; else usable = false;
+    }
     if (!usable) return heuristic(pos.board, moves);
 
     try {
         const fen = fenOf(pos.board, me, pos.castling, variant === 'chess' ? pos.ep : null);
-        const best = await ask(fen, moves, lv);
-        const m = best && moves.find(x => uci(x) === best);
+        const best = await ask(fen, sfMoves, lv);
+        const m = best && sfMoves.find(x => uci(x) === best);
         if (m) return m;
     } catch (e) { console.error('stockfish unavailable, using fallback:', (e as Error).message); }
     return heuristic(pos.board, moves);

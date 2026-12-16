@@ -45,7 +45,7 @@ export default function Page() {
                 <li>Play ten games on Easy and write down how often you were skipped. It teaches you why <Link href="/opening-rolls">opening rolls</Link> matter.</li>
                 <li>Try to win without losing a piece type. Each type you keep is one more face on your dice.</li>
                 <li>Use the <Link href="/odds-calculator">odds calculator</Link> before a risky move to check your chance of rolling a defender.</li>
-                <li>Switch to <b>Normal chess</b> in the game setup to practise standard chess against the same engine, with an optional clock.</li>
+                <li>Switch to <b>Normal chess</b> in the game setup to play chess against the same engine, with an optional clock. Normal chess here does not enforce check: you may ignore a check, and the game ends when a king is captured.</li>
             </ul>
         </ArticlePage>
     );

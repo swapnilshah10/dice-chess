@@ -1,5 +1,7 @@
 // Verifies the chess rules against published perft node counts. Run: npx tsx server/perft.ts
-import { applyMove, legalMoves, type ChessPos } from '../src/lib/chessRules';
+import { applyMove, legalMoves, rules, type ChessPos } from '../src/lib/chessRules';
+
+rules.enforceCheck = true; // perft counts are for textbook chess
 import type { Board, PieceType } from '../src/types';
 
 const L: Record<string, PieceType> = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
