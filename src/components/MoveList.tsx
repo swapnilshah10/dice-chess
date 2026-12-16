@@ -6,10 +6,22 @@ import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-r
 import { useGameStore } from '../store/useGameStore';
 import { INITIAL_BOARD } from '../lib/constants';
 import { notation, replay } from '../lib/history';
+import { download, gifReplay, movesText, pgnText } from '../lib/exportGame';
 
 /** Played moves, clickable, with controls to step back to the very start and forward to the live position. */
 export const MoveList: React.FC = () => {
-    const { moves, viewIndex, variant, setView, stepView } = useGameStore();
+    const { moves, viewIndex, variant, setView, stepView, winner, reason, status } = useGameStore();
+    const [note, setNote] = React.useState('');
+    const [busy, setBusy] = React.useState(false);
+    const info = { variant, moves, winner, reason, over: status === 'gameover' };
+    const flash = (t: string) => { setNote(t); setTimeout(() => setNote(''), 2200); };
+    const copy = async () => { try { await navigator.clipboard.writeText(movesText(info, true)); flash('Moves copied'); } catch { flash('Copy blocked by the browser'); } };
+    const savePgn = () => download(`dice-chess-${new Date().toISOString().slice(0, 10)}.pgn`, pgnText(info), 'application/x-chess-pgn');
+    const saveGif = async () => {
+        setBusy(true);
+        try { download('dice-chess-replay.gif', (await gifReplay(info)) as BlobPart, 'image/gif'); } catch { flash('Could not build the GIF'); }
+        setBusy(false);
+    };
     const steps = React.useMemo(() => replay(variant, INITIAL_BOARD, moves), [variant, moves]);
     const cur = viewIndex ?? moves.length;
     const box = React.useRef<HTMLDivElement>(null);
@@ -39,6 +51,7 @@ export const MoveList: React.FC = () => {
             >{notation(moves[i], steps[i + 1])}</button>
         );
     };
+    const exp = 'px-2 py-1 rounded border border-[#403d39] font-bold text-gray-200 hover:bg-[#3d3b39] disabled:opacity-50';
     const nav = 'w-10 h-9 rounded-md bg-[#312e2b] border border-[#403d39] text-gray-200 flex items-center justify-center hover:bg-[#3d3b39] disabled:opacity-35 disabled:hover:bg-[#312e2b]';
 
     return (
@@ -68,6 +81,14 @@ export const MoveList: React.FC = () => {
                 <button className={nav} onClick={() => stepView(1)} disabled={viewIndex === null} aria-label="Next move"><ChevronRight className="w-4 h-4" /></button>
                 <button className={nav} onClick={() => setView(null)} disabled={viewIndex === null} aria-label="Back to the live position"><ChevronsRight className="w-4 h-4" /></button>
             </div>
+            {moves.length > 0 && (
+                <div className="flex items-center gap-2 mt-2 text-xs">
+                    <button onClick={copy} className={exp}>Copy moves</button>
+                    <button onClick={savePgn} className={exp}>PGN</button>
+                    <button onClick={saveGif} disabled={busy} className={exp}>{busy ? 'Making GIF…' : 'GIF replay'}</button>
+                    <span role="status" className="text-[#989693]">{note}</span>
+                </div>
+            )}
             {viewIndex !== null && (
                 <button onClick={() => setView(null)} className="mt-2 w-full py-1.5 rounded-md text-sm font-bold bg-[#4a7a24] text-white hover:bg-[#3f6a1e]">
                     Viewing move {viewIndex} of {moves.length}. Back to live
