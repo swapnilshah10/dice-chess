@@ -75,6 +75,9 @@ export default function Home() {
                     <h2 className="!mt-12">Learn the game</h2>
                     <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-3">
                         {[
+                            ['/dice-chess-vs-stockfish', 'Play vs Stockfish', 'Easy, Normal and Hard computer opponent, free.'],
+                            ['/dice-chess-single-player', 'Single player', 'Play solo against the computer: how it works.'],
+                            ['/dice-chess-bot', 'How the bot works', 'Stockfish picks among the moves your dice allow.'],
                             ['/rules', 'Rules', 'Dice, moves, king safety and winning, with the odds.'],
                             ['/strategy', 'Strategy', 'Nine tips that follow from the dice odds.'],
                             ['/opening-rolls', 'Opening rolls', 'Why 29.6% of first rolls leave you stuck, and what to play.'],

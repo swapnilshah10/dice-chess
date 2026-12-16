@@ -25,7 +25,7 @@ export default function Page() {
     return (
         <ArticlePage path={info.path} title={info.title} h1="Play Dice Chess against Stockfish"
             intro="Roll three dice, move a piece they name, and try to capture the king of Stockfish, the world's strongest open-source chess engine. Free, instant, no account."
-            related={["/rules", "/strategy", "/opening-rolls"]} ldExtra={[faqLd]}>
+            related={["/dice-chess-single-player", "/dice-chess-bot", "/dice-chess-computer-faq", "/strategy"]} ldExtra={[faqLd]}>
 
             <p><Link href="/#play-computer" className="dc-btn">Play vs Stockfish now</Link></p>
 

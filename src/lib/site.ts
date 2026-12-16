@@ -5,6 +5,12 @@ export const UPDATED = '2026-12-16';
 export interface PageInfo { path: string; title: string; nav: string; description: string; group: 'Learn' | 'Pieces' | 'Tools' | 'Site'; inNav?: boolean; parent?: string }
 
 export const PAGES: PageInfo[] = [
+    { path: '/dice-chess-single-player', nav: 'Single player', group: 'Learn', title: 'Dice Chess Single Player: Play Solo vs the Computer',
+      description: 'Play Dice Chess alone against the Stockfish computer, free. How single player works, which level to pick, and practice ideas. No account or download.' },
+    { path: '/dice-chess-bot', nav: 'The bot', group: 'Tools', title: 'Dice Chess Bot: How the Stockfish AI Picks Its Move (With Results)',
+      description: 'How the Dice Chess bot works: Stockfish searches only the moves your dice allow. Results from test games for each level, speed and limits.' },
+    { path: '/dice-chess-computer-faq', nav: 'Computer FAQ', group: 'Tools', title: 'Dice Chess vs Computer FAQ: Bot, Levels and Single Player',
+      description: 'Answers about the Dice Chess computer opponent: is there single player, which engine it uses, can it cheat, how fast it is and what happens when it fails.' },
     { path: '/dice-chess-vs-stockfish', nav: 'vs Stockfish', group: 'Learn', inNav: true, title: 'Play Dice Chess vs Stockfish: Free Computer Opponent',
       description: 'Play Dice Chess against Stockfish for free: roll three dice, move the piece they name and capture the king. Easy, Normal and Hard levels, no sign-up.' },
     { path: '/how-to-play', nav: 'How to play', group: 'Learn', inNav: true, title: 'How to Play Dice Chess in 2 Minutes (Free, No Sign-Up)',
