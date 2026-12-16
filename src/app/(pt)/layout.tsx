@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   applicationName: SITE_NAME,
   icons: { icon: "/pieces/w-knight.svg", apple: "/apple-icon.png" },
   manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, title: "Dice Chess", statusBarStyle: "black" },
   robots: { index: true, follow: true },
 };
 

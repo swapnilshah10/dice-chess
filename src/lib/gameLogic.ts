@@ -84,11 +84,11 @@ function canCastle(board: Board, from: Position, kingSide: boolean, me: Player, 
     return !path.some(c => isAttacked(board, row, c, opp));
 }
 
-/** Plays a (validated) Dice Chess move: moves the rook when castling and updates the castling rights. No promotion or en passant here. */
-export function applyDiceMove(board: Board, castling: Castling, from: Position, to: Position): { board: Board; castling: Castling } {
+/** Plays a (validated) Dice Chess move: moves the rook when castling and updates the castling rights. A pawn reaching the far rank promotes (queen unless `promo` says otherwise). No en passant here. */
+export function applyDiceMove(board: Board, castling: Castling, from: Position, to: Position, promo: 'queen' | 'rook' | 'bishop' | 'knight' = 'queen'): { board: Board; castling: Castling } {
     const b = board.map(r => [...r]);
     const piece = b[from.row][from.col]!;
-    b[to.row][to.col] = piece;
+    b[to.row][to.col] = piece.type === 'pawn' && (to.row === 0 || to.row === 7) ? { ...piece, type: promo } : piece;
     b[from.row][from.col] = null;
     if (piece.type === 'king' && Math.abs(to.col - from.col) === 2) {
         if (to.col === 6) { b[to.row][5] = b[to.row][7]; b[to.row][7] = null; }

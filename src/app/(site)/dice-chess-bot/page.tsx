@@ -55,7 +55,7 @@ export default function Page() {
             <ul>
                 <li><b>It ignores the dice odds.</b> Stockfish assumes it can move any piece next turn. It does not ask whether the dice will give it a defender, so it can leave its king short of escape types.</li>
                 <li><b>It plans in normal chess.</b> Its lines can include moves that the dice would not allow, so its score for a position is an estimate.</li>
-                <li><b>Pawns on the back rank.</b> There is no promotion here, and a pawn on the last rank confuses the engine, so in that rare case the bot falls back to a simple capture-first move.</li>
+                <li><b>Promotion.</b> When the bot gets a pawn to the last rank it always promotes to a queen.</li>
             </ul>
             <p>These are the gaps to aim at. Read the <Link href="/strategy">strategy guide</Link>, keep more piece types than the bot, and attack when its pool is small.</p>
 

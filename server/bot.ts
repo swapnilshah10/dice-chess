@@ -39,7 +39,10 @@ function diceCandidates(board: Board, turn: Player, dice: PieceType[], castling:
     const out: BotMove[] = [];
     for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
         if (board[r][c]?.player !== turn) continue;
-        for (const to of getLegalMoves(board, { row: r, col: c }, turn, dice, castling)) out.push({ from: { row: r, col: c }, to });
+        for (const to of getLegalMoves(board, { row: r, col: c }, turn, dice, castling)) {
+            const promo = board[r][c]?.type === 'pawn' && (to.row === 0 || to.row === 7);
+            out.push({ from: { row: r, col: c }, to, ...(promo ? { promo: 'queen' as const } : {}) });
+        }
     }
     return out;
 }
@@ -84,24 +87,20 @@ export async function chooseMove(
     // Easy and normal bots sometimes play a random move so they stay beatable.
     if (Math.random() < lv.blunder) return heuristic(pos.board, moves);
 
-    // Positions Stockfish cannot handle: pawns on the back ranks (no promotion here), or the enemy king already attacked.
+    // Positions Stockfish cannot handle: pawns on the back ranks, or the enemy king already attacked.
     let usable = true;
-    let sfMoves = moves;
     if (variant === 'dice') {
         for (let c = 0; c < 8; c++) if (pos.board[0][c]?.type === 'pawn' || pos.board[7][c]?.type === 'pawn') usable = false;
         let k: Position | null = null;
         for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { const p = pos.board[r][c]; if (p?.type === 'king' && p.player !== me) k = { row: r, col: c }; }
         if (!k || isAttacked(pos.board, k.row, k.col, me)) usable = false;
-        // A pawn stepping onto the last rank has no promotion letter in UCI; those moves are never good, so Stockfish does not see them.
-        const sane = moves.filter(m => !(pos.board[m.from.row][m.from.col]?.type === 'pawn' && (m.to.row === 0 || m.to.row === 7)));
-        if (sane.length) sfMoves = sane; else usable = false;
     }
     if (!usable) return heuristic(pos.board, moves);
 
     try {
         const fen = fenOf(pos.board, me, pos.castling, variant === 'chess' ? pos.ep : null);
-        const best = await ask(fen, sfMoves, lv);
-        const m = best && sfMoves.find(x => uci(x) === best);
+        const best = await ask(fen, moves, lv);
+        const m = best && moves.find(x => uci(x) === best);
         if (m) return m;
     } catch (e) { console.error('stockfish unavailable, using fallback:', (e as Error).message); }
     return heuristic(pos.board, moves);

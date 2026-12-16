@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default function Page() {
     return (
         <ArticlePage path={info.path} title={info.title} h1="Pawn in Dice Chess"
-            intro="The pawn is your most reliable roll. Here is how it behaves under the dice, why there is no promotion, and when to hold pawns back."
+            intro="The pawn is your most reliable roll. Here is how it behaves under the dice, how promotion works, and when to hold pawns back."
             related={["/pieces/knight","/opening-rolls","/beginner-mistakes"]}>
 
             <h2>How the pawn moves</h2>
@@ -23,7 +23,7 @@ export default function Page() {
                 <li>One square forward onto an empty square.</li>
                 <li>Two squares forward from its starting rank if both squares ahead are empty.</li>
                 <li>It captures one square diagonally forward, never straight ahead.</li>
-                <li>There is <b>no en passant and no promotion</b>. A pawn that reaches the far rank stays a pawn and can never move again.</li>
+                <li>There is <b>no en passant</b>. A pawn that reaches the far rank <b>promotes</b> to a queen, rook, bishop or knight of your choice.</li>
             </ul>
 
             <h2>The pawn die is your safety net</h2>
@@ -36,7 +36,7 @@ export default function Page() {
             <h2>Tactics and habits</h2>
             <ul>
                 <li><b>Open lines with a purpose.</b> Moving the e or d pawn two squares opens a bishop and the queen at once, so they can show up on later rolls and actually move.</li>
-                <li><b>Do not run pawns to the last rank.</b> With no promotion, a pawn on the far rank is frozen. It still counts as a pawn on the dice, but it cannot move.</li>
+                <li><b>Promote when it is safe.</b> Every step needs a pawn die, so a runner often stalls. Escort it, and pick a queen unless a knight wins material at once.</li>
                 <li><b>Keep a spare pawn move.</b> A pawn that still has a safe forward square is a safe thing to move on a bad roll.</li>
                 <li><b>Use pawn captures to remove attackers.</b> A cheap pawn capturing an attacker is often the escape from a check when a pawn die shows up.</li>
             </ul>

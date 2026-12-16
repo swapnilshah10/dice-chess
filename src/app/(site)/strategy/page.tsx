@@ -39,7 +39,7 @@ export default function Page() {
             <p>A pinned piece may not move at all, and in this game your opponent cannot always roll the piece that unpins it. Putting a rook or bishop on a line through a defender to the king can freeze that defender for several turns. Equally, check your own pieces for pins before you count on them.</p>
 
             <h2>7. Do not push pawns to the last rank for nothing</h2>
-            <p>There is no promotion. A pawn that reaches the far rank is stuck and can never move again, although it still counts as a pawn on the dice. Advance pawns to cramp the enemy or to open lines, not to chase a promotion that does not exist.</p>
+            <p>A pawn that reaches the far rank promotes to a queen, rook, bishop or knight of your choice, but every step needs a pawn die. Advance pawns to cramp the enemy and open lines, and treat a promotion as a bonus, not a plan.</p>
 
             <h2>8. Use the king as a piece late in the game</h2>
             <p>Your king is always in the dice pool. In an ending with few types left, the king face appears often, and a king close to the action can attack loose pieces. Just remember kings may never touch, so you can use that to keep the enemy king out of squares.</p>

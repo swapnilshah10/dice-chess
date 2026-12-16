@@ -66,7 +66,7 @@ export default function Page() {
 
             <h2>Rules that tend to backfire</h2>
             <ul>
-                <li><b>Free promotion:</b> the game has no promotion on purpose. Adding it makes pawn races decide most games.</li>
+                <li><b>Promotion:</b> a pawn that reaches the far rank promotes to a queen, rook, bishop or knight of your choice. It still needs a pawn die to get there.</li>
                 <li><b>Ignoring the king die for castling:</b> castling only on a king die is part of the standard rules. Allowing it any time removes a reason to hold the king die.</li>
                 <li><b>Unlimited rerolls:</b> removes the central idea that you plan around what the dice can give you.</li>
             </ul>

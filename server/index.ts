@@ -4,12 +4,13 @@ import { createReadStream, existsSync, statSync } from 'node:fs';
 import { extname, join, normalize, resolve } from 'node:path';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { INITIAL_BOARD, SIX_SIDED_DICE, timePreset, TIME_PRESETS } from '../src/lib/constants';
-import { applyMove, findLegalMove, outcome, INITIAL_CASTLING, PROMO_TYPES, type ChessPos } from '../src/lib/chessRules';
+import { applyMove, findLegalMove, needsPromotion, outcome, INITIAL_CASTLING, PROMO_TYPES, type ChessPos } from '../src/lib/chessRules';
 import { applyDiceMove, hasAnyLegalMoves, isKingMissing, isValidMove } from '../src/lib/gameLogic';
 import type { Board, Castling, GameStatus, PieceType, Player, Position, Variant } from '../src/types';
 import type { BotLevel, ClientMsg, RoomSnapshot, ServerMsg } from '../src/lib/protocol';
 import { chooseMove } from './bot';
 import { ConcurrencyCap, LIMITS, RateLimiter, clientIp } from './limits';
+import { REACTIONS } from '../src/lib/reactions';
 import { MAX_MOVES, takebackSteps, undoState, type MoveRec } from '../src/lib/history';
 
 const PORT = Number(process.env.PORT ?? 5080);
@@ -61,6 +62,8 @@ interface Room {
     moves: MoveRec[];
     startBoard: Board;
     takeback: Player | null;
+    draw: Player | null;
+    drawsUsed: Record<Player, number>;
     tbUsed: Record<Player, number>;
     bot: { level: BotLevel; seat: Seat; ws: WebSocket } | null;
     botTimer: ReturnType<typeof setTimeout> | null;
@@ -76,6 +79,8 @@ const connectLimit = new RateLimiter(LIMITS.connectsPerMin, 60_000);
 const createLimit = new RateLimiter(LIMITS.createsPer10Min, 600_000);
 const botCreateLimit = new RateLimiter(LIMITS.botCreatesPer10Min, 600_000);
 const joinLimit = new RateLimiter(LIMITS.joinsPerMin, 60_000);
+const reactLimit = new WeakMap<WebSocket, RateLimiter>(); // 5 reactions per 5 s per socket
+
 setInterval(() => { for (const l of [connectLimit, createLimit, botCreateLimit, joinLimit]) l.sweep(); }, 60_000).unref();
 
 // TEST_MODE=1 starts games from a near-finished position so game-over can be tested end to end.
@@ -125,13 +130,15 @@ function freshGame(room: Room) {
     room.moves = [];
     room.startBoard = cloneBoard(room.board);
     room.takeback = null;
+    room.draw = null;
+    room.drawsUsed = { white: 0, black: 0 };
     room.tbUsed = { white: 0, black: 0 };
 }
 
 function createRoom(variant: Variant, timeId: string): Room {
     const room: Room = {
         variant, timeId, castling: { ...INITIAL_CASTLING }, ep: null, halfmove: 0, reason: null,
-        clockMs: { white: 0, black: 0 }, clockActive: null, clockAt: 0, moves: [], startBoard: [], takeback: null, tbUsed: { white: 0, black: 0 }, bot: null, botTimer: null,
+        clockMs: { white: 0, black: 0 }, clockActive: null, clockAt: 0, moves: [], startBoard: [], takeback: null, draw: null, drawsUsed: { white: 0, black: 0 }, tbUsed: { white: 0, black: 0 }, bot: null, botTimer: null,
         ownerIp: '', id: newRoomId(), board: [], turn: 'white', dice: [], status: 'rolling', winner: null,
         canMove: true, lastMove: null, seats: { white: null, black: null }, rematch: new Set(), lastActive: Date.now(),
     };
@@ -149,7 +156,7 @@ function snapshot(room: Room, you: Player): RoomSnapshot {
         room: room.id, you, board: room.board, turn: room.turn, dice: room.dice, status: room.status,
         winner: room.winner, canMove: room.canMove, lastMove: room.lastMove,
         opponentConnected: !!room.seats[other(you)]?.ws, rematchVotes: room.rematch.size,
-        variant: room.variant, timeId: room.timeId, castling: room.castling, ep: room.ep, halfmove: room.halfmove, reason: room.reason, moves: room.moves, takeback: room.takeback, bot: room.bot?.level ?? null,
+        variant: room.variant, timeId: room.timeId, castling: room.castling, ep: room.ep, halfmove: room.halfmove, reason: room.reason, moves: room.moves, takeback: room.takeback, draw: room.draw, bot: room.bot?.level ?? null,
         clock: timePreset(room.timeId).base
             ? { white: Math.max(0, Math.round(clockLeft(room, 'white'))), black: Math.max(0, Math.round(clockLeft(room, 'black'))), active: room.clockActive }
             : null,
@@ -184,6 +191,7 @@ function endGame(room: Room, winner: Player | null, reason: string) {
     room.clockActive = null;
     room.winner = winner;
     room.takeback = null;
+    room.draw = null;
     room.reason = reason;
     room.status = 'gameover';
     room.dice = [];
@@ -215,6 +223,7 @@ async function botStep(room: Room) {
     if (!bot || !bc || !room.seats[other(bc)]?.ws) return;
     if (room.status === 'gameover') { if (!room.rematch.has(bc)) { room.rematch.add(bc); broadcast(room); } return; }
     if (room.takeback && room.takeback !== bc) return handle(bot.ws, { t: 'takeback_answer', ok: true });
+    if (room.draw && room.draw !== bc) return handle(bot.ws, { t: 'draw_answer', ok: false });
     if (room.turn !== bc || room.winner) return;
     if (flagged(room)) return broadcast(room);
     if (room.variant === 'dice') {
@@ -322,7 +331,7 @@ function handle(ws: WebSocket, msg: ClientMsg) {
     }
 
     if (msg.t === 'resign') {
-        if (room.winner || !room.seats.white?.ws || !room.seats.black?.ws) return;
+        if (room.status === 'gameover' || !room.seats.white?.ws || !room.seats.black?.ws) return;
         if (!flagged(room)) endGame(room, other(color), 'Resignation');
         return broadcast(room);
     }
@@ -358,12 +367,42 @@ function handle(ws: WebSocket, msg: ClientMsg) {
         return broadcast(room);
     }
 
+    if (msg.t === 'react') {
+        if (!bothHere || room.bot || !Number.isInteger(msg.n) || msg.n < 0 || msg.n >= REACTIONS.length) return;
+        let lim = reactLimit.get(ws);
+        if (!lim) reactLimit.set(ws, lim = new RateLimiter(5, 5_000));
+        if (!lim.take('r')) return;
+        for (const c of ['white', 'black'] as Player[]) send(room.seats[c]?.ws, { t: 'reaction', n: msg.n, from: color });
+        return;
+    }
+    if (msg.t === 'draw') {
+        if (!bothHere || room.status === 'gameover') return send(ws, { t: 'error', code: 'illegal', msg: 'A draw cannot be offered now' });
+        if (flagged(room)) return broadcast(room);
+        if (room.draw) return send(ws, { t: 'error', code: 'illegal', msg: 'A draw offer is already open' });
+        if (room.drawsUsed[color] >= 3) return send(ws, { t: 'error', code: 'illegal', msg: 'No more draw offers this game' });
+        room.draw = color;
+        room.drawsUsed[color]++;
+        return broadcast(room);
+    }
+    if (msg.t === 'draw_cancel') {
+        if (room.draw === color) { room.draw = null; broadcast(room); }
+        return;
+    }
+    if (msg.t === 'draw_answer') {
+        const asker = room.draw;
+        if (!asker || asker === color || room.status === 'gameover') return;
+        room.draw = null;
+        if (flagged(room)) return broadcast(room);
+        if (msg.ok === true) endGame(room, null, 'Draw by agreement');
+        return broadcast(room);
+    }
+
     // Everything below is a turn action: must be your turn, and the game must have two players.
     if (!room.seats.white?.ws || !room.seats.black?.ws) return send(ws, { t: 'error', code: 'illegal', msg: 'Waiting for opponent' });
     if (room.winner || room.turn !== color) return send(ws, { t: 'error', code: 'illegal', msg: 'Not your turn' });
     if (flagged(room)) return broadcast(room);
     if (room.moves.length >= MAX_MOVES) { endGame(room, null, 'Move limit'); return broadcast(room); }
-    if (msg.t === 'move' || msg.t === 'skip') room.takeback = null;
+    if (msg.t === 'move' || msg.t === 'skip') { room.takeback = null; room.draw = null; }
 
     if (msg.t === 'roll') {
         if (room.variant === 'chess') return send(ws, { t: 'error', code: 'illegal', msg: 'No dice in normal chess' });
@@ -402,8 +441,9 @@ function handle(ws: WebSocket, msg: ClientMsg) {
         if (!isValidMove(room.board, msg.from, msg.to, room.turn, room.dice, room.castling)) {
             return send(ws, { t: 'error', code: 'illegal', msg: 'Illegal move' });
         }
-        room.moves.push({ c: room.turn, f: msg.from, t: msg.to, d: [...room.dice] });
-        const dm = applyDiceMove(room.board, room.castling, msg.from, msg.to);
+        const pr = needsPromotion(room.board, msg.from, msg.to) ? (PROMO_TYPES.find(p => p === msg.promo) ?? 'queen') : undefined;
+        room.moves.push({ c: room.turn, f: msg.from, t: msg.to, ...(pr ? { pr } : {}), d: [...room.dice] });
+        const dm = applyDiceMove(room.board, room.castling, msg.from, msg.to, pr);
         const b = dm.board;
         room.board = b;
         room.castling = dm.castling;

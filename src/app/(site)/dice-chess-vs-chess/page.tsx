@@ -28,7 +28,7 @@ export default function Page() {
                     <tr><td>Passing</td><td>Not allowed</td><td>Allowed only when no matching piece has a legal move</td></tr>
                     <tr><td>Castling</td><td>Yes</td><td>Yes, but only when a king die shows</td></tr>
                     <tr><td>En passant</td><td>Yes</td><td>No</td></tr>
-                    <tr><td>Pawn promotion</td><td>Yes</td><td>No: a pawn on the last rank stays frozen</td></tr>
+                    <tr><td>Pawn promotion</td><td>Yes</td><td>Yes: you pick the new piece, but only a pawn die moves the pawn</td></tr>
                     <tr><td>Draws</td><td>Stalemate, repetition, fifty moves</td><td>None built in</td></tr>
                     <tr><td>Luck</td><td>None</td><td>Dice decide your options each turn</td></tr>
                 </tbody>
@@ -40,7 +40,7 @@ export default function Page() {
             <h2>Why the differences matter</h2>
             <p><b>Dice replace choice.</b> You still choose between matching pieces and squares, but the dice remove options. A queen cannot swoop in unless a queen shows. That makes planning probabilistic: good players plan for several possible rolls.</p>
             <p><b>King capture replaces checkmate.</b> A king is captured when its owner was attacked and the dice offered no legal escape. Having several different ways to escape check (king moves, captures, blocks) matters because each way needs a specific piece type.</p>
-            <p><b>No promotion.</b> Pawns that reach the far rank are stuck. This removes the late-game rush for a new queen and keeps material roughly stable.</p>
+            <p><b>Promotion works, but dice slow it down.</b> A pawn that reaches the far rank becomes a queen, rook, bishop or knight of your choice. Each step needs a pawn die, so a pawn race is far less certain than in normal chess.</p>
 
             <h2>Who should play which</h2>
             <p>If you love deep calculation and no luck, standard chess is better. If you want games where a beginner can beat a stronger player and every game is different, Dice Chess is more fun. Many players enjoy both. Try the <Link href="/how-to-play">how to play guide</Link>, then look at the <Link href="/strategy">strategy tips</Link>.</p>

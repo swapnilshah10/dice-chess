@@ -25,7 +25,7 @@ export default function Page() {
             <p>A pinned piece cannot move at all. New players count a pinned piece as a defender or as a piece to roll, and then it does nothing. Check what stands between your king and enemy rooks, bishops and queens before every plan.</p>
 
             <h2>3. Running pawns to the last rank</h2>
-            <p>There is no promotion. A pawn on the far rank is frozen forever. Advance pawns to take space or open lines, not to chase a new queen.</p>
+            <p>A pawn that reaches the far rank promotes to a queen, rook, bishop or knight, but you need a pawn die for every step. Advance pawns with a plan, and do not leave them hanging on the way.</p>
 
             <h2>4. Bringing the queen out too early</h2>
             <p>The queen shows up as often as a pawn, so you will roll her a lot. If she is already on a square where a pawn can attack her, a forced queen roll can make things worse. Develop knights and open diagonals first.</p>

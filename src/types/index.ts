@@ -48,10 +48,16 @@ export interface GameState {
     // Move history (everything else is replayed from it), the open takeback request, and which past position is on screen (null = live).
     moves: MoveRec[];
     takeback: Player | null;
+    draw: Player | null;
     viewIndex: number | null;
     requestTakeback: () => void;
     cancelTakeback: () => void;
     answerTakeback: (ok: boolean) => void;
+    reaction: { n: number; from: Player; id: number } | null;
+    sendReaction: (n: number) => void;
+    offerDraw: () => void;
+    cancelDraw: () => void;
+    answerDraw: (ok: boolean) => void;
     setView: (i: number | null) => void;
     stepView: (delta: number) => void;
     setVariant: (v: Variant) => void;

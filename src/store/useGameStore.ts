@@ -28,6 +28,8 @@ const localReset = (variant: Variant, timeId: string) => {
         pendingPromotion: null as { from: Position; to: Position } | null,
         moves: [] as MoveRec[],
         takeback: null as Player | null,
+        draw: null as Player | null,
+        reaction: null as { n: number; from: Player; id: number } | null,
         viewIndex: null as number | null,
         lastMove: null as { from: Position; to: Position } | null,
         clock: base ? { white: base, black: base, active: null as Player | null, at: Date.now() } : null,
@@ -98,15 +100,17 @@ export const useGameStore = create<GameState>((set, get) => {
             });
             return;
         }
-        const dm = applyDiceMove(s.board, s.castling, from, to);
+        const pr = needsPromotion(s.board, from, to) ? (promo ?? 'queen') : undefined;
+        const dm = applyDiceMove(s.board, s.castling, from, to, pr);
         const newBoard = dm.board;
+        const rec = { c: s.turn, f: from, t: to, ...(pr ? { pr } : {}), d: [...s.dice] };
         const winner = isKingMissing(newBoard);
         if (winner) {
-            set({ moves: [...s.moves, { c: s.turn, f: from, t: to, d: [...s.dice] }], viewIndex: null, board: newBoard, castling: dm.castling, winner, reason: 'King captured', status: 'gameover', lastMove: { from, to }, selectedPosition: null, legalMoves: [], clock: stopLocalClock() });
+            set({ moves: [...s.moves, rec], viewIndex: null, board: newBoard, castling: dm.castling, winner, reason: 'King captured', status: 'gameover', lastMove: { from, to }, selectedPosition: null, legalMoves: [], clock: stopLocalClock() });
             return;
         }
         set({
-            moves: [...s.moves, { c: s.turn, f: from, t: to, d: [...s.dice] }], viewIndex: null,
+            moves: [...s.moves, rec], viewIndex: null,
             board: newBoard, castling: dm.castling, turn: other(s.turn), status: 'rolling', dice: [], lastMove: { from, to },
             selectedPosition: null, legalMoves: [], canMove: true, clock: switchLocalClock(),
         });
@@ -133,11 +137,15 @@ export const useGameStore = create<GameState>((set, get) => {
                         botLevel: x.bot, opponentConnected: x.opponentConnected, rematchVotes: x.rematchVotes, lastMove: x.lastMove,
                         variant: x.variant, timeId: x.timeId, castling: x.castling, ep: x.ep, halfmove: x.halfmove, reason: x.reason,
                         clock: x.clock ? { ...x.clock, at: Date.now() } : null, pendingPromotion: null,
-                        moves: x.moves, takeback: x.takeback,
+                        moves: x.moves, takeback: x.takeback, draw: x.draw,
                         viewIndex: s.viewIndex !== null && s.viewIndex < x.moves.length ? s.viewIndex : null,
                         iVotedRematch: x.status === 'gameover' ? s.iVotedRematch : false,
                         selectedPosition: null, legalMoves: [],
                     }));
+                } else if (m.t === 'reaction') {
+                    const id = Date.now();
+                    set({ reaction: { n: m.n, from: m.from, id } });
+                    setTimeout(() => set(s => (s.reaction?.id === id ? { reaction: null } : {})), 2600);
                 } else if (m.t === 'error') {
                     if (m.code === 'no_room' || m.code === 'full') {
                         net.disconnect();
@@ -258,7 +266,7 @@ export const useGameStore = create<GameState>((set, get) => {
     movePiece: (to: Position) => {
         const { board, selectedPosition, variant } = get();
         if (!selectedPosition) return;
-        if (variant === 'chess' && needsPromotion(board, selectedPosition, to)) {
+        if (needsPromotion(board, selectedPosition, to)) {
             set({ pendingPromotion: { from: selectedPosition, to }, selectedPosition: null, legalMoves: [] });
             return;
         }
@@ -304,6 +312,16 @@ export const useGameStore = create<GameState>((set, get) => {
     },
     cancelTakeback: () => { if (get().mode === 'online') net.send({ t: 'takeback_cancel' }); },
     answerTakeback: (ok: boolean) => { if (get().mode === 'online') net.send({ t: 'takeback_answer', ok }); },
+    sendReaction: (n: number) => { const s = get(); if (s.mode === 'online' && s.myColor && !s.botLevel) net.send({ t: 'react', n }); },
+    offerDraw: () => {
+        const s = get();
+        if (s.status === 'gameover') return;
+        if (s.mode === 'online') { if (s.myColor && !s.draw) net.send({ t: 'draw' }); return; }
+        // Hot-seat: both players are at the same screen, so the page asks them once and ends the game.
+        set({ status: 'gameover', winner: null, reason: 'Draw by agreement', selectedPosition: null, legalMoves: [], pendingPromotion: null, clock: stopLocalClock() });
+    },
+    cancelDraw: () => { if (get().mode === 'online') net.send({ t: 'draw_cancel' }); },
+    answerDraw: (ok: boolean) => { if (get().mode === 'online') net.send({ t: 'draw_answer', ok }); },
     setView: (i: number | null) => {
         const n = get().moves.length;
         set({ viewIndex: i === null || i >= n ? null : Math.max(0, i) });

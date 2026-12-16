@@ -79,3 +79,5 @@ a.dc-card:hover { border-color: #81b64c; transform: translateY(-2px); }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+@keyframes reaction-pop { 0% { transform: translateY(8px) scale(0.5); opacity: 0; } 15% { transform: translateY(0) scale(1.25); opacity: 1; } 30% { transform: scale(1); } 85% { opacity: 1; } 100% { transform: translateY(-14px); opacity: 0; } }
+.reaction-pop { animation: reaction-pop 2.5s ease-out forwards; }

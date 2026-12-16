@@ -28,7 +28,7 @@ export const RU: LangContent = {
             'Кубики выбирают тип фигуры, а не конкретную фигуру. Считайте, какие типы у вас ещё остались.',
             'Держите у короля хотя бы два пути спасения разных типов: нужный кубик может не выпасть.',
             'Не выводите ферзя слишком рано: если выпадет ферзь, ходить придётся им, даже когда это невыгодно.',
-            'Не гоните пешки на последнюю горизонталь: превращения нет, там пешка бесполезна.',
+            'Каждый шаг пешки требует кубика с пешкой, поэтому не спешите: на последней горизонтали пешка превращается в фигуру на ваш выбор.',
             'Открывайте слонов и ладей пешечными ходами. В первом броске ходить могут только пешки и кони.'] },
         { h2: 'Частые вопросы', items: [
             'Игра бесплатная? Да. Без рекламы, регистрации и установки, работает в браузере на телефоне и компьютере.',
@@ -51,7 +51,7 @@ export const PT: LangContent = {
         { h2: 'Como jogar', items: [
             'No início do turno, role três dados. Cada dado mostra um tipo de peça: peão, cavalo, bispo, torre, dama ou rei.',
             'Você pode mover uma peça cujo tipo apareça em pelo menos um dado. Se o mesmo tipo aparecer duas vezes, você ainda faz só um movimento.',
-            'As peças se movem como no xadrez normal. O roque só é possível quando sai o rei nos dados. Não há en passant nem promoção do peão.',
+            'As peças se movem como no xadrez normal. O roque só é possível quando sai o rei nos dados. Não há en passant, mas o peão promove ao chegar na última fileira.',
             'Não é permitido fazer um movimento que deixe o seu rei sob ataque.',
             'Se nenhuma peça correspondente puder se mover, o turno é pulado.',
             'Vence quem capturar o rei do adversário.'] },
@@ -61,7 +61,7 @@ export const PT: LangContent = {
             'Os dados escolhem o tipo da peça, não uma peça específica. Conte quais tipos você ainda tem.',
             'Deixe o seu rei com pelo menos duas saídas de tipos diferentes: o dado certo pode não aparecer.',
             'Não traga a dama cedo demais: se ela sair nos dados, pode ser que você tenha de movê-la mesmo sem querer.',
-            'Não corra com peões até a última fileira: não existe promoção, e lá o peão fica inútil.',
+            'Cada passo do peão exige um dado de peão, então escolha bem quando avançar.',
             'Abra caminho para bispos e torres com movimentos de peão. No primeiro lance só peões e cavalos podem mover.'] },
         { h2: 'Perguntas frequentes', items: [
             'O jogo é grátis? Sim. Sem anúncios, cadastro ou instalação, direto no navegador do celular ou do computador.',

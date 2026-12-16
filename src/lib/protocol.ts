@@ -15,7 +15,11 @@ export type ClientMsg =
     | { t: 'rematch' }
     | { t: 'takeback' }                       // ask the opponent to undo your last move
     | { t: 'takeback_answer'; ok: boolean }   // opponent accepts or declines
-    | { t: 'takeback_cancel' };
+    | { t: 'takeback_cancel' }
+    | { t: 'draw' }                           // offer a draw
+    | { t: 'draw_answer'; ok: boolean }      // opponent accepts or declines
+    | { t: 'draw_cancel' }
+    | { t: 'react'; n: number };              // index into REACTIONS
 
 // Authoritative game snapshot. The server is the only thing that rolls dice or applies moves.
 export interface RoomSnapshot {
@@ -39,10 +43,12 @@ export interface RoomSnapshot {
     reason: string | null;
     moves: MoveRec[];
     takeback: Player | null; // who has an open takeback request
+    draw: Player | null;     // who has an open draw offer
     bot: BotLevel | null;    // set when the opponent is the computer
 }
 
 export type ServerMsg =
     | { t: 'joined'; room: string; color: Player; token: string }
     | { t: 'state'; s: RoomSnapshot }
+    | { t: 'reaction'; n: number; from: Player }
     | { t: 'error'; code: 'no_room' | 'full' | 'bad_request' | 'illegal' | 'busy'; msg: string };

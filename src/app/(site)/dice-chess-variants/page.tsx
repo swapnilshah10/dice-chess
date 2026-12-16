@@ -34,7 +34,7 @@ export default function Page() {
             <ul>
                 <li>Each die is drawn from the piece types you <b>still have</b>, so the dice never offer a captured piece. See the <Link href="/rules">rules</Link>.</li>
                 <li>You win by <b>capturing the king</b>. There is no checkmate announcement.</li>
-                <li>Castling only on a king die. No en passant or promotion.</li>
+                <li>Castling only on a king die. Pawns promote to the piece you choose. No en passant.</li>
                 <li>You skip only when you truly have no legal move.</li>
             </ul>
             <p>The odds are worked out exactly on the <Link href="/odds-calculator">odds calculator</Link> and the <Link href="/statistics">statistics page</Link>.</p>

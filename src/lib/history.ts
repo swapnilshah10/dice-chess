@@ -10,7 +10,7 @@ export interface MoveRec {
     c: Player;          // who played it
     f?: Position;       // from (absent for a skipped turn)
     t?: Position;       // to
-    pr?: PromoType;     // promotion piece (normal chess)
+    pr?: PromoType;     // promotion piece
     sk?: true;          // dice variant: the player had no legal move and skipped
     d: PieceType[];     // dice that were rolled for this action (empty in normal chess)
 }
@@ -43,7 +43,7 @@ export function replay(variant: Variant, start: Board, moves: MoveRec[]): Step[]
         } else {
             const piece = cur.board[m.f.row][m.f.col]?.type;
             const capture = !!cur.board[m.t.row][m.t.col];
-            const r = applyDiceMove(cur.board, cur.castling, m.f, m.t);
+            const r = applyDiceMove(cur.board, cur.castling, m.f, m.t, m.pr);
             cur = { ...cur, board: r.board, castling: r.castling, turn: other(cur.turn), piece, capture, check: false };
         }
         out.push(cur);

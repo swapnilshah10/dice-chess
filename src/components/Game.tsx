@@ -10,9 +10,12 @@ import { timePreset } from '@/lib/constants';
 import { OnlinePanel } from '@/components/OnlinePanel';
 import { useGameStore } from '@/store/useGameStore';
 import { RotateCcw } from 'lucide-react';
+import { ReactionBubble } from '@/components/Reactions';
+import { useSoundEffects } from '@/hooks/useSoundEffects';
 
 export function Game() {
     const { resetGame, mode, variant, timeId, myColor, clock, tickClock, stepView, setView } = useGameStore();
+    useSoundEffects();
     // Local hot-seat games count the clock down here; online games are timed by the server.
     const localRunning = mode === 'local' && !!clock?.active;
     useEffect(() => {
@@ -55,9 +58,9 @@ export function Game() {
                 {/* Left Column: Board */}
                 <div className="flex flex-col items-center justify-center lg:min-h-[600px]">
                     <div className="flex flex-col gap-2 w-full items-center">
-                        <div className="w-[min(calc(100vw-1.5rem),calc(5rem*8+8px))]"><PlayerBar color={topColor} /></div>
+                        <div className="relative w-[min(calc(100vw-1.5rem),calc(5rem*8+8px))]"><PlayerBar color={topColor} /><ReactionBubble color={topColor} /></div>
                         <Board />
-                        <div className="w-[min(calc(100vw-1.5rem),calc(5rem*8+8px))]"><PlayerBar color={bottomColor} /></div>
+                        <div className="relative w-[min(calc(100vw-1.5rem),calc(5rem*8+8px))]"><PlayerBar color={bottomColor} /><ReactionBubble color={bottomColor} /></div>
                     </div>
                 </div>
 

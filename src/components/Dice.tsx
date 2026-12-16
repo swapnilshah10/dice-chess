@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { TakebackButton, TakebackPrompt } from './Takeback';
+import { DockActions, DrawPrompt } from './DrawResign';
 import { useGameStore } from '../store/useGameStore';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Dices, SkipForward } from 'lucide-react';
@@ -224,6 +225,7 @@ const DiceDockInner: React.FC = () => {
                 </div>
             </div>
             <TakebackPrompt />
+            <DrawPrompt />
             <div className="flex items-center gap-2">
                 <div className="flex gap-1.5 shrink-0" aria-live="polite">
                     {[0, 1, 2].map(i => dice[i] ? (
@@ -268,25 +270,25 @@ const DiceDockInner: React.FC = () => {
                 </div>
             </div>
             {status === 'moving' && !canMove && !winner && myTurn && <p className="text-center text-[#fa7369] font-bold text-xs mt-1.5">No legal moves for this roll</p>}
+            <DockActions />
         </div>
     );
 };
 
 function useChessInfo() {
-    const { board, turn, status, mode, myColor, opponentConnected, room, resign } = useGameStore();
+    const { board, turn, status, mode, myColor, opponentConnected, room } = useGameStore();
     const online = mode === 'online';
     const myTurn = !online || turn === myColor;
     const over = status === 'gameover';
     const check = !over && inCheck(board, turn);
     const waiting = online && !over && !opponentConnected;
     const label = online ? (myTurn ? 'Your move' : "Opponent's move") : turn === 'white' ? "White's move" : "Black's move";
-    const confirmResign = () => { if (window.confirm('Resign this game?')) resign(); };
-    return { online, myTurn, over, check, waiting, label, room, turn, myColor, confirmResign };
+    return { online, myTurn, over, check, waiting, label, room, turn, myColor };
 }
 
 /** Desktop sidebar card for normal chess (no dice): whose move, check warning, resign. */
 export const ChessPanel: React.FC = () => {
-    const { over, check, waiting, label, turn, confirmResign, online } = useChessInfo();
+    const { over, check, waiting, label, turn, online } = useChessInfo();
     return (
         <div className="flex flex-col gap-4 w-full max-w-md bg-[#262421] p-6 rounded-lg shadow-lg border border-[#3d3b39]">
             <div className="flex items-center gap-3">
@@ -298,11 +300,8 @@ export const ChessPanel: React.FC = () => {
                 {check && <span className="ml-auto text-[#fa7369] font-bold text-sm">Check!</span>}
             </div>
             {waiting && <p className="text-[#989693] text-sm">Waiting for opponent… share the invite link.</p>}
-            {!over && !waiting && (
-                <button onClick={confirmResign} className="w-full py-3 rounded-lg font-bold text-[#fa7369] border border-[#fa7369]/40 hover:bg-[#fa7369]/10 transition-colors">
-                    Resign
-                </button>
-            )}
+            <DrawPrompt />
+            <DockActions />
             {!online && !over && <p className="text-xs text-[#989693]">Two players share this screen. Pawns promote to the piece you pick.</p>}
         </div>
     );
@@ -310,7 +309,7 @@ export const ChessPanel: React.FC = () => {
 
 /** Mobile bottom dock for normal chess. */
 export const ChessDock: React.FC = () => {
-    const { over, check, waiting, label, room, turn, myColor, confirmResign, online } = useChessInfo();
+    const { over, check, waiting, label, room, turn, myColor, online } = useChessInfo();
     const [copied, setCopied] = React.useState(false);
     const link = typeof window !== 'undefined' && room ? `${window.location.origin}/?room=${room}` : '';
     const copy = async () => {
@@ -331,12 +330,13 @@ export const ChessDock: React.FC = () => {
                 </div>
             </div>
             <TakebackPrompt />
+            <DrawPrompt />
             {waiting ? (
                 <button onClick={copy} disabled={!link} className="w-full h-12 rounded-lg font-bold text-base bg-[#4a7a24] text-white disabled:bg-[#403d39] disabled:text-[#989693]">
                     {link ? (copied ? 'Link copied' : 'Copy invite link') : 'Connecting…'}
                 </button>
             ) : !over ? (
-                <button onClick={confirmResign} className="w-full h-11 rounded-lg font-bold text-[#fa7369] border border-[#fa7369]/40">Resign</button>
+                <DockActions />
             ) : null}
         </div>
     );

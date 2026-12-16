@@ -48,7 +48,7 @@ export default function Page() {
                 <li><b>Queen:</b> any distance like a rook or a bishop.</li>
                 <li><b>King:</b> one square in any direction.</li>
             </ul>
-            <p>You cannot capture your own pieces. <b>En passant and pawn promotion are not used</b>: a pawn that reaches the far rank stays a pawn and cannot move again. <b>Castling is allowed</b> (see below).</p>
+            <p>You cannot capture your own pieces. <b>En passant is not used.</b> <b>Pawn promotion is</b>: a pawn that reaches the far rank becomes a queen, rook, bishop or knight of your choice. <b>Castling is allowed</b> (see below).</p>
 
             <h2>Castling</h2>
             <p>You can castle when a <b>king</b> die shows. Move the king two squares toward a rook and that rook jumps to the other side of the king, as in chess. It works only if all of this is true:</p>

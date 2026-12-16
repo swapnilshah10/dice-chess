@@ -1,0 +1,46 @@
+'use client';
+
+import React, { useState, useSyncExternalStore } from 'react';
+import { Volume2, VolumeX } from 'lucide-react';
+import { useGameStore } from '../store/useGameStore';
+import { REACTIONS } from '../lib/reactions';
+import { isMuted, setMuted, subscribeMuted } from '../lib/sound';
+
+/** Speaker toggle. Remembered between visits. */
+export const MuteButton: React.FC = () => {
+    const muted = useSyncExternalStore(subscribeMuted, isMuted, () => false);
+    return (
+        <button onClick={() => setMuted(!muted)} aria-pressed={muted} aria-label={muted ? 'Turn sound on' : 'Mute sound'} title={muted ? 'Sound off' : 'Sound on'}
+            className="text-gray-200 px-2 py-1 rounded border border-[#403d39] hover:bg-[#3d3b39]">
+            {muted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+        </button>
+    );
+};
+
+/** Preset emoji reactions for online games against a person. */
+export const ReactionPicker: React.FC = () => {
+    const { mode, botLevel, opponentConnected, status, sendReaction } = useGameStore();
+    const [open, setOpen] = useState(false);
+    if (mode !== 'online' || botLevel || !opponentConnected) return null;
+    return (
+        <div className="relative">
+            <button onClick={() => setOpen(o => !o)} aria-expanded={open} aria-label="Send a reaction" title="Send a reaction"
+                className="text-xs px-2 py-1 rounded border border-[#403d39] hover:bg-[#3d3b39]">😀</button>
+            {open && (
+                <div role="menu" className="absolute bottom-full right-0 mb-2 flex gap-1 rounded-lg bg-[#262421] border border-[#403d39] p-1.5 shadow-lg z-50">
+                    {REACTIONS.map((e, n) => (
+                        <button key={e} role="menuitem" onClick={() => { sendReaction(n); setOpen(false); }}
+                            className="w-9 h-9 text-xl rounded hover:bg-[#3d3b39]" aria-label={`React ${e}`} data-s={status}>{e}</button>
+                    ))}
+                </div>
+            )}
+        </div>
+    );
+};
+
+/** Floating emoji above the board, next to whoever sent it. */
+export const ReactionBubble: React.FC<{ color: 'white' | 'black' }> = ({ color }) => {
+    const reaction = useGameStore(s => s.reaction);
+    if (!reaction || reaction.from !== color) return null;
+    return <span key={reaction.id} aria-live="polite" className="reaction-pop absolute right-2 -top-1 text-3xl pointer-events-none select-none z-20">{REACTIONS[reaction.n]}</span>;
+};
