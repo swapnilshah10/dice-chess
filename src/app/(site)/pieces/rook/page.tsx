@@ -18,6 +18,9 @@ export default function Page() {
             intro="Rooks start in the corners and take time to join in. This is how to get them into play and how rook checks work."
             related={["/pieces/queen","/pieces/pawn","/odds-calculator"]}>
 
+            <h2>What is a rook in chess?</h2>
+            <p>The rook is the piece shaped like a castle tower. It moves any number of squares in a straight line, along a rank or file, and cannot jump. Each side starts with two, in the corners. In Dice Chess it moves exactly the same way; only the dice decide when you may use it.</p>
+
             <h2>How the rook moves</h2>
             <p>The rook moves any number of squares along a rank or file and cannot jump. Castling needs a <b>king</b> die, so a rook die alone never castles. Otherwise a rook has to get into play by itself.</p>
 

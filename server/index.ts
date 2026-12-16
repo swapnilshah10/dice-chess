@@ -20,7 +20,7 @@ const ORIGIN_REGEX = process.env.ALLOWED_ORIGIN_REGEX ? new RegExp(process.env.A
 const STATIC_DIR = resolve(process.env.STATIC_DIR ?? join(__dirname, '..', 'out'));
 const MIME: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.json': 'application/json', '.txt': 'text/plain', '.png': 'image/png', '.woff2': 'font/woff2', '.xml': 'application/xml; charset=utf-8', '.webmanifest': 'application/manifest+json' };
 const SECURITY_HEADERS: Record<string, string> = {
-    'strict-transport-security': 'max-age=31536000',
+    'strict-transport-security': 'max-age=31536000; includeSubDomains',
     'content-security-policy': [
         "default-src 'self'", "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com", "style-src 'self' 'unsafe-inline'",
         "img-src 'self' data:", "font-src 'self'", "connect-src 'self' wss://dicechess.silentkillerop.me https://cloudflareinsights.com",

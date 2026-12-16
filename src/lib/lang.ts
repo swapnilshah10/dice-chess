@@ -10,7 +10,7 @@ export const HREFLANG = {
 
 export const RU: LangContent = {
     lang: 'ru', path: '/ru',
-    title: 'Dice Chess: шахматы с кубиками, правила и игра онлайн',
+    title: 'Dice Chess играть онлайн: шахматы с кубиками, правила',
     description: 'Dice Chess: шахматы, где кубики выбирают фигуру. Бросьте три кубика, походите подходящей фигурой и захватите короля. Бесплатно, без регистрации.',
     h1: 'Dice Chess: шахматы с кубиками',
     intro: 'Обычная доска и обычные ходы фигур, но каждый ход вы бросаете три кубика, а они решают, какой фигурой можно ходить. Игра бесплатная, без регистрации и скачивания, и в неё можно играть с другом онлайн по одной ссылке или против компьютера Stockfish (три уровня: Easy, Normal, Hard).',
@@ -43,7 +43,7 @@ export const RU: LangContent = {
 
 export const PT: LangContent = {
     lang: 'pt', path: '/pt',
-    title: 'Dice Chess: xadrez com dados, regras e jogo online',
+    title: 'Dice Chess jogar online: xadrez com dados, regras',
     description: 'Dice Chess: xadrez em que os dados escolhem a peça. Role três dados, mova uma peça correspondente e capture o rei. Grátis, sem cadastro.',
     h1: 'Dice Chess: xadrez com dados',
     intro: 'O tabuleiro e os movimentos são os do xadrez, mas a cada turno você rola três dados e eles decidem qual peça pode se mover. O jogo é grátis, sem cadastro e sem download, e você pode jogar online com um amigo por um único link ou contra o computador Stockfish (três níveis: Easy, Normal e Hard).',

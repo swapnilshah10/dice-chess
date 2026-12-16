@@ -167,6 +167,16 @@ export const WinnerModal: React.FC = () => {
 };
 
 /** Mobile-only bottom dock: turn, dice and the Roll / Skip button stay on screen without scrolling. */
+const AUTO_ROLL_MS = 2500;
+const AUTO_ROLL_KEY = 'dicechess-autoroll';
+/** Auto-roll preference: on by default, remembered in this browser. */
+function useAutoRollSetting(): [boolean, (v: boolean) => void] {
+    const [on, setOn] = React.useState(true);
+    React.useEffect(() => { try { if (localStorage.getItem(AUTO_ROLL_KEY) === '0') setOn(false); } catch { /* private mode */ } }, []);
+    const set = (v: boolean) => { setOn(v); try { localStorage.setItem(AUTO_ROLL_KEY, v ? '1' : '0'); } catch { /* ignore */ } };
+    return [on, set];
+}
+
 export const DiceDock: React.FC = () => {
     const variant = useGameStore(s => s.variant);
     return variant === 'chess' ? <ChessDock /> : <DiceDockInner />;
@@ -178,6 +188,13 @@ const DiceDockInner: React.FC = () => {
     const online = mode === 'online';
     const myTurn = !online || turn === myColor;
     const waiting = online && !winner && !opponentConnected;
+    const [autoRoll, setAutoRoll] = useAutoRollSetting();
+    // Roll for the player if they have not rolled within AUTO_ROLL_MS of their roll phase starting.
+    React.useEffect(() => {
+        if (!autoRoll || status !== 'rolling' || winner || !myTurn || waiting) return;
+        const id = setTimeout(rollDice, AUTO_ROLL_MS);
+        return () => clearTimeout(id);
+    }, [autoRoll, status, winner, myTurn, waiting, turn, rollDice]);
     const link = typeof window !== 'undefined' && room ? `${window.location.origin}/?room=${room}` : '';
     const copy = async () => {
         try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { /* clipboard blocked */ }
@@ -198,6 +215,10 @@ const DiceDockInner: React.FC = () => {
                 </div>
                 <div className="flex items-center gap-2">
                     {online && myColor && <span className="text-xs text-[#989693]">You: {myColor === 'white' ? 'White' : 'Black'}</span>}
+                    <label className="flex items-center gap-1 text-xs text-[#989693] cursor-pointer select-none" title="Roll the dice automatically after a few seconds">
+                        <input type="checkbox" checked={autoRoll} onChange={e => setAutoRoll(e.target.checked)} className="accent-[#4a7a24] w-3.5 h-3.5" />
+                        Auto-roll
+                    </label>
                     <TakebackButton />
                 </div>
             </div>

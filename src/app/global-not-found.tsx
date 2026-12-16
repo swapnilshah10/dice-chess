@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { RootHtml } from "@/components/RootHtml";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "Page not found | Dice Chess",
   robots: { index: false, follow: false },
 };

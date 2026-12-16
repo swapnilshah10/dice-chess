@@ -36,6 +36,24 @@ export default function Page() {
 
             <h2>Play with a friend</h2>
             <p>Start an online game, copy the invite link and send it. Your friend opens the link and the game starts, on any device. Both of you roll three dice each turn and move a piece that matches. The <Link href="/play-online-with-friends">online play guide</Link> covers rejoining and common problems.</p>
+
+            <h2>No friend nearby? Play the computer</h2>
+            <p>Press <b>Easy</b>, <b>Normal</b> or <b>Hard</b> under <i>Play vs Stockfish</i> on the home page to start a game alone. The engine only considers moves your dice roll allows, so each game is still a puzzle. Read <Link href="/dice-chess-vs-stockfish">how the levels differ</Link>.</p>
+
+            <h2>Troubleshooting by symptom</h2>
+            <table>
+                <thead><tr><th>What you see</th><th>Likely cause</th><th>What to try</th></tr></thead>
+                <tbody>
+                    <tr><td>Page never loads</td><td>The network filters the address</td><td>Use another network, or ask the administrator to allow the site</td></tr>
+                    <tr><td>Page loads but online games fail</td><td>Network blocks WebSocket connections, which online play needs</td><td>Play one screen with a friend, or play the computer from a different network</td></tr>
+                    <tr><td>Board is blank</td><td>JavaScript is disabled or blocked</td><td>Enable JavaScript for the site, or use another browser</td></tr>
+                    <tr><td>Lost your seat after a refresh</td><td>Site data was cleared or a private window was closed</td><td>Reopen the invite link in the same browser; start a rematch if the game is gone</td></tr>
+                </tbody>
+            </table>
+
+            <h2>What the site asks of your device</h2>
+            <p>The site loads about a dozen small scripts and the piece images, uses no plugins, and sets no cookies. It counts visits with cookieless Cloudflare Web Analytics only; the <Link href="/privacy">privacy page</Link> lists everything. Chess is a short, quiet game, so it also suits a break between classes or meetings, within whatever rules your school or workplace sets.</p>
+
             <p>New to the rules? <Link href="/how-to-play">How to play</Link> takes about two minutes.</p>
 
         </ArticlePage>

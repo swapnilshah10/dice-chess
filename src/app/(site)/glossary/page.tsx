@@ -12,11 +12,13 @@ export const metadata: Metadata = {
     twitter: { card: 'summary_large_image', title: info.title, description: info.description, images: ['/opengraph-image'] },
 };
 
+const TERMS: [string, string][] = [['Block', 'Putting a piece between an attacker and your king so the attack stops.'], ['Capture', 'Moving onto a square held by an enemy piece, removing it from the board.'], ['Check', 'When a king is attacked.'], ['Fork', 'One piece attacking two targets at once.'], ['Forced move', 'When the only matching piece with a legal move is a specific one, you must move it.'], ['King capture', 'The way the game is won.'], ['Legal move', 'A move that follows the piece movement and does not leave your own king attacked.'], ['Matching piece', 'A piece of yours whose type appears on at least one die.'], ['Pin', 'When a piece cannot move because doing so would expose its own king to attack.'], ['Pool', 'The set of piece types you still own.'], ['Skip turn', 'Passing the turn when none of your matching pieces has a legal move.'], ['Tempo', 'A turn of progress.']];
+
 export default function Page() {
     return (
         <ArticlePage path={info.path} title={info.title} h1="Dice Chess glossary"
             intro="Short definitions of the words you will see in the game and in our guides."
-            related={["/rules","/how-to-play","/faq"]}>
+            related={["/rules","/how-to-play","/faq"]} ldExtra={[{ '@type': 'DefinedTermSet', name: 'Dice Chess glossary', url: canonical(info.path), hasDefinedTerm: TERMS.map(([n, d]) => ({ '@type': 'DefinedTerm', name: n, description: d, url: `${canonical(info.path)}#${n.toLowerCase().replace(/[^a-z]+/g, '-')}` })) }]}>
 
             <div>
                 <section id="block"><h2>Block</h2><p>Putting a piece between an attacker and your king so the attack stops. Not possible against a knight.</p></section>

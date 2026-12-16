@@ -1,0 +1,122 @@
+{
+ "/about": {
+  "published": "2026-12-02",
+  "modified": "2026-12-16"
+ },
+ "/beginner-mistakes": {
+  "published": "2026-12-02",
+  "modified": "2026-12-16"
+ },
+ "/dice-chess-app": {
+  "published": "2026-12-15",
+  "modified": "2026-12-16"
+ },
+ "/dice-chess-bot": {
+  "published": "2026-12-16",
+  "modified": "2026-12-16"
+ },
+ "/dice-chess-computer-faq": {
+  "published": "2026-12-16",
+  "modified": "2026-12-16"
+ },
+ "/dice-chess-simulation": {
+  "published": "2026-12-15",
+  "modified": "2026-12-16"
+ },
+ "/dice-chess-single-player": {
+  "published": "2026-12-16",
+  "modified": "2026-12-16"
+ },
+ "/dice-chess-unblocked": {
+  "published": "2026-12-15",
+  "modified": "2026-12-16"
+ },
+ "/dice-chess-variants": {
+  "published": "2026-12-15",
+  "modified": "2026-12-16"
+ },
+ "/dice-chess-vs-chess": {
+  "published": "2026-12-02",
+  "modified": "2026-12-16"
+ },
+ "/dice-chess-vs-stockfish": {
+  "published": "2026-12-16",
+  "modified": "2026-12-16"
+ },
+ "/faq": {
+  "published": "2026-12-02",
+  "modified": "2026-12-16"
+ },
+ "/glossary": {
+  "published": "2026-12-02",
+  "modified": "2026-12-16"
+ },
+ "/house-rules": {
+  "published": "2026-12-02",
+  "modified": "2026-12-16"
+ },
+ "/how-chess-pieces-move": {
+  "published": "2026-12-15",
+  "modified": "2026-12-16"
+ },
+ "/how-to-play": {
+  "published": "2026-12-02",
+  "modified": "2026-12-16"
+ },
+ "/odds-calculator": {
+  "published": "2026-12-02",
+  "modified": "2026-12-16"
+ },
+ "/opening-rolls": {
+  "published": "2026-12-02",
+  "modified": "2026-12-16"
+ },
+ "/pieces": {
+  "published": "2026-12-02",
+  "modified": "2026-12-16"
+ },
+ "/pieces/bishop": {
+  "published": "2026-12-02",
+  "modified": "2026-12-16"
+ },
+ "/pieces/king": {
+  "published": "2026-12-02",
+  "modified": "2026-12-16"
+ },
+ "/pieces/knight": {
+  "published": "2026-12-02",
+  "modified": "2026-12-16"
+ },
+ "/pieces/pawn": {
+  "published": "2026-12-02",
+  "modified": "2026-12-16"
+ },
+ "/pieces/queen": {
+  "published": "2026-12-02",
+  "modified": "2026-12-16"
+ },
+ "/pieces/rook": {
+  "published": "2026-12-02",
+  "modified": "2026-12-16"
+ },
+ "/play-online-with-friends": {
+  "published": "2026-12-02",
+  "modified": "2026-12-16"
+ },
+ "/privacy": {
+  "published": "2026-12-02",
+  "modified": "2026-12-16"
+ },
+ "/rules": {
+  "published": "2026-12-02",
+  "modified": "2026-12-16"
+ },
+ "/statistics": {
+  "published": "2026-12-02",
+  "modified": "2026-12-16"
+ },
+ "/strategy": {
+  "published": "2026-12-02",
+  "modified": "2026-12-16"
+ }
+}

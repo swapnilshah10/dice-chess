@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 VM="${DEPLOY_VM:-ubuntu@144.24.158.149}"; KEY="${DEPLOY_KEY:-$HOME/.ssh/oracle_key2.pem}"; DEST="dice-chess-server"
 SSH="ssh -i $KEY"
 rsync -az --delete -e "$SSH" --exclude 'smoke.ts' --exclude 'fullgame.ts' --exclude 'clientplay.ts' --exclude 'perft.ts' --exclude 'chesstest.ts' --exclude 'takeback.ts' --exclude 'bottest.ts' --exclude 'castletest.ts' --exclude 'botsim.ts' server/ "$VM:$DEST/server/"
-npx next build >/dev/null
+node scripts/page-dates.mjs && npx next build >/dev/null
 rsync -az --delete -e "$SSH" out/ "$VM:$DEST/out/"
 rsync -az --delete -e "$SSH" src/lib src/types "$VM:$DEST/src/"
 $SSH "$VM" "cd $DEST && printf '{\"name\":\"dice-chess-server\",\"private\":true,\"dependencies\":{\"ws\":\"$(node -p "require('./package.json').dependencies.ws")\",\"tsx\":\"$(node -p "require('./package.json').dependencies.tsx")\"}}' > package.json && PATH=\$HOME/nodejs/bin:\$PATH:/usr/local/bin npm install --omit=dev --no-audit --no-fund 2>&1 | tail -2 && for i in 1 2 3; do docker compose -f server/docker-compose.yml --project-directory . build 2>&1 | tail -2 && break; sleep 5; done && { sudo systemctl disable --now dice-chess 2>/dev/null; docker compose -f server/docker-compose.yml --project-directory . up -d 2>&1 | tail -2; } && sleep 2 && curl -fsS http://127.0.0.1:5080/health"

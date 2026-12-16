@@ -18,6 +18,9 @@ export default function Page() {
             intro="Bishops start boxed in, but they are the best pinning pieces in the game. Learn when they get free and why keeping the pair pays off."
             related={["/pieces/queen","/pieces/knight","/strategy"]}>
 
+            <h2>What does a bishop do in chess?</h2>
+            <p>A bishop attacks and captures along diagonals, any distance, and cannot jump over pieces. Each one stays on its starting colour for the whole game. In Dice Chess it moves exactly the same way; only the dice decide when you may use it.</p>
+
             <h2>How the bishop moves</h2>
             <p>The bishop moves any number of squares diagonally and cannot jump. Each bishop stays on one colour of square for the whole game, so you have a light-squared and a dark-squared bishop.</p>
 

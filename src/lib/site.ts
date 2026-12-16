@@ -1,18 +1,23 @@
 export const SITE_URL = 'https://dicechess.silentkillerop.me';
 export const SITE_NAME = 'Dice Chess';
-export const UPDATED = '2026-12-16';
+import DATES from './dates.json';
 
-export interface PageInfo { path: string; title: string; nav: string; description: string; group: 'Learn' | 'Pieces' | 'Tools' | 'Site'; inNav?: boolean; parent?: string }
+/** Most recent edit across the site (footer year, home page, translated pages). Derived from git, not hand-set. */
+export const UPDATED = Object.values(DATES as Record<string, { modified: string }>).map(d => d.modified).sort().pop()!;
+/** Real per-page dates from git history (scripts/page-dates.mjs). */
+export const pageDates = (path: string) => (DATES as Record<string, { published: string; modified: string }>)[path] ?? { published: '2026-12-02', modified: UPDATED };
+
+export interface PageInfo { path: string; title: string; nav: string; description: string; group: 'Learn' | 'Pieces' | 'Tools' | 'Site'; inNav?: boolean; parent?: string; schemaType?: 'AboutPage' | 'WebPage' }
 
 export const PAGES: PageInfo[] = [
     { path: '/dice-chess-single-player', nav: 'Single player', group: 'Learn', title: 'Dice Chess Single Player: Play Solo vs the Computer',
       description: 'Play Dice Chess alone against the Stockfish computer, free. How single player works, which level to pick, and practice ideas. No account or download.' },
-    { path: '/dice-chess-bot', nav: 'The bot', group: 'Tools', title: 'Dice Chess Bot: How the Stockfish AI Picks Its Move (With Results)',
+    { path: '/dice-chess-bot', nav: 'The bot', group: 'Tools', title: 'Dice Chess Bot: How the Stockfish AI Picks Moves',
       description: 'How the Dice Chess bot works: Stockfish searches only the moves your dice allow. Results from test games for each level, speed and limits.' },
     { path: '/dice-chess-computer-faq', nav: 'Computer FAQ', group: 'Tools', title: 'Dice Chess vs Computer FAQ: Bot, Levels and Single Player',
       description: 'Answers about the Dice Chess computer opponent: is there single player, which engine it uses, can it cheat, how fast it is and what happens when it fails.' },
-    { path: '/dice-chess-vs-stockfish', nav: 'vs Stockfish', group: 'Learn', inNav: true, title: 'Play Dice Chess vs Stockfish: Free Computer Opponent',
-      description: 'Play Dice Chess against Stockfish for free: roll three dice, move the piece they name and capture the king. Easy, Normal and Hard levels, no sign-up.' },
+    { path: '/dice-chess-vs-stockfish', nav: 'vs Stockfish', group: 'Learn', inNav: true, title: 'Dice Chess vs Stockfish: Easy, Normal and Hard Levels',
+      description: 'Pick a Stockfish level for Dice Chess: how Easy, Normal and Hard differ, how the engine copes with the dice, and tips for beating it. Free, no sign-up.' },
     { path: '/how-to-play', nav: 'How to play', group: 'Learn', inNav: true, title: 'How to Play Dice Chess in 2 Minutes (Free, No Sign-Up)',
       description: 'Learn how to play Dice Chess in two minutes: roll three dice, move a piece that matches, and capture the enemy king. Play free online with a friend, no sign-up.' },
     { path: '/rules', nav: 'Rules', group: 'Learn', inNav: true, title: 'Dice Chess Rules: The Dice Pick Your Piece (Full Guide)',
@@ -24,7 +29,7 @@ export const PAGES: PageInfo[] = [
     { path: '/beginner-mistakes', nav: 'Beginner mistakes', group: 'Learn', title: '8 Dice Chess Mistakes That Cost You the Game',
       description: 'The mistakes new Dice Chess players make most: ignoring pins, leaving the king with one escape type, pushing pawns to the last rank and more.' },
     { path: '/dice-chess-vs-chess', nav: 'Dice Chess vs chess', group: 'Learn', title: 'Dice Chess vs Chess: 6 Big Differences',
-      description: 'How Dice Chess differs from standard chess: dice choose the piece, kings are captured, castling only on a king die, no en passant or promotion, and skipped turns.' },
+      description: 'How Dice Chess differs from standard chess: dice choose the piece, kings are captured, castling only on a king die, no en passant or promotion.' },
     { path: '/house-rules', nav: 'House rules', group: 'Learn', title: 'Dice Chess House Rules: 8 Fun Variants to Try',
       description: 'Ideas for house rules and handicaps for Dice Chess when you play on one screen: two dice, forced rolls, king insurance and more.' },
     { path: '/pieces', nav: 'Pieces', group: 'Pieces', inNav: true, title: 'Dice Chess Pieces: Which One Will the Dice Give You?',
@@ -51,10 +56,10 @@ export const PAGES: PageInfo[] = [
       description: 'How to play Dice Chess online with a friend: create a game, share the invite link, rejoin after a disconnect and fix common problems.' },
     { path: '/faq', nav: 'FAQ', group: 'Tools', inNav: true, title: 'Dice Chess FAQ: Rules, Online Play and Fixes',
       description: 'Answers to common Dice Chess questions: is it free, do I need an account, how do invite links work, what if I disconnect, and how do the dice work.' },
-    { path: '/about', nav: 'About', group: 'Site', title: 'About Dice Chess: A Chess Variant Played With Dice',
-      description: 'What Dice Chess is, why it was made, how the online multiplayer works, and how to get in touch.' },
-    { path: '/privacy', nav: 'Privacy', group: 'Site', title: 'Privacy Policy: What Dice Chess Stores and What It Does Not',
-      description: 'Dice Chess has no accounts and no ads, and uses cookieless Cloudflare Web Analytics. This page lists exactly what is stored in your browser and on the game server.' },
+    { path: '/about', nav: 'About', group: 'Site', schemaType: 'AboutPage', title: 'About Dice Chess: A Chess Variant Played With Dice',
+      description: 'What Dice Chess is, who built it and why, how the online multiplayer and Stockfish bot work, and how to report bugs or suggest rules. Open source.' },
+    { path: '/privacy', nav: 'Privacy', group: 'Site', schemaType: 'WebPage', title: 'Privacy Policy: What Dice Chess Stores and What It Does Not',
+      description: 'Dice Chess has no accounts and no ads, and uses cookieless Cloudflare Web Analytics. See exactly what is stored in your browser and on the server.' },
     { path: '/dice-chess-unblocked', nav: 'Unblocked', group: 'Learn', title: 'Dice Chess Unblocked: Play at School or Work (Free)',
       description: 'Dice Chess unblocked: free, no download, no sign-up. Works in any browser on phone, tablet or Chromebook. Play a friend online with one link.' },
     { path: '/dice-chess-app', nav: 'App', group: 'Learn', title: 'Dice Chess App: No Download, Play in Your Browser',
@@ -73,6 +78,7 @@ export const ORG = {
     '@type': 'Organization', '@id': `${SITE_URL}/#org`, name: SITE_NAME, url: SITE_URL,
     logo: `${SITE_URL}/icon-512.png`,
     founder: { '@type': 'Person', name: 'Swapnil Shah', url: 'https://personal.silentkillerop.me' },
-    sameAs: ['https://github.com/swapnilshah10/dice-chess', 'https://personal.silentkillerop.me'],
+    sameAs: ['https://github.com/swapnilshah10/dice-chess', 'https://personal.silentkillerop.me', 'https://github.com/swapnilshah10'],
 };
 export const ORG_REF = { '@id': ORG['@id'] };
+export const AUTHOR = ORG.founder;

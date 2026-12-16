@@ -6,15 +6,15 @@ import { SiteFooter, SiteNav } from '@/components/SiteShell';
 import { ORG, SITE_NAME, SITE_URL, UPDATED, canonical } from '@/lib/site';
 import { HREFLANG } from '@/lib/lang';
 
-const title = 'Dice Chess vs Stockfish: Play the Computer Free';
-const description = 'Play Dice Chess against Stockfish or a friend, free. Roll three dice, move the piece they name, capture the king. Easy, Normal and Hard levels, no sign-up.';
+const title = 'Dice Chess Online: Play Free vs Stockfish or a Friend';
+const description = 'Play Dice Chess online, free: roll three dice, move the piece they name, capture the king. Take on Stockfish or send one link to a friend. No sign-up.';
 
 export const metadata: Metadata = {
     title: { absolute: title },
     description,
     alternates: { canonical: canonical('/'), languages: HREFLANG },
-    openGraph: { type: 'website', title, description, url: SITE_URL, siteName: SITE_NAME },
-    twitter: { card: 'summary_large_image', title, description },
+    openGraph: { type: 'website', title, description, url: SITE_URL, siteName: SITE_NAME, locale: 'en_US', images: ['/opengraph-image'] },
+    twitter: { card: 'summary_large_image', title, description, images: ['/opengraph-image'] },
 };
 
 const ld = {
@@ -25,7 +25,7 @@ const ld = {
             '@type': 'WebApplication', '@id': `${SITE_URL}/#app`, name: SITE_NAME, url: SITE_URL,
             description, applicationCategory: 'GameApplication', genre: 'Board game', operatingSystem: 'Any (web browser)',
             browserRequirements: 'Requires JavaScript', isAccessibleForFree: true, inLanguage: 'en',
-            numberOfPlayers: { '@type': 'QuantitativeValue', value: 2 }, dateModified: UPDATED,
+            image: `${SITE_URL}/opengraph-image`, screenshot: `${SITE_URL}/opengraph-image`, numberOfPlayers: { '@type': 'QuantitativeValue', value: 2 }, dateModified: UPDATED,
             offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
             publisher: { '@id': ORG['@id'] },
         },

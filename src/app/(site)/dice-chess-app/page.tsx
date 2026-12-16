@@ -36,6 +36,39 @@ export default function Page() {
                 <li>Takeback requests and a move list you can step through.</li>
                 <li>No account and no ads.</li>
             </ul>
+
+            <h2>App or browser: what changes</h2>
+            <table>
+                <thead><tr><th></th><th>Store app</th><th>Dice Chess in the browser</th></tr></thead>
+                <tbody>
+                    <tr><td>Install</td><td>Download, permissions, storage</td><td>None. Optional home-screen shortcut</td></tr>
+                    <tr><td>Updates</td><td>Wait for the store, update by hand</td><td>Always the latest version on load</td></tr>
+                    <tr><td>Account</td><td>Often required</td><td>Never. Your seat is a token in your browser</td></tr>
+                    <tr><td>Cross-device games</td><td>Depends on the app</td><td>Any phone, tablet or computer can join the same invite link</td></tr>
+                    <tr><td>Needs internet</td><td>Usually</td><td>Yes: online games and the Stockfish bot run on the game server</td></tr>
+                </tbody>
+            </table>
+
+            <h2>Playing on a phone</h2>
+            <ul>
+                <li>The Roll button and dice sit in a bar fixed at the bottom of the screen, so you never scroll to roll.</li>
+                <li>Roll, then pick one of the highlighted pieces and its destination. Only pieces matching a die can move.</li>
+                <li>Use the move list to step back through the game and the takeback button to ask for an undo (up to five requests per player in an online game).</li>
+                <li>If the connection drops, reopen the same invite link in the same browser. Your seat is kept.</li>
+            </ul>
+
+            <h2>Playing against the computer</h2>
+            <p>No friend online? Press <b>Easy</b>, <b>Normal</b> or <b>Hard</b> under <i>Play vs Stockfish</i> on the home page. The engine moves only among the choices your dice leave it, so it plays fast. Details are on the <Link href="/dice-chess-vs-stockfish">Stockfish page</Link>.</p>
+
+            <h2>Common questions</h2>
+            <dl>
+                <dt><b>Is there an iPhone or Android app in a store?</b></dt>
+                <dd>No. The web page is the only version, so any app listing with this name is not from this site.</dd>
+                <dt><b>Does it work offline?</b></dt>
+                <dd>No. The dice are rolled and moves checked on the server, which keeps games fair, so you need a connection.</dd>
+                <dt><b>Does it cost anything?</b></dt>
+                <dd>No. There are no purchases, ads or sign-ups.</dd>
+            </dl>
             <p>Not sure how the dice work? Read <Link href="/how-to-play">how to play</Link>.</p>
 
         </ArticlePage>

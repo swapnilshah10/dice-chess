@@ -44,6 +44,33 @@ export default function Page() {
                 <li><b>Speed rolls:</b> roll and move within 10 seconds or skip.</li>
                 <li><b>Best of five:</b> use the rematch button, which swaps colours each game, and play first to three wins.</li>
             </ul>
+            <h2>How many dice? The odds</h2>
+            <p>Each die picks one of the six piece types, so the chance that a type you want shows at least once is 1 - (5/6)<sup>n</sup> for n dice:</p>
+            <table>
+                <thead><tr><th>Dice</th><th>Chance a given type appears</th><th>Effect on the game</th></tr></thead>
+                <tbody>
+                    <tr><td>2</td><td>30.6%</td><td>More skipped turns and forced moves; sharper, shorter games</td></tr>
+                    <tr><td>3 (standard)</td><td>42.1%</td><td>Balanced: usually a few options, rarely one</td></tr>
+                    <tr><td>4</td><td>51.8%</td><td>More freedom; the dice matter less than the board</td></tr>
+                </tbody>
+            </table>
+            <p>With three dice about 29.6% of first rolls leave no legal move (see the <Link href="/statistics">statistics</Link>), which is why some groups add a reroll token for the opening.</p>
+
+            <h2>How to run a house-rule game</h2>
+            <ol>
+                <li>Agree the rule before the first roll and say it out loud, so nobody changes it after a bad roll.</li>
+                <li>Change one thing at a time. If you stack a handicap, a dice change and a king rule, you cannot tell which one made the game better or worse.</li>
+                <li>Play two games and swap colours with the rematch button before judging a rule.</li>
+                <li>Keep what both players enjoyed and drop the rest.</li>
+            </ol>
+
+            <h2>Rules that tend to backfire</h2>
+            <ul>
+                <li><b>Free promotion:</b> the game has no promotion on purpose. Adding it makes pawn races decide most games.</li>
+                <li><b>Ignoring the king die for castling:</b> castling only on a king die is part of the standard rules. Allowing it any time removes a reason to hold the king die.</li>
+                <li><b>Unlimited rerolls:</b> removes the central idea that you plan around what the dice can give you.</li>
+            </ul>
+
             <p>If you invent a house rule you love, tell us on GitHub (see the <Link href="/about">about page</Link>). Learn the standard game first in the <Link href="/rules">rules</Link>.</p>
         </ArticlePage>
     );

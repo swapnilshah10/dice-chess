@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { JsonLd } from './JsonLd';
-import { ORG, ORG_REF, PAGES, type PageInfo, SITE_NAME, SITE_URL, UPDATED, canonical } from '@/lib/site';
+import { AUTHOR, ORG, ORG_REF, PAGES, type PageInfo, SITE_NAME, SITE_URL, UPDATED, canonical, pageDates } from '@/lib/site';
 
 export function SiteNav() {
     const links = PAGES.filter(p => p.inNav);
@@ -66,14 +66,15 @@ export function ArticlePage({ path, title, h1, intro, children, related, ldExtra
 }) {
     const url = canonical(path);
     const page = PAGES.find(p => p.path === path)!;
+    const dates = pageDates(path);
     const parent = page.parent ? PAGES.find(p => p.path === page.parent) : undefined;
     const ld = {
         '@context': 'https://schema.org',
         '@graph': [
             {
-                '@type': 'Article', headline: title, description: page.description, url, mainEntityOfPage: url,
-                inLanguage: 'en', dateModified: UPDATED, datePublished: '2026-12-02',
-                author: ORG_REF, publisher: ORG_REF,
+                '@type': page.schemaType ?? 'Article', ...(page.schemaType ? { name: title } : { headline: title }), description: page.description, url, mainEntityOfPage: url,
+                inLanguage: 'en', dateModified: dates.modified, datePublished: dates.published,
+                author: page.schemaType ? ORG_REF : AUTHOR, publisher: ORG_REF,
                 image: `${SITE_URL}/opengraph-image`,
             },
             ORG,
@@ -115,7 +116,7 @@ export function ArticlePage({ path, title, h1, intro, children, related, ldExtra
                             <div className="grid sm:grid-cols-2 gap-3 mt-3">{relatedPages.map(p => <Link key={p.path} href={p.path} className="dc-card"><b>{p.nav}</b><span className="block text-sm text-[#b5b2ad] mt-1">{p.description}</span></Link>)}</div>
                         </section>
                     )}
-                    <p className="updated">Last updated {UPDATED}.</p>
+                    <p className="updated">By <a href="https://personal.silentkillerop.me" rel="author">Swapnil Shah</a>, creator of Dice Chess. Published {dates.published}. Last updated {dates.modified}.</p>
                 </main>
                 <SiteFooter />
             </div>
