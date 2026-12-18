@@ -26,7 +26,7 @@ const SECURITY_HEADERS: Record<string, string> = {
     'content-security-policy': [
         "default-src 'self'", "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com", "style-src 'self' 'unsafe-inline'",
         "img-src 'self' data:", "font-src 'self'", "connect-src 'self' wss://dicechess.silentkillerop.me https://cloudflareinsights.com",
-        "frame-ancestors 'self' https://personal.silentkillerop.me https://silentkillerop.me https://www.silentkillerop.me", "base-uri 'self'", "form-action 'self'", "object-src 'none'",
+        "frame-ancestors 'self' https://personal.silentkillerop.me https://silentkillerop.me https://www.silentkillerop.me https://*.itch.zone https://itch.io https://*.itch.io", "base-uri 'self'", "form-action 'self'", "object-src 'none'",
     ].join('; '),
     'x-content-type-options': 'nosniff',
     'referrer-policy': 'strict-origin-when-cross-origin',
