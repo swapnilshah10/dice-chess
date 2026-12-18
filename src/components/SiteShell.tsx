@@ -52,6 +52,7 @@ export function SiteFooter() {
                     <li><a href="https://ultimatetictactoe.silentkillerop.me" className="hover:text-white inline-block py-1">Ultimate Tic-Tac-Toe</a></li>
                     <li><a href="https://personal.silentkillerop.me" className="hover:text-white inline-block py-1">Swapnil Shah, developer</a></li>
                     <li><a href="https://github.com/swapnilshah10/dice-chess" className="hover:text-white inline-block py-1">Source on GitHub</a></li>
+                    <li><a href="https://www.youtube.com/@DiceChessGame" rel="me noopener" target="_blank" className="hover:text-white inline-block py-1">Watch on YouTube</a></li>
                 </ul>
             </div>
             <p className="mt-6 flex flex-wrap gap-x-4"><Link href="/ru" hrefLang="ru" lang="ru" className="hover:text-white inline-block py-1">Русский</Link><Link href="/pt" hrefLang="pt" lang="pt" className="hover:text-white inline-block py-1">Português</Link></p>
