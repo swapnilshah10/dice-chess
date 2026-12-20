@@ -7,7 +7,7 @@ import { ORG, SITE_NAME, SITE_URL, UPDATED, canonical } from '@/lib/site';
 import { HREFLANG } from '@/lib/lang';
 
 const title = 'Dice Chess Online: Play Free vs Stockfish or a Friend';
-const description = 'Play Dice Chess online, free: roll three dice, move the piece they name, capture the king. Take on Stockfish or send one link to a friend. No sign-up.';
+const description = 'Play Dice Chess online free in your browser: roll three dice, move the piece they name, capture the king. Play Stockfish or a friend. No sign-up.';
 
 export const metadata: Metadata = {
     title: { absolute: title },
