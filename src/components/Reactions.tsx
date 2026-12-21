@@ -3,7 +3,7 @@
 import React, { useState, useSyncExternalStore } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 import { useGameStore } from '../store/useGameStore';
-import { REACTIONS } from '../lib/reactions';
+import { PHRASES, QUICK, REACTIONS, isPhrase } from '../lib/reactions';
 import { isMuted, setMuted, subscribeMuted } from '../lib/sound';
 
 /** Speaker toggle. Remembered between visits. */
@@ -24,14 +24,22 @@ export const ReactionPicker: React.FC = () => {
     if (mode !== 'online' || botLevel || !opponentConnected) return null;
     return (
         <div className="relative">
-            <button onClick={() => setOpen(o => !o)} aria-expanded={open} aria-label="Send a reaction" title="Send a reaction"
+            <button onClick={() => setOpen(o => !o)} aria-expanded={open} aria-label="Send a reaction or quick phrase" title="Reactions and quick phrases"
                 className="text-base w-9 min-h-9 rounded-md border border-[#403d39] hover:bg-[#3d3b39]">😀</button>
             {open && (
-                <div role="menu" className="absolute bottom-full right-0 mb-2 flex gap-1 rounded-lg bg-[#262421] border border-[#403d39] p-1.5 shadow-lg z-50">
-                    {REACTIONS.map((e, n) => (
-                        <button key={e} role="menuitem" onClick={() => { sendReaction(n); setOpen(false); }}
-                            className="w-10 h-10 text-xl rounded hover:bg-[#3d3b39]" aria-label={`React ${e}`} data-s={status}>{e}</button>
-                    ))}
+                <div role="menu" className="absolute bottom-full right-0 mb-2 w-[min(18rem,calc(100vw-1.5rem))] rounded-lg bg-[#262421] border border-[#403d39] p-1.5 shadow-lg z-50" data-s={status}>
+                    <div className="flex flex-wrap gap-1">
+                        {REACTIONS.map((e, n) => (
+                            <button key={e} role="menuitem" onClick={() => { sendReaction(n); setOpen(false); }}
+                                className="w-10 h-10 text-xl rounded hover:bg-[#3d3b39]" aria-label={`React ${e}`}>{e}</button>
+                        ))}
+                    </div>
+                    <div className="flex flex-wrap gap-1 mt-1.5 pt-1.5 border-t border-[#403d39]">
+                        {PHRASES.map((p, i) => (
+                            <button key={p} role="menuitem" onClick={() => { sendReaction(REACTIONS.length + i); setOpen(false); }}
+                                className="px-2.5 min-h-9 text-sm text-gray-100 rounded border border-[#403d39] hover:bg-[#3d3b39]">{p}</button>
+                        ))}
+                    </div>
                 </div>
             )}
         </div>
@@ -42,5 +50,6 @@ export const ReactionPicker: React.FC = () => {
 export const ReactionBubble: React.FC<{ color: 'white' | 'black' }> = ({ color }) => {
     const reaction = useGameStore(s => s.reaction);
     if (!reaction || reaction.from !== color) return null;
-    return <span key={reaction.id} aria-live="polite" className="reaction-pop absolute right-2 -top-1 text-3xl pointer-events-none select-none z-20">{REACTIONS[reaction.n]}</span>;
+    const phrase = isPhrase(reaction.n);
+    return <span key={reaction.id} aria-live="polite" className={`reaction-pop absolute right-2 -top-1 pointer-events-none select-none z-20 ${phrase ? 'text-sm font-semibold text-white bg-[#4a7a24] rounded-full px-3 py-1 shadow' : 'text-3xl'}`}>{QUICK[reaction.n]}</span>;
 };

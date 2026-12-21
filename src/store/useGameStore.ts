@@ -1,3 +1,4 @@
+import { ident } from '../lib/identity';
 import { create } from 'zustand';
 import { GameState, Player, Position, PieceType, Variant } from '../types';
 import { INITIAL_BOARD, SIX_SIDED_DICE, timePreset } from '../lib/constants';
@@ -40,6 +41,9 @@ const chessPosOf = (s: { board: GameState['board']; turn: Player; castling: Game
 const ONLINE_RESET = {
     mode: 'local' as const, myColor: null, room: null, connection: 'idle' as const,
     opponentConnected: false, rematchVotes: 0, iVotedRematch: false, netError: null, botLevel: null as BotLevel | null,
+    spectating: false, watchers: 0, watchId: null as string | null,
+    players: { white: null, black: null } as GameState['players'],
+    daily: null as string | null,
 };
 
 export const useGameStore = create<GameState>((set, get) => {
@@ -127,12 +131,15 @@ export const useGameStore = create<GameState>((set, get) => {
             onMessage: (m: ServerMsg) => {
                 if (m.t === 'joined') {
                     net.saveSession({ room: m.room, token: m.token });
-                    net.setHello({ t: 'join', room: m.room, token: m.token });
+                    net.setHello({ t: 'join', room: m.room, token: m.token, ...ident() });
                     set(s => ({ myColor: m.color, room: m.room, netError: null, iVotedRematch: s.myColor !== m.color ? false : s.iVotedRematch }));
                     try { window.history.replaceState(null, '', `?room=${m.room}`); } catch { /* ignore */ }
+                } else if (m.t === 'watching') {
+                    set({ spectating: true, netError: null, room: null });
                 } else if (m.t === 'state') {
                     const x = m.s;
                     set(s => ({
+                        spectating: x.spectator, watchers: x.watchers, watchId: x.watchId, players: x.players, daily: x.daily,
                         board: x.board, turn: x.turn, dice: x.dice, status: x.status, winner: x.winner, canMove: x.canMove,
                         botLevel: x.bot, opponentConnected: x.opponentConnected, rematchVotes: x.rematchVotes, lastMove: x.lastMove,
                         variant: x.variant, timeId: x.timeId, castling: x.castling, ep: x.ep, halfmove: x.halfmove, reason: x.reason,
@@ -187,11 +194,13 @@ export const useGameStore = create<GameState>((set, get) => {
         });
     },
 
-    createOnline: (bot?: BotLevel) => startNet({ t: 'create', variant: get().variant, time: get().timeId, ...(bot ? { bot } : {}) }, null),
+    createOnline: (bot?: BotLevel) => startNet({ t: 'create', variant: get().variant, time: get().timeId, ...(bot ? { bot } : {}), ...ident() }, null),
+    createDaily: () => startNet({ t: 'create', daily: true, ...ident() }, null),
     joinOnline: (room: string) => {
         const saved = net.loadSession(room);
-        startNet({ t: 'join', room, token: saved?.token }, room);
+        startNet({ t: 'join', room, token: saved?.token, ...ident() }, room);
     },
+    watchOnline: (id: string) => startNet({ t: 'watch', id }, null),
     leaveOnline: () => {
         net.disconnect();
         net.clearSession();

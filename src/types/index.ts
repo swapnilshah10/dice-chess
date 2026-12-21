@@ -73,6 +73,13 @@ export interface GameState {
     connection: Connection;
     opponentConnected: boolean;
     rematchVotes: number;
+    players: Record<Player, { name: string; rating: number | null } | null>;
+    daily: string | null;
+    createDaily: () => void;
+    spectating: boolean;
+    watchers: number;
+    watchId: string | null;
+    watchOnline: (id: string) => void;
     iVotedRematch: boolean;
     lastMove: { from: Position; to: Position } | null;
     netError: string | null;

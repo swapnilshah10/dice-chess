@@ -118,7 +118,7 @@ export const Dice: React.FC = () => {
 
 /** Game-over overlay; rendered once from Game so it covers the whole screen. "View board" lets players study the final position. */
 export const WinnerModal: React.FC = () => {
-    const { winner, status, reason, mode, myColor, opponentConnected, iVotedRematch, rematchVotes, requestRematch, leaveOnline, resetGame } = useGameStore();
+    const { winner, status, reason, mode, myColor, opponentConnected, iVotedRematch, rematchVotes, requestRematch, leaveOnline, resetGame, spectating, daily, createDaily } = useGameStore();
     const online = mode === 'online';
     const [hiddenFor, setHiddenFor] = React.useState<string | null>(null);
     const key = `${status}|${winner}|${reason}`;
@@ -136,9 +136,9 @@ export const WinnerModal: React.FC = () => {
         window.addEventListener('keydown', onKey);
         return () => window.removeEventListener('keydown', onKey);
     }, [open, key]);
-    const won = online ? winner === myColor : !!winner;
-    const lost = online && !!winner && winner !== myColor;
-    const title = !winner ? 'Draw' : online ? (won ? 'You win!' : 'You lose') : `${winner === 'white' ? 'White' : 'Black'} wins!`;
+    const won = online && !spectating ? winner === myColor : !!winner;
+    const lost = online && !spectating && !!winner && winner !== myColor;
+    const title = !winner ? 'Draw' : online && !spectating ? (won ? 'You win!' : 'You lose') : `${winner === 'white' ? 'White' : 'Black'} wins!`;
     const Icon = !winner ? Handshake : lost ? Flag : Trophy;
     const tone = !winner ? 'text-[#c3c0bb]' : lost ? 'text-[#fa7369]' : 'text-[#f7c631]';
     return (
@@ -160,7 +160,11 @@ export const WinnerModal: React.FC = () => {
                         <h2 id="gameover-title" className="text-3xl font-black text-white mb-1">{title}</h2>
                         <p className="text-gray-400 mb-6">{reason ?? (winner ? '' : 'Draw')}</p>
                         <div className="space-y-2">
-                            {online ? (
+                            {spectating ? (
+                                <button ref={primary} onClick={leaveOnline} className="w-full min-h-12 py-3 rounded-lg font-bold text-lg bg-[#4a7a24] text-white hover:bg-[#3f6a1e]">Stop watching</button>
+                            ) : daily ? (
+                                <button ref={primary} onClick={() => { leaveOnline(); createDaily(); }} className="w-full min-h-12 py-3 rounded-lg font-bold text-lg bg-[#4a7a24] text-white hover:bg-[#3f6a1e]">{won ? 'Try for fewer moves' : 'Try again'}</button>
+                            ) : online ? (
                                 <button
                                     ref={primary}
                                     onClick={requestRematch}
@@ -179,7 +183,7 @@ export const WinnerModal: React.FC = () => {
                                 </button>
                             )}
                             <button onClick={() => setHiddenFor(key)} className="w-full min-h-11 rounded-lg font-bold text-gray-200 border border-[#403d39] hover:bg-[#3d3b39]">View board</button>
-                            {online && <button onClick={leaveOnline} className="w-full min-h-11 text-[#989693] hover:text-white">Leave game</button>}
+                            {online && !spectating && <button onClick={leaveOnline} className="w-full min-h-11 text-[#989693] hover:text-white">Leave game</button>}
                         </div>
                     </motion.div>
                 </motion.div>

@@ -24,7 +24,7 @@ for (const p of dirs) {
     let last = sh(`git log -1 --format=%ad --date=short -- "${f}"`);
     if (sh(`git status --porcelain -- "${f}"`)) last = new Date().toISOString().slice(0, 10);
     if (!last) { if (existsSync('src/lib/dates.json')) process.exit(0); continue; }
-    out[p] = { published: PUBLISHED_OVERRIDE[p] ?? first, modified: last };
+    out[p] = { published: PUBLISHED_OVERRIDE[p] ?? (first || last), modified: last };
 }
 writeFileSync('src/lib/dates.json', JSON.stringify(out, null, 1) + '\n');
 console.log(`page-dates: ${Object.keys(out).length} pages`);

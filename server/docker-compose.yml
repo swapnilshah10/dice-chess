@@ -8,6 +8,15 @@ services:
     environment:
       ALLOWED_ORIGINS: https://dicechess.silentkillerop.me
       STOCKFISH_URL: http://172.28.50.1:5090   # host service on the bridge gateway (stockfish.service)
+    # DATABASE_URL lives in a file outside the repo on the VM (chmod 600). Empty or missing = in-memory only.
+    env_file:
+      - path: /home/ubuntu/.config/dice-chess/app.env
+        required: false
+    # The shared Postgres (atom-pg, on demand) listens on this unix socket. Only the dicechess role/database are used.
+    volumes:
+      - /run/atom-pg:/run/atom-pg:ro
+    group_add:
+      - "106"                        # docker group: owns the socket on the VM
     read_only: true
     tmpfs: ["/tmp:size=16m,noexec,nosuid"]
     user: "65534:65534"

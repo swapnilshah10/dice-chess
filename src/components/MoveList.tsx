@@ -6,7 +6,7 @@ import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-r
 import { useGameStore } from '../store/useGameStore';
 import { INITIAL_BOARD } from '../lib/constants';
 import { notation, replay } from '../lib/history';
-import { download, gifReplay, movesText, pgnText } from '../lib/exportGame';
+import { download, gifReplay, movesText, pgnText, shareUrl } from '../lib/exportGame';
 
 /** Played moves, clickable, with controls to step back to the very start and forward to the live position. */
 export const MoveList: React.FC = () => {
@@ -16,6 +16,13 @@ export const MoveList: React.FC = () => {
     const info = { variant, moves, winner, reason, over: status === 'gameover' };
     const flash = (t: string) => { setNote(t); setTimeout(() => setNote(''), 2200); };
     const copy = async () => { try { await navigator.clipboard.writeText(movesText(info, true)); flash('Moves copied'); } catch { flash('Copy blocked by the browser'); } };
+    const share = async () => {
+        const url = shareUrl(info);
+        try {
+            if (typeof navigator.share === 'function') { await navigator.share({ title: 'Dice Chess game', url }); return; }
+            await navigator.clipboard.writeText(url); flash('Link copied');
+        } catch (e) { if ((e as Error)?.name !== 'AbortError') flash('Copy blocked by the browser'); }
+    };
     const savePgn = () => download(`dice-chess-${new Date().toISOString().slice(0, 10)}.pgn`, pgnText(info), 'application/x-chess-pgn');
     const saveGif = async () => {
         setBusy(true);
@@ -82,7 +89,8 @@ export const MoveList: React.FC = () => {
                 <button className={nav} onClick={() => setView(null)} disabled={viewIndex === null} aria-label="Back to the live position"><ChevronsRight className="w-4 h-4" /></button>
             </div>
             {moves.length > 0 && (
-                <div className="flex items-center gap-2 mt-2 text-xs">
+                <div className="flex flex-wrap items-center gap-2 mt-2 text-xs">
+                    <button onClick={share} className={exp}>Share link</button>
                     <button onClick={copy} className={exp}>Copy moves</button>
                     <button onClick={savePgn} className={exp}>PGN</button>
                     <button onClick={saveGif} disabled={busy} className={exp}>{busy ? 'Making GIF…' : 'GIF replay'}</button>

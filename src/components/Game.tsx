@@ -14,7 +14,7 @@ import { ReactionBubble } from '@/components/Reactions';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
 
 export function Game() {
-    const { resetGame, mode, variant, timeId, myColor, clock, tickClock, stepView, setView } = useGameStore();
+    const { resetGame, mode, variant, timeId, myColor, clock, tickClock, stepView, setView, spectating } = useGameStore();
     useSoundEffects();
     // Local hot-seat games count the clock down here; online games are timed by the server.
     const localRunning = mode === 'local' && !!clock?.active;
@@ -116,7 +116,7 @@ export function Game() {
 
                 </div>
             </div>
-        <DiceDock />
+        {!spectating && <DiceDock />}
             <WinnerModal />
         </main>
     );
