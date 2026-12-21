@@ -44,17 +44,6 @@ export function Game() {
 
             <div className="max-w-7xl w-full grid grid-cols-1 lg:grid-cols-[1fr_400px] gap-4 lg:gap-8 items-start">
 
-                {/* Phones: setup stays one tap away without pushing the board down */}
-                {mode === 'local' && (
-                    <details className="lg:hidden w-full bg-[#262421] border border-[#3d3b39] rounded-lg">
-                        <summary className="cursor-pointer list-none px-4 py-3 flex items-center justify-between text-sm font-bold text-[#c3c0bb]">
-                            <span>Game setup: {variant === 'chess' ? 'Normal chess' : 'Dice Chess'} · {timePreset(timeId).id === 'none' ? 'no clock' : timePreset(timeId).label}</span>
-                            <span aria-hidden className="text-[#989693]">▾</span>
-                        </summary>
-                        <div className="px-3 pb-3"><GameSetup /></div>
-                    </details>
-                )}
-
                 {/* Left Column: Board */}
                 <div className="flex flex-col items-center justify-center lg:min-h-[600px]">
                     <div className="flex flex-col gap-2 w-full items-center">
@@ -76,7 +65,7 @@ export function Game() {
 
                     {/* Game Controls */}
                     <div className="flex-1 p-6 flex flex-col gap-6">
-                        {mode === 'local' && <div className="hidden lg:block"><GameSetup /></div>}
+                        {mode === 'local' && <GameSetup />}
                         <OnlinePanel />
 
                         <MoveList />

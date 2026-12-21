@@ -32,7 +32,7 @@ export default function Page() {
     return (
         <ArticlePage path={info.path} title={info.title} h1="Dice Chess computer opponent: FAQ"
             intro="Answers about playing Dice Chess against the computer: single player, the Stockfish bot, levels, fairness and what to do when something looks wrong."
-            related={["/dice-chess-vs-stockfish", "/dice-chess-single-player", "/faq"]} ldExtra={[faqLd]}>
+            related={["/dice-chess-vs-stockfish", "/faq"]} ldExtra={[faqLd]}>
             {QA.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
             <p>More: <Link href="/dice-chess-vs-stockfish">play Dice Chess vs Stockfish</Link>, <Link href="/dice-chess-bot">how the bot picks its move</Link> and the general <Link href="/faq">game FAQ</Link>.</p>
         </ArticlePage>

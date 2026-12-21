@@ -10,8 +10,6 @@ export const pageDates = (path: string) => (DATES as Record<string, { published:
 export interface PageInfo { path: string; title: string; nav: string; description: string; group: 'Learn' | 'Pieces' | 'Tools' | 'Site'; inNav?: boolean; parent?: string; schemaType?: 'AboutPage' | 'WebPage' }
 
 export const PAGES: PageInfo[] = [
-    { path: '/dice-chess-single-player', nav: 'Single player', group: 'Learn', title: 'Dice Chess Single Player: Play Solo vs the Computer',
-      description: 'Play Dice Chess alone against the Stockfish computer, free. How single player works, which level to pick, and practice ideas. No account or download.' },
     { path: '/dice-chess-bot', nav: 'The bot', group: 'Tools', title: 'Dice Chess Bot: How the Stockfish AI Picks Moves',
       description: 'How the Dice Chess bot works: Stockfish searches only the moves your dice allow. Results from test games for each level, speed and limits.' },
     { path: '/dice-chess-computer-faq', nav: 'Computer FAQ', group: 'Tools', title: 'Dice Chess vs Computer FAQ: Bot, Levels and Single Player',
