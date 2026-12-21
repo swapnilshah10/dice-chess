@@ -40,7 +40,7 @@ export function SiteFooter() {
                         <p className="font-bold text-[#c3c0bb] mb-2">{g === 'Site' ? 'Dice Chess' : g}</p>
                         <ul className="space-y-1.5">
                             {g === 'Site' && <li><Link href="/" className="hover:text-white inline-block py-1">Play now</Link></li>}
-                            {PAGES.filter(p => p.group === g && !p.parent).map(p => <li key={p.path}><Link href={p.path} prefetch={false} className="hover:text-white inline-block py-1">{p.nav}</Link></li>)}
+                            {PAGES.filter(p => p.group === g && (g === 'Pieces' || !p.parent)).map(p => <li key={p.path}><Link href={p.path} prefetch={false} className="hover:text-white inline-block py-1">{p.nav}</Link></li>)}
                         </ul>
                     </div>
                 ))}
@@ -48,7 +48,7 @@ export function SiteFooter() {
             <div className="mt-6">
                 <p className="font-bold text-[#c3c0bb] mb-2">More from the maker</p>
                 <ul className="flex flex-wrap gap-x-5 gap-y-1">
-                    <li><a href="https://atomreaction.silentkillerop.me" className="hover:text-white inline-block py-1">Atom Reaction (multiplayer)</a></li>
+                    <li><a href="https://atomreaction.in/" className="hover:text-white inline-block py-1">Atom Reaction (multiplayer)</a></li>
                     <li><a href="https://ultimatetictactoe.silentkillerop.me" className="hover:text-white inline-block py-1">Ultimate Tic-Tac-Toe</a></li>
                     <li><a href="https://personal.silentkillerop.me" className="hover:text-white inline-block py-1">Swapnil Shah, developer</a></li>
                     <li><a href="https://github.com/swapnilshah10/dice-chess" className="hover:text-white inline-block py-1">Source on GitHub</a></li>

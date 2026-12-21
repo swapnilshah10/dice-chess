@@ -38,10 +38,10 @@ export default function Home() {
         <>
             <JsonLd data={ld} />
             <SiteNav />
+            <h1 id="about-game" className="max-w-5xl mx-auto px-4 pt-4 text-2xl sm:text-3xl font-bold text-white bg-[#312e2b]">Dice Chess: play Stockfish, or a friend, where the dice decide your piece</h1>
             <Game />
             <section className="bg-[#312e2b] text-[#c3c0bb] font-sans px-4 pb-12" aria-labelledby="about-game">
                 <div className="max-w-5xl mx-auto dc-prose">
-                    <h1 id="about-game" className="!text-3xl !mt-6">Dice Chess: play Stockfish, or a friend, where the dice decide your piece</h1>
                     <p className="lead max-w-3xl">Roll three dice, move a piece that matches, and capture the enemy king. Play the <b>Stockfish</b> computer on Easy, Normal or Hard, or send one link to a friend. Free, no account.</p>
                     <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-6">
                         <div className="dc-card"><b>1. Roll</b><p className="!mt-1 text-sm">Three dice show which piece types you may move this turn.</p></div>
@@ -76,7 +76,6 @@ export default function Home() {
                     <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-3">
                         {[
                             ['/dice-chess-vs-stockfish', 'Play vs Stockfish', 'Easy, Normal and Hard computer opponent, free.'],
-                            ['/dice-chess-single-player', 'Single player', 'Play solo against the computer: how it works.'],
                             ['/dice-chess-bot', 'How the bot works', 'Stockfish picks among the moves your dice allow.'],
                             ['/rules', 'Rules', 'Dice, moves, king safety and winning, with the odds.'],
                             ['/strategy', 'Strategy', 'Nine tips that follow from the dice odds.'],

@@ -34,8 +34,6 @@ export const PAGES: PageInfo[] = [
       description: 'See the highest rated Dice Chess and chess players and how the Elo ratings work. Free anonymous accounts, no email, rated games against real people.' },
     { path: '/embed-dice-chess', nav: 'Embed the game', group: 'Tools', title: 'Embed Dice Chess on Your Website: Free Iframe Widget',
       description: 'Add a playable Dice Chess board to your blog or site with one iframe line. Free, no account or API key, works against Stockfish or a friend.' },
-    { path: '/dice-chess-single-player', nav: 'Single player', group: 'Learn', title: 'Dice Chess Single Player: Play Solo vs the Computer',
-      description: 'Play Dice Chess alone against the Stockfish computer, free. How single player works, which level to pick, and practice ideas. No account or download.' },
     { path: '/dice-chess-bot', nav: 'The bot', group: 'Tools', title: 'Dice Chess Bot: How the Stockfish AI Picks Moves',
       description: 'How the Dice Chess bot works: Stockfish searches only the moves your dice allow. Results from test games for each level, speed and limits.' },
     { path: '/dice-chess-computer-faq', nav: 'Computer FAQ', group: 'Tools', title: 'Dice Chess vs Computer FAQ: Bot, Levels and Single Player',

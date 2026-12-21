@@ -25,9 +25,24 @@ export default function Page() {
     return (
         <ArticlePage path={info.path} title={info.title} h1="Play Dice Chess against Stockfish"
             intro="Roll three dice, move a piece they name, and try to capture the king of Stockfish, the world's strongest open-source chess engine. Free, instant, no account."
-            related={["/dice-chess-single-player", "/dice-chess-bot", "/dice-chess-computer-faq", "/strategy"]} ldExtra={[faqLd]}>
+            related={["/dice-chess-bot", "/dice-chess-computer-faq", "/strategy"]} ldExtra={[faqLd]}>
 
             <p><Link href="/#play-computer" className="dc-btn">Play vs Stockfish now</Link></p>
+
+            <h2>Playing alone against the computer</h2>
+            <ol>
+                <li>Open the <Link href="/#play-computer">home page</Link>. Under <b>Play vs Stockfish</b>, press Easy, Normal or Hard.</li>
+                <li>You are White and move first. Press the dice, then move any piece whose type shows.</li>
+                <li>The computer rolls its own dice and answers within about a second.</li>
+                <li>Capture the enemy king to win. After the game you can rematch and the colours swap.</li>
+            </ol>
+            <p>The computer opponent runs on the game server, so you need an internet connection. No account, no download and no install. If your connection drops, open the same link again in the same browser and your game resumes.</p>
+            <h2>Pick the right level</h2>
+            <ul>
+                <li><b>Easy</b> for your first games. It makes plenty of weak moves, so you can learn how the three dice shape your options.</li>
+                <li><b>Normal</b> once you can plan around the dice. It plays sensibly and occasionally slips.</li>
+                <li><b>Hard</b> when you want a serious test. It always plays its best move among the ones the dice allow.</li>
+            </ul>
 
             <h2>How to start</h2>
             <ol>
