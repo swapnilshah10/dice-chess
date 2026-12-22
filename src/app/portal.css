@@ -1,0 +1,27 @@
+/* Portal build layout (Poki, CrazyGames): one screen, no page scroll. The board is sized to fit the frame. */
+html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; background: #312e2b; }
+body { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+input { -webkit-user-select: text; user-select: text; }
+
+.portal-root {
+    --side: clamp(260px, 36vw, 380px);
+    --sq: min(calc((100dvh - 7rem - 8px) / 8), calc((100vw - var(--side) - 1.5rem - 8px) / 8));
+    display: flex; flex-direction: row; width: 100vw; height: 100dvh; overflow: hidden;
+}
+.portal-board-col { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.35rem; padding: 0.5rem; }
+.portal-bar { position: relative; width: calc(var(--sq) * 8 + 8px); }
+.portal-side { width: var(--side); flex-shrink: 0; display: flex; flex-direction: column; min-height: 0; border-left: 1px solid #3d3b39; }
+.portal-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+
+/* Board squares follow the frame size instead of the window width. */
+.portal-root .grid.grid-cols-8 > div { width: var(--sq) !important; height: var(--sq) !important; font-size: calc(var(--sq) * 0.7) !important; }
+
+/* The dice dock is a fixed bar on the site; here it sits at the bottom of the side panel. */
+.portal-dock > div { position: static !important; inset: auto !important; width: auto !important; border-radius: 0 !important; border-left: 0 !important; border-right: 0 !important; box-shadow: none !important; }
+
+/* Phones held upright: board on top, controls underneath. */
+@media (max-aspect-ratio: 1/1) {
+    .portal-root { flex-direction: column; --sq: min(calc((100vw - 1rem - 8px) / 8), calc((100dvh - 19rem) / 8)); }
+    .portal-side { width: 100%; flex: 1; border-left: 0; border-top: 1px solid #3d3b39; }
+    .portal-board-col { flex: 0 0 auto; padding: 0.35rem; }
+}
