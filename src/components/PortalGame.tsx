@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import { Board } from '@/components/Board';
 import { DiceDock, WinnerModal } from '@/components/Dice';
@@ -37,17 +37,28 @@ function usePortalEvents() {
     // Play starts on the player's first input of a game, and stops when the game ends.
     useEffect(() => {
         if (status === 'gameover') { gameplayStop(); return; }
-        const start = () => { if (useGameStore.getState().status !== 'gameover') gameplayStart(); };
+        // Only input on the board or the dice dock counts: menu clicks (pick a level, new game) are not play.
+        const start = (e: Event) => {
+            const t = e.target as Element | null;
+            if (e.type === 'pointerdown' && !t?.closest?.('.grid.grid-cols-8, .portal-dock')) return;
+            if (useGameStore.getState().status !== 'gameover') gameplayStart();
+        };
         window.addEventListener('pointerdown', start, true);
         window.addEventListener('keydown', start, true);
         return () => { window.removeEventListener('pointerdown', start, true); window.removeEventListener('keydown', start, true); };
     }, [status]);
+    // A win against the computer is a happy moment (once, when the game ends: a rematch swaps colours).
+    const wasOver = useRef(false);
     useEffect(() => {
-        if (status === 'gameover' && winner && mode === 'online' && botLevel && winner === myColor) happytime();
+        const over = status === 'gameover';
+        if (over && !wasOver.current && winner && mode === 'online' && botLevel && winner === myColor) happytime();
+        wasOver.current = over;
     }, [status, winner, mode, botLevel, myColor]);
+    // Short delay: a game vs the computer gets its room before the server says the opponent is the bot.
     useEffect(() => {
         if (spectating) return;
-        portalRoom(mode === 'online' && room && !botLevel ? room : null, !opponentConnected);
+        const id = setTimeout(() => portalRoom(mode === 'online' && room && !botLevel ? room : null, !opponentConnected), 1500);
+        return () => clearTimeout(id);
     }, [mode, room, botLevel, opponentConnected, spectating]);
     // Keep the portal page still: space and arrow keys must not scroll it.
     useEffect(() => {
@@ -77,8 +88,9 @@ function PortalBoard() {
             <aside className="portal-side bg-[#262421]">
                 <div className="portal-scroll p-3 flex flex-col gap-3">
                     <div className="text-xl font-black text-white tracking-tight text-center"><span className="text-[#81b64c]">Dice</span>Chess</div>
-                    {mode === 'local' && <GameSetup />}
+                    {/* Play vs Stockfish comes first: most portal players arrive alone. */}
                     <OnlinePanel />
+                    {mode === 'local' && <GameSetup />}
                     <MoveList />
                     {mode === 'local' && (
                         <button onClick={resetGame} className="w-full flex items-center justify-center gap-2 text-[#989693] hover:text-white hover:bg-[#3d3b39] py-2 rounded transition-colors">

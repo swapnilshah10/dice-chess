@@ -4,7 +4,7 @@ body { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color
 input { -webkit-user-select: text; user-select: text; }
 
 .portal-root {
-    --side: clamp(260px, 36vw, 380px);
+    --side: clamp(320px, 40vw, 400px);
     --sq: min(calc((100dvh - 7rem - 8px) / 8), calc((100vw - var(--side) - 1.5rem - 8px) / 8));
     display: flex; flex-direction: row; width: 100vw; height: 100dvh; overflow: hidden;
 }
@@ -18,6 +18,11 @@ input { -webkit-user-select: text; user-select: text; }
 
 /* The dice dock is a fixed bar on the site; here it sits at the bottom of the side panel. */
 .portal-dock > div { position: static !important; inset: auto !important; width: auto !important; border-radius: 0 !important; border-left: 0 !important; border-right: 0 !important; box-shadow: none !important; }
+
+/* A smaller dice dock, so it fits the side panel. */
+.portal-dock .w-14 { width: 3rem !important; }
+.portal-dock .h-14 { height: 3rem !important; }
+.portal-dock .text-lg { font-size: 1rem !important; line-height: 1.25rem !important; }
 
 /* Phones held upright: board on top, controls underneath. */
 @media (max-aspect-ratio: 1/1) {
