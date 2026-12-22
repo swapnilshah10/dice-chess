@@ -1,0 +1,9 @@
+{
+  "name": "dice-chess-android",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Capacitor shell that opens https://dicechess.silentkillerop.me full screen. Online play needs same-origin /ws, so the app loads the live site instead of bundling it.",
+  "scripts": { "sync": "cap sync android", "open": "cap open android", "apk": "cd android && ./gradlew assembleDebug", "bundle": "cd android && ./gradlew bundleRelease" },
+  "dependencies": { "@capacitor/android": "^7.6.11", "@capacitor/core": "^7.6.11", "@capacitor/status-bar": "^7.0.6" },
+  "devDependencies": { "@capacitor/cli": "^7.6.11" }
+}

@@ -1,0 +1,9 @@
+{
+  "appId": "me.silentkillerop.dicechess",
+  "appName": "Dice Chess",
+  "webDir": "www",
+  "backgroundColor": "#312e2b",
+  "server": { "url": "https://dicechess.silentkillerop.me", "cleartext": false, "allowNavigation": ["dicechess.silentkillerop.me"], "errorPath": "offline.html" },
+  "android": { "allowMixedContent": false, "adjustMarginsForEdgeToEdge": "auto" },
+  "plugins": { "StatusBar": { "style": "DARK", "backgroundColor": "#312e2b", "overlaysWebView": false } }
+}
