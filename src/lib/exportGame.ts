@@ -2,6 +2,7 @@ import type { Player, Position, Variant } from '../types';
 import { INITIAL_BOARD } from './constants';
 import { notation, replay, type MoveRec } from './history';
 import { encodeGif, nearest } from './gif';
+import { encodeGame } from './gamecode';
 
 export interface GameInfo { variant: Variant; moves: MoveRec[]; winner: Player | null; reason: string | null; over: boolean }
 
@@ -30,6 +31,9 @@ export function pgnText(g: GameInfo): string {
     ];
     return tags.map(([k, v]) => `[${k} "${v}"]`).join('\n') + '\n\n' + movesText(g, true) + (g.moves.length ? ' ' : '') + result(g) + '\n';
 }
+
+/** Link that replays this game on any device. The whole game is inside the URL, nothing is stored. */
+export const shareUrl = (g: GameInfo) => `${window.location.origin}/game?g=${encodeGame({ variant: g.variant, moves: g.moves, over: g.over, winner: g.winner })}`;
 
 export function download(name: string, data: BlobPart, type: string) {
     const url = URL.createObjectURL(new Blob([data], { type }));

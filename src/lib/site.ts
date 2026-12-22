@@ -7,9 +7,33 @@ export const UPDATED = Object.values(DATES as Record<string, { modified: string 
 /** Real per-page dates from git history (scripts/page-dates.mjs). */
 export const pageDates = (path: string) => (DATES as Record<string, { published: string; modified: string }>)[path] ?? { published: '2026-12-02', modified: UPDATED };
 
-export interface PageInfo { path: string; title: string; nav: string; description: string; group: 'Learn' | 'Pieces' | 'Tools' | 'Site'; inNav?: boolean; parent?: string; schemaType?: 'AboutPage' | 'WebPage' }
+export interface PageInfo { path: string; title: string; nav: string; description: string; group: 'Learn' | 'Pieces' | 'Tools' | 'Blog' | 'Site'; inNav?: boolean; parent?: string; schemaType?: 'AboutPage' | 'WebPage' }
 
 export const PAGES: PageInfo[] = [
+    { path: '/blog', nav: 'Blog', group: 'Blog', inNav: false, title: 'Dice Chess Blog: New Features and How They Are Built',
+      description: 'Release notes for Dice Chess with the reasoning behind each feature, how it is implemented and how to use it.' },
+    { path: '/blog/game-persistence', nav: 'Dice Chess Games Now Survive Server Rest', group: 'Blog', parent: '/blog', title: 'Dice Chess Games Now Survive Server Restarts (Postgres)',
+      description: 'How Dice Chess saves live games to Postgres so a deploy or crash no longer ends a match: what is stored, how the clocks are handled and what can still be lost.' },
+    { path: '/blog/spectate-dice-chess-games', nav: 'Watch Live Dice Chess Games', group: 'Blog', parent: '/blog', title: 'Watch Live Dice Chess Games: How Spectator Links Work',
+      description: 'New: share a watch link and anyone can follow a live Dice Chess game. How spectators are kept safe, what they can see and how it is built.' },
+    { path: '/blog/dice-chess-ratings-and-accounts', nav: 'Dice Chess Ratings', group: 'Blog', parent: '/blog', title: 'Dice Chess Ratings: Anonymous Accounts and Elo Explained',
+      description: 'Dice Chess now has ratings and a leaderboard without sign-up. How the anonymous account works, how Elo is calculated and what stops rating farming.' },
+    { path: '/blog/dice-chess-daily-challenge-explained', nav: 'Daily Dice Chess Challenge', group: 'Blog', parent: '/blog', title: 'Daily Dice Chess Challenge: How Everyone Gets the Same Dice',
+      description: 'How the daily challenge gives every player identical dice from a date-based seed, how results are ranked and why the bot is not fully repeatable.' },
+    { path: '/blog/analyze-dice-chess-with-stockfish', nav: 'Analyze Dice Chess Games With Stockfish', group: 'Blog', parent: '/blog', title: 'Analyze Dice Chess Games With Stockfish: Eval Bar and Swing Graph',
+      description: 'New game analysis: Stockfish scores every position, the replay shows an eval bar and graph and flags big swings. How it works and its limits for dice games.' },
+    { path: '/blog/share-dice-chess-games', nav: 'Share Any Dice Chess Game as a Link With', group: 'Blog', parent: '/blog', title: 'Share Any Dice Chess Game as a Link With a Board Preview',
+      description: 'Every finished game can be shared as a link that replays it and shows the final board in the preview. How the whole game fits in the URL, with no database.' },
+    { path: '/blog/embed-dice-chess-widget', nav: 'How We Built the Dice Chess Embed Widget', group: 'Blog', parent: '/blog', title: 'How We Built the Dice Chess Embed Widget (One Iframe Line)',
+      description: 'Put Dice Chess on any site with one iframe. How the embeddable build differs from the main page and how framing is allowed on one path only.' },
+    { path: '/blog/dice-chess-quick-phrases', nav: 'Quick Phrases in Dice Chess', group: 'Blog', parent: '/blog', title: 'Quick Phrases in Dice Chess: Friendly Chat Without Moderation',
+      description: 'Why Dice Chess uses preset emoji and phrases instead of free chat, how they travel over the wire as numbers and how spam is limited.' },
+    { path: '/daily', nav: 'Daily challenge', group: 'Tools', title: 'Dice Chess Daily Challenge: Same Dice for Everyone, Fewest Moves Wins',
+      description: 'A new Dice Chess puzzle every day: beat Stockfish with the same dice rolls as every other player and win in the fewest moves. Free, no account needed.' },
+    { path: '/leaderboard', nav: 'Leaderboard', group: 'Tools', title: 'Dice Chess Leaderboard: Top Rated Players and How Elo Works',
+      description: 'See the highest rated Dice Chess and chess players and how the Elo ratings work. Free anonymous accounts, no email, rated games against real people.' },
+    { path: '/embed-dice-chess', nav: 'Embed the game', group: 'Tools', title: 'Embed Dice Chess on Your Website: Free Iframe Widget',
+      description: 'Add a playable Dice Chess board to your blog or site with one iframe line. Free, no account or API key, works against Stockfish or a friend.' },
     { path: '/dice-chess-single-player', nav: 'Single player', group: 'Learn', title: 'Dice Chess Single Player: Play Solo vs the Computer',
       description: 'Play Dice Chess alone against the Stockfish computer, free. How single player works, which level to pick, and practice ideas. No account or download.' },
     { path: '/dice-chess-bot', nav: 'The bot', group: 'Tools', title: 'Dice Chess Bot: How the Stockfish AI Picks Moves',

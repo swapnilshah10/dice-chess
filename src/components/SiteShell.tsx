@@ -31,10 +31,10 @@ export function SiteNav() {
 }
 
 export function SiteFooter() {
-    const groups: PageInfo['group'][] = ['Learn', 'Pieces', 'Tools', 'Site'];
+    const groups: PageInfo['group'][] = ['Learn', 'Pieces', 'Tools', 'Blog', 'Site'];
     return (
         <footer className="mt-12 pt-6 border-t border-[#3d3b39] text-sm text-[#989693]">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-6">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-6">
                 {groups.map(g => (
                     <div key={g}>
                         <p className="font-bold text-[#c3c0bb] mb-2">{g === 'Site' ? 'Dice Chess' : g}</p>

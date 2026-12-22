@@ -14,7 +14,7 @@ export function formatClock(ms: number): string {
 
 /** Player strip with a live countdown. Renders nothing when the game has no clock. */
 export const PlayerBar: React.FC<{ color: Player }> = ({ color }) => {
-    const { clock, mode, myColor, turn, status } = useGameStore();
+    const { clock, mode, myColor, turn, status, spectating, players } = useGameStore();
     const [now, setNow] = useState(() => Date.now());
     const running = !!clock?.active;
     useEffect(() => {
@@ -22,11 +22,14 @@ export const PlayerBar: React.FC<{ color: Player }> = ({ color }) => {
         const id = setInterval(() => setNow(Date.now()), 100);
         return () => clearInterval(id);
     }, [running]);
-    if (!clock) return null;
+    const who = mode === 'online' ? players[color] : null;
+    if (!clock && !who) return null;
 
-    const active = clock.active === color && status !== 'gameover';
-    const left = clock[color] - (clock.active === color ? Math.max(0, now - clock.at) : 0);
-    const label = mode === 'online' ? (color === myColor ? 'You' : 'Opponent') : color === 'white' ? 'White' : 'Black';
+    const active = !!clock && clock.active === color && status !== 'gameover';
+    const left = clock ? clock[color] - (clock.active === color ? Math.max(0, now - clock.at) : 0) : 0;
+    const side = color === 'white' ? 'White' : 'Black';
+    const label = who ? `${who.name}${who.rating ? ` (${who.rating})` : ''}${!spectating && color === myColor ? ' · you' : ''}`
+        : mode === 'online' && !spectating ? (color === myColor ? 'You' : 'Opponent') : side;
     const low = left < 10_000;
 
     return (
@@ -39,12 +42,14 @@ export const PlayerBar: React.FC<{ color: Player }> = ({ color }) => {
                 <span className="text-sm font-bold text-gray-200 truncate">{label}</span>
                 {status !== 'gameover' && turn === color && !active && <span className="text-xs text-[#989693]">to move</span>}
             </div>
-            <span
-                className={clsx('font-mono text-xl font-bold tabular-nums', low && left > 0 ? 'text-[#fa7369]' : left <= 0 ? 'text-[#fa7369]' : 'text-white')}
-                aria-label={`${label} time ${formatClock(left)}`}
-            >
-                {formatClock(left)}
-            </span>
+            {clock && (
+                <span
+                    className={clsx('font-mono text-xl font-bold tabular-nums', low && left > 0 ? 'text-[#fa7369]' : left <= 0 ? 'text-[#fa7369]' : 'text-white')}
+                    aria-label={`${label} time ${formatClock(left)}`}
+                >
+                    {formatClock(left)}
+                </span>
+            )}
         </div>
     );
 };
