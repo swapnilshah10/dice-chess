@@ -8,6 +8,7 @@ import { motion } from 'framer-motion';
 import { inCheck } from '../lib/chessRules';
 import { INITIAL_BOARD } from '../lib/constants';
 import { replay } from '../lib/history';
+import { getLegalMoves } from '../lib/gameLogic';
 
 // Use filled variants for BOTH sides to achieve "fully filled" look, colored via CSS
 // Use filled variants for BOTH sides to achieve "fully filled" look, colored via CSS
@@ -28,7 +29,7 @@ const PIECE_IMAGES: Record<string, string> = {
 };
 
 export const Board: React.FC = () => {
-    const { board: liveBoard, turn: liveTurn, dice, status: liveStatus, selectedPosition: liveSel, legalMoves: liveLegal, selectPiece, myColor, mode, lastMove: liveLast, variant, pendingPromotion, choosePromotion, cancelPromotion, moves, viewIndex } = useGameStore();
+    const { board: liveBoard, turn: liveTurn, dice, status: liveStatus, selectedPosition: liveSel, legalMoves: liveLegal, selectPiece, myColor, mode, lastMove: liveLast, variant, pendingPromotion, choosePromotion, cancelPromotion, moves, viewIndex, castling, winner } = useGameStore();
     // Browsing history: show the replayed position, read-only (no selection, dots or live-only highlights).
     const viewing = viewIndex !== null;
     const steps = React.useMemo(() => (viewing ? replay(variant, INITIAL_BOARD, moves) : null), [viewing, variant, moves]);
@@ -40,6 +41,17 @@ export const Board: React.FC = () => {
     const selectedPosition = viewing ? null : liveSel;
     const legalMoves = viewing ? [] : liveLegal;
     const lastMove = viewing ? (rec && !rec.sk && rec.f && rec.t ? { from: rec.f, to: rec.t } : null) : liveLast;
+    // Dice mode: the pieces the roll unlocks that have at least one legal move, for the side that can act now ("r-c" keys).
+    const movable = React.useMemo(() => {
+        const keys = new Set<string>();
+        if (variant !== 'dice' || viewing || liveStatus !== 'moving' || winner) return keys;
+        if (mode === 'online' && liveTurn !== myColor) return keys;
+        for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+            const p = liveBoard[r][c];
+            if (p && p.player === liveTurn && dice.includes(p.type) && getLegalMoves(liveBoard, { row: r, col: c }, liveTurn, dice, castling).length > 0) keys.add(`${r}-${c}`);
+        }
+        return keys;
+    }, [variant, viewing, liveStatus, winner, mode, myColor, liveTurn, liveBoard, dice, castling]);
     // Normal chess: mark the king of the side to move when it is in check.
     let checkSq: Position | null = null;
     if (variant === 'chess' && (viewing ? !!at?.check : status !== 'gameover') && inCheck(board, turn)) {
@@ -88,7 +100,9 @@ export const Board: React.FC = () => {
                                     'w-[min(calc((100vw-2.5rem)/8),5rem)] h-[min(calc((100vw-2.5rem)/8),5rem)] flex items-center justify-center text-5xl sm:text-6xl cursor-pointer relative',
                                     getSquareColor(r, c, isSelected, isLegal, !!lastMove && ((lastMove.from.row === r && lastMove.from.col === c) || (lastMove.to.row === r && lastMove.to.col === c))),
                                     // Hover effect for valid pieces
-                                    canSelect && !isSelected && 'hover:ring-[6px] hover:ring-black/10 hover:ring-inset'
+                                    canSelect && !isSelected && 'hover:ring-[6px] hover:ring-black/10 hover:ring-inset',
+                                    // Gold border: this piece matches the dice and can move.
+                                    movable.has(`${r}-${c}`) && 'shadow-[inset_0_0_0_4px_#f7c631]'
                                 )}
                             >
                                 {/* Rank/File Coordinates (Chess.com style) */}

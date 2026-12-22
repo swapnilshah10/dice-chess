@@ -1,7 +1,8 @@
+import { ident } from '../lib/identity';
 import { create } from 'zustand';
 import { GameState, Player, Position, PieceType, Variant } from '../types';
-import { INITIAL_BOARD, SIX_SIDED_DICE, timePreset } from '../lib/constants';
-import { applyDiceMove, getLegalMoves, isKingMissing, hasAnyLegalMoves } from '../lib/gameLogic';
+import { INITIAL_BOARD, REROLLS_PER_PLAYER, SIX_SIDED_DICE, timePreset } from '../lib/constants';
+import { applyDiceMove, getLegalMoves, isKingMissing, hasAnyLegalMoves, openingDice } from '../lib/gameLogic';
 import { applyMove, findLegalMove, INITIAL_CASTLING, legalMovesFrom, needsPromotion, outcome, type ChessPos } from '../lib/chessRules';
 import { takebackSteps, undoState, type MoveRec } from '../lib/history';
 import * as net from '../lib/online';
@@ -21,6 +22,7 @@ const localReset = (variant: Variant, timeId: string) => {
         selectedPosition: null as Position | null,
         legalMoves: [] as Position[],
         canMove: true,
+        rerolls: { white: REROLLS_PER_PLAYER, black: REROLLS_PER_PLAYER } as Record<Player, number>,
         castling: { ...INITIAL_CASTLING },
         ep: null as Position | null,
         halfmove: 0,
@@ -35,11 +37,21 @@ const localReset = (variant: Variant, timeId: string) => {
         clock: base ? { white: base, black: base, active: null as Player | null, at: Date.now() } : null,
     };
 };
+// Three dice for the side to move, drawn only from piece types it still has on the board ("smart dice").
+const drawDice = (board: GameState['board'], turn: Player): PieceType[] => {
+    const types = new Set<PieceType>();
+    board.forEach(row => row.forEach(piece => { if (piece && piece.player === turn) types.add(piece.type); }));
+    const pool = types.size > 0 ? Array.from(types) : SIX_SIDED_DICE; // no pieces left (game should be over): fall back to all six
+    return [0, 1, 2].map(() => pool[Math.floor(Math.random() * pool.length)]);
+};
 const chessPosOf = (s: { board: GameState['board']; turn: Player; castling: GameState['castling']; ep: Position | null; halfmove: number }): ChessPos =>
     ({ board: s.board, turn: s.turn, castling: s.castling, ep: s.ep, halfmove: s.halfmove });
 const ONLINE_RESET = {
     mode: 'local' as const, myColor: null, room: null, connection: 'idle' as const,
     opponentConnected: false, rematchVotes: 0, iVotedRematch: false, netError: null, botLevel: null as BotLevel | null,
+    spectating: false, watchers: 0, watchId: null as string | null,
+    players: { white: null, black: null } as GameState['players'],
+    daily: null as string | null,
 };
 
 export const useGameStore = create<GameState>((set, get) => {
@@ -127,13 +139,16 @@ export const useGameStore = create<GameState>((set, get) => {
             onMessage: (m: ServerMsg) => {
                 if (m.t === 'joined') {
                     net.saveSession({ room: m.room, token: m.token });
-                    net.setHello({ t: 'join', room: m.room, token: m.token });
+                    net.setHello({ t: 'join', room: m.room, token: m.token, ...ident() });
                     set(s => ({ myColor: m.color, room: m.room, netError: null, iVotedRematch: s.myColor !== m.color ? false : s.iVotedRematch }));
                     try { window.history.replaceState(null, '', `?room=${m.room}`); } catch { /* ignore */ }
+                } else if (m.t === 'watching') {
+                    set({ spectating: true, netError: null, room: null });
                 } else if (m.t === 'state') {
                     const x = m.s;
                     set(s => ({
-                        board: x.board, turn: x.turn, dice: x.dice, status: x.status, winner: x.winner, canMove: x.canMove,
+                        spectating: x.spectator, watchers: x.watchers, watchId: x.watchId, players: x.players, daily: x.daily,
+                        board: x.board, turn: x.turn, dice: x.dice, status: x.status, winner: x.winner, canMove: x.canMove, rerolls: x.rerolls,
                         botLevel: x.bot, opponentConnected: x.opponentConnected, rematchVotes: x.rematchVotes, lastMove: x.lastMove,
                         variant: x.variant, timeId: x.timeId, castling: x.castling, ep: x.ep, halfmove: x.halfmove, reason: x.reason,
                         clock: x.clock ? { ...x.clock, at: Date.now() } : null, pendingPromotion: null,
@@ -187,11 +202,13 @@ export const useGameStore = create<GameState>((set, get) => {
         });
     },
 
-    createOnline: (bot?: BotLevel) => startNet({ t: 'create', variant: get().variant, time: get().timeId, ...(bot ? { bot } : {}) }, null),
+    createOnline: (bot?: BotLevel) => startNet({ t: 'create', variant: get().variant, time: get().timeId, ...(bot ? { bot } : {}), ...ident() }, null),
+    createDaily: () => startNet({ t: 'create', daily: true, ...ident() }, null),
     joinOnline: (room: string) => {
         const saved = net.loadSession(room);
-        startNet({ t: 'join', room, token: saved?.token }, room);
+        startNet({ t: 'join', room, token: saved?.token, ...ident() }, room);
     },
+    watchOnline: (id: string) => startNet({ t: 'watch', id }, null),
     leaveOnline: () => {
         net.disconnect();
         net.clearSession();
@@ -210,29 +227,26 @@ export const useGameStore = create<GameState>((set, get) => {
         if (status !== 'rolling' || get().variant === 'chess') return;
         startLocalClock();
 
-        // Smart Dice: Only roll pieces that exist on the board for the current player
-        const availableTypes = new Set<PieceType>();
-        board.forEach(row => {
-            row.forEach(piece => {
-                if (piece && piece.player === turn) {
-                    availableTypes.add(piece.type);
-                }
-            });
-        });
-
-        const availableTypesArray = Array.from(availableTypes);
-        // If for some reason no pieces (game should be over), fallback
-        const pool = availableTypesArray.length > 0 ? availableTypesArray : SIX_SIDED_DICE;
-
-        const newDice = [
-            pool[Math.floor(Math.random() * pool.length)],
-            pool[Math.floor(Math.random() * pool.length)],
-            pool[Math.floor(Math.random() * pool.length)],
-        ];
-
+        const newDice = openingDice(drawDice(board, turn), board, turn, !get().moves.some(m => m.c === turn));
         const canMove = hasAnyLegalMoves(board, turn, newDice, get().castling);
 
         set({ dice: newDice, status: 'moving', canMove });
+    },
+
+    rerollDice: () => {
+        const s = get();
+        if (s.variant === 'chess' || s.status !== 'moving' || s.winner || s.rerolls[s.turn] <= 0) return;
+        if (s.mode === 'online') {
+            if (s.turn === s.myColor && !s.daily) net.send({ t: 'reroll' });
+            return;
+        }
+        const newDice = openingDice(drawDice(s.board, s.turn), s.board, s.turn, !s.moves.some(m => m.c === s.turn));
+        set({
+            dice: newDice,
+            canMove: hasAnyLegalMoves(s.board, s.turn, newDice, s.castling),
+            rerolls: { ...s.rerolls, [s.turn]: s.rerolls[s.turn] - 1 },
+            selectedPosition: null, legalMoves: [],
+        });
     },
 
     selectPiece: (pos: Position) => {

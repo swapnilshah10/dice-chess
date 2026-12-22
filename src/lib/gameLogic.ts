@@ -281,3 +281,11 @@ export function hasAnyLegalMoves(
     }
     return false;
 }
+
+/** Opening rule: until a side has made its first move or skip, its roll always includes a pawn (when it still has one), so the opening always has a legal move. */
+export function openingDice(dice: PieceType[], board: Board, turn: Player, opening: boolean): PieceType[] {
+    if (!opening || dice.includes('pawn') || !board.some(row => row.some(p => p && p.player === turn && p.type === 'pawn'))) return dice;
+    const d = [...dice];
+    d[0] = 'pawn';
+    return d;
+}

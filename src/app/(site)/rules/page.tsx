@@ -68,6 +68,7 @@ export default function Page() {
             <p>If your king is attacked on your turn, only a move that removes the attack is legal: move the king, capture the attacker or block the line. In normal chess you can always choose among those. In Dice Chess the dice may not offer you a piece that can do it, which is exactly how games are decided.</p>
 
             <h2>When you cannot move</h2>
+            <p>Each player has three rerolls per game: spend one before you move to roll the dice again. Rerolls are not offered in the daily challenge.</p>
             <p>If none of the pieces that match your dice has a legal move, the game shows <i>No legal moves available</i> and you press <i>Skip Turn</i>. Your turn passes to the opponent, and nothing else changes. You can only skip when you truly have no legal move; in online games the server refuses a skip otherwise.</p>
 
             <h2>Winning</h2>

@@ -36,6 +36,7 @@ export interface GameState {
     selectedPosition: Position | null;
     legalMoves: Position[];
     canMove: boolean;
+    rerolls: Record<Player, number>; // rerolls each side has left this game
     // Game setup: dice variant or normal chess, and a clock preset (see TIME_PRESETS). Online, these mirror the room.
     variant: Variant;
     timeId: string;
@@ -73,6 +74,13 @@ export interface GameState {
     connection: Connection;
     opponentConnected: boolean;
     rematchVotes: number;
+    players: Record<Player, { name: string; rating: number | null } | null>;
+    daily: string | null;
+    createDaily: () => void;
+    spectating: boolean;
+    watchers: number;
+    watchId: string | null;
+    watchOnline: (id: string) => void;
     iVotedRematch: boolean;
     lastMove: { from: Position; to: Position } | null;
     netError: string | null;
@@ -85,5 +93,6 @@ export interface GameState {
     selectPiece: (pos: Position) => void;
     movePiece: (to: Position) => void;
     skipTurn: () => void;
+    rerollDice: () => void;
     resetGame: () => void;
 }

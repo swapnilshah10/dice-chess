@@ -35,6 +35,8 @@ export const DICE_FACES: PieceType[] = ['pawn', 'pawn', 'pawn', 'rook', 'knight'
 // Standard chess pieces: P, R, N, B, Q, K (6 types).
 // A 6-sided die fits perfectly.
 export const SIX_SIDED_DICE: PieceType[] = ['pawn', 'rook', 'knight', 'bishop', 'queen', 'king'];
+/** Free rerolls each player gets per game (not in the daily challenge, where everyone shares the same dice). */
+export const REROLLS_PER_PLAYER = 3;
 
 export interface TimePreset { id: string; label: string; base: number; inc: number } // seconds
 export const TIME_PRESETS: TimePreset[] = [

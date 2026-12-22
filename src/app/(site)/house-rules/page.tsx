@@ -30,7 +30,7 @@ export default function Page() {
             <ul>
                 <li><b>Two dice:</b> roll only two dice and ignore the third. Odds of a given type fall to 30.6% with six types, so skips and surprises rise.</li>
                 <li><b>Four dice:</b> an easier game with more flexibility.</li>
-                <li><b>Reroll token:</b> each player gets one reroll per game to use before moving.</li>
+                <li><b>Rerolls:</b> each player gets three rerolls per game, spent before moving (also when the roll leaves no legal move).</li>
             </ul>
 
             <h2>King rules</h2>
