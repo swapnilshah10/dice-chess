@@ -85,3 +85,15 @@ Here's a quick overview of the key files in the project:
 ## 📜 License
 
 This project is open-source and available under the [MIT License](LICENSE).
+
+## Portal builds (Poki, CrazyGames)
+
+`npm run build:poki` and `npm run build:crazygames` build the game-only `/portal` screen into `dist/<portal>/`
+(index.html at the root, relative paths, about 1.2 MB) and `dist/dice-chess-<portal>.zip` to upload.
+The site build (`npm run build`, `out/`) is unchanged and nothing on the site links to `/portal`.
+
+- The bundle opens the game socket at `wss://dicechess.silentkillerop.me/ws` (`PORTAL_WS_URL` overrides it for tests).
+  The server must accept the portals' origins: `ALLOWED_ORIGIN_REGEX` in `server/docker-compose.yml`, live after a redeploy.
+- `src/lib/portal.ts` wraps both SDKs: gameplay start on the first board or dock input, stop at game over,
+  an ad break (`commercialBreak` / `requestAd('midgame')`) before each new game with game sound muted, portal invite links.
+- Links to site pages (rankings, leaderboard, profile, share and watch links) are hidden in portal builds.
