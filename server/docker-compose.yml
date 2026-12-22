@@ -7,6 +7,8 @@ services:
     ports: ["127.0.0.1:5080:5080"]   # loopback only; Cloudflare tunnel is the sole way in
     environment:
       ALLOWED_ORIGINS: https://dicechess.silentkillerop.me
+      # Portal builds (Poki, CrazyGames) open the game socket from the portals' own game domains.
+      ALLOWED_ORIGIN_REGEX: ^https://([a-z0-9-]+\.)*(poki-gdn\.com|poki\.com|poki\.dev|crazygames\.com|crazygames\.io)$$
       STOCKFISH_URL: http://172.28.50.1:5090   # host service on the bridge gateway (stockfish.service)
     # DATABASE_URL lives in a file outside the repo on the VM (chmod 600). Empty or missing = in-memory only.
     env_file:
