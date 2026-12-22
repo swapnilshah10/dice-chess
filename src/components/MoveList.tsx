@@ -7,6 +7,7 @@ import { useGameStore } from '../store/useGameStore';
 import { INITIAL_BOARD } from '../lib/constants';
 import { notation, replay } from '../lib/history';
 import { download, gifReplay, movesText, pgnText, shareUrl } from '../lib/exportGame';
+import { isPortal } from '../lib/portal';
 
 /** Played moves, clickable, with controls to step back to the very start and forward to the live position. */
 export const MoveList: React.FC = () => {
@@ -90,7 +91,7 @@ export const MoveList: React.FC = () => {
             </div>
             {moves.length > 0 && (
                 <div className="flex flex-wrap items-center gap-2 mt-2 text-xs">
-                    <button onClick={share} className={exp}>Share link</button>
+                    {!isPortal && <button onClick={share} className={exp}>Share link</button>}
                     <button onClick={copy} className={exp}>Copy moves</button>
                     <button onClick={savePgn} className={exp}>PGN</button>
                     <button onClick={saveGif} disabled={busy} className={exp}>{busy ? 'Making GIF…' : 'GIF replay'}</button>

@@ -8,6 +8,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Dices, Flag, Handshake, Trophy } from 'lucide-react';
 import clsx from 'clsx';
 import { inCheck } from '../lib/chessRules';
+import { useInviteLink } from '../lib/useInviteLink';
 
 const PIECE_IMAGES: Record<string, string> = {
     'white-king': '/pieces/w-king.svg',
@@ -228,7 +229,7 @@ const DiceDockInner: React.FC = () => {
         const id = setTimeout(rollDice, AUTO_ROLL_MS);
         return () => clearTimeout(id);
     }, [autoRoll, status, winner, myTurn, waiting, turn, rollDice]);
-    const link = typeof window !== 'undefined' && room ? `${window.location.origin}/?room=${room}` : '';
+    const link = useInviteLink(room);
     const copy = async () => {
         try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { /* clipboard blocked */ }
     };
@@ -348,7 +349,7 @@ export const ChessPanel: React.FC = () => {
 export const ChessDock: React.FC = () => {
     const { over, check, waiting, label, room, turn, myColor, online } = useChessInfo();
     const [copied, setCopied] = React.useState(false);
-    const link = typeof window !== 'undefined' && room ? `${window.location.origin}/?room=${room}` : '';
+    const link = useInviteLink(room);
     const copy = async () => {
         try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { /* clipboard blocked */ }
     };

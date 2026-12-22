@@ -6,6 +6,8 @@ import { Bot, Copy, Check, Users, LogOut, Eye, CalendarDays } from 'lucide-react
 import { useGameStore } from '@/store/useGameStore';
 import { timePreset } from '@/lib/constants';
 import { ProfileCard } from '@/components/ProfileCard';
+import { isPortal, portalInviteRoom } from '@/lib/portal';
+import { useInviteLink } from '@/lib/useInviteLink';
 
 export const OnlinePanel: React.FC = () => {
     const { variant, timeId, mode, room, myColor, connection, opponentConnected, netError, botLevel, spectating, watchers, watchId, daily, createDaily, createOnline, joinOnline, watchOnline, leaveOnline } = useGameStore();
@@ -18,14 +20,15 @@ export const OnlinePanel: React.FC = () => {
         if (autoJoined.current) return;
         autoJoined.current = true;
         const sp = new URLSearchParams(window.location.search);
-        const w = sp.get('watch'), r = sp.get('room');
+        const w = sp.get('watch'), r = isPortal ? portalInviteRoom() : sp.get('room');
         if (sp.get('daily')) createDaily();
         else if (w) watchOnline(w.trim().toLowerCase());
         else if (r) joinOnline(r.trim().toUpperCase());
     }, [joinOnline, watchOnline, createDaily]);
 
-    const link = typeof window !== 'undefined' && room ? `${window.location.origin}/?room=${room}` : '';
-    const watchLink = typeof window !== 'undefined' && watchId ? `${window.location.origin}/?watch=${watchId}` : '';
+    const link = useInviteLink(room);
+    // Watch links and the pages behind the links below live on the game's own site, so portal builds leave them out.
+    const watchLink = !isPortal && typeof window !== 'undefined' && watchId ? `${window.location.origin}/?watch=${watchId}` : '';
     const copyText = async (text: string, done: (v: boolean) => void) => {
         try { await navigator.clipboard.writeText(text); done(true); setTimeout(() => done(false), 1800); } catch { /* clipboard blocked */ }
     };
@@ -48,7 +51,7 @@ export const OnlinePanel: React.FC = () => {
                     <h2 className="text-white font-bold text-sm uppercase tracking-wider flex items-center gap-2"><CalendarDays className="w-4 h-4 text-[#f7c631]" /> Daily challenge</h2>
                     <p className="text-xs text-[#b5b2ad]">Beat Stockfish with the same dice as everyone else today. Fewer moves ranks higher.</p>
                     <button onClick={createDaily} className="w-full py-2.5 rounded-lg font-bold bg-[#403d39] text-white hover:bg-[#4a4743] transition-colors">Play today&apos;s challenge</button>
-                    <Link href="/daily" className="block text-center text-xs text-[#81b64c] hover:underline">Today&apos;s rankings</Link>
+                    {!isPortal && <Link href="/daily" className="block text-center text-xs text-[#81b64c] hover:underline">Today&apos;s rankings</Link>}
                 </div>
                 <div className="bg-[#312e2b] p-4 rounded-lg border border-[#403d39] space-y-3">
                     <h2 className="text-white font-bold text-sm uppercase tracking-wider flex items-center gap-2"><Users className="w-4 h-4" /> Play a friend online</h2>
@@ -64,7 +67,7 @@ export const OnlinePanel: React.FC = () => {
                     </form>
                     <p className="text-xs text-[#989693]">Or keep playing below on this screen with a friend next to you.</p>
                 </div>
-                <ProfileCard />
+                {!isPortal && <ProfileCard />}
             </div>
         );
     }
