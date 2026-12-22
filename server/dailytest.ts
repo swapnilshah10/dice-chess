@@ -1,4 +1,4 @@
-// DATABASE_URL=postgres://postgres:devonly@127.0.0.1:55432/dicechess npx tsx server/dailytest.ts   (starts its own TEST_MODE server on :5095)
+// DATABASE_URL=postgres://<user>:<password>@127.0.0.1:5433/dicechess_test npx tsx server/dailytest.ts   (starts its own TEST_MODE server on :5095)
 import { spawn } from 'node:child_process';
 import WebSocket from 'ws';
 const PORT = 5095;

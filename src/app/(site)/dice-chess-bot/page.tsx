@@ -16,7 +16,7 @@ export default function Page() {
     return (
         <ArticlePage path={info.path} title={info.title} h1="The Dice Chess bot: how Stockfish picks a move"
             intro="Stockfish is built for normal chess, where you can move any piece. Dice Chess limits you to the piece types the dice show. Here is how the bot bridges that gap, plus results from 60 test games."
-            related={["/dice-chess-vs-stockfish", "/dice-chess-single-player", "/dice-chess-computer-faq", "/dice-chess-simulation"]}>
+            related={["/dice-chess-vs-stockfish", "/dice-chess-computer-faq", "/dice-chess-simulation"]}>
 
             <h2>Step by step: one bot turn</h2>
             <ol>

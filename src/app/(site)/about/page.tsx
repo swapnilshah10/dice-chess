@@ -33,6 +33,9 @@ export default function Page() {
             <h2>Who made it</h2>
             <p>Dice Chess is built and run by <a href="https://personal.silentkillerop.me">Swapnil Shah</a>, a backend developer in Mumbai. The same developer also makes <a href="https://atomreaction.silentkillerop.me">Atom Reaction</a>, a realtime multiplayer chain-reaction game, and <a href="https://ultimatetictactoe.silentkillerop.me">Ultimate Tic-Tac-Toe</a>.</p>
 
+            <h2>Watch</h2>
+            <p>Gameplay clips, rules explainers and tips are on the <a href="https://www.youtube.com/@DiceChessGame" rel="me noopener" target="_blank">Dice Chess YouTube channel</a>.</p>
+
             <h2>Open source</h2>
             <p>The code is public on <a href="https://github.com/swapnilshah10/dice-chess" rel="noopener">GitHub</a>. Bug reports, rule suggestions and pull requests are welcome through GitHub issues.</p>
 

@@ -48,7 +48,7 @@ export default function Page() {
 
             <h2>Tips for your first games</h2>
             <ul>
-                <li>You cannot expose your king, so a piece standing between your king and an enemy rook, bishop or queen is <b>pinned</b> and cannot move. The exception: if your king is already in check, any move the dice allow is legal, so you get a chance to run.</li>
+                <li>While your king is not in check, you cannot leave it attacked, so a piece standing between your king and an enemy rook, bishop or queen is <b>pinned</b> and cannot move. When your king is in check, any move the dice allow is legal, so you get a chance to run, but you cannot castle. See the <Link href="/rules">full rules</Link>.</li>
                 <li>Do not worry about being skipped now and then. It happens to both sides.</li>
                 <li>Read the <Link href="/strategy">strategy guide</Link> once you know the basics.</li>
             </ul>

@@ -58,14 +58,13 @@ export default function Page() {
             </ul>
             <p>A rook die alone cannot castle, because the king is the piece that moves. Castling uses your turn, like any other move.</p>
 
-            <h2>Your king must stay safe</h2>
-            <p>A move is illegal if it would leave <b>your own king attacked</b>. That covers three situations:</p>
+            <h2>Your king and check</h2>
+            <p>What the game checks depends on whether your king is attacked at the start of your turn.</p>
             <ul>
-                <li>A piece standing between your king and an enemy rook, bishop or queen is <b>pinned</b> and cannot move off that line.</li>
-                <li>Your king cannot step onto a square an enemy piece attacks.</li>
-                <li>The two kings can never stand next to each other.</li>
+                <li><b>King not attacked:</b> a move is illegal if it would leave your own king attacked. A piece standing between your king and an enemy rook, bishop or queen is <b>pinned</b> and cannot move off that line, your king cannot step onto a square an enemy piece attacks, and the two kings can never stand next to each other.</li>
+                <li><b>King attacked (in check):</b> this safety check is switched off. You may make <b>any move your dice allow</b>, including one that leaves your king attacked, so you always get a chance to run, block or capture. You are not forced to escape, and the rolled piece type and normal piece movement still apply. You cannot castle while your king is attacked.</li>
             </ul>
-            <p>If your king is attacked on your turn, only a move that removes the attack is legal: move the king, capture the attacker or block the line. In normal chess you can always choose among those. In Dice Chess the dice may not offer you a piece that can do it, which is exactly how games are decided.</p>
+            <p>If your king is still attacked after your move, your opponent can capture it and win. In Dice Chess the dice may not offer you a piece that can escape, which is exactly how games are decided.</p>
 
             <h2>When you cannot move</h2>
             <p>Each player has three rerolls per game: spend one before you move to roll the dice again. Rerolls are not offered in the daily challenge.</p>
