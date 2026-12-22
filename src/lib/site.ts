@@ -81,7 +81,7 @@ export const PAGES: PageInfo[] = [
     { path: '/about', nav: 'About', group: 'Site', schemaType: 'AboutPage', title: 'About Dice Chess: A Chess Variant Played With Dice',
       description: 'What Dice Chess is, who built it and why, how the online multiplayer and Stockfish bot work, and how to report bugs or suggest rules. Open source.' },
     { path: '/privacy', nav: 'Privacy', group: 'Site', schemaType: 'WebPage', title: 'Privacy Policy: What Dice Chess Stores and What It Does Not',
-      description: 'Dice Chess has no accounts and no ads, and uses cookieless Cloudflare Web Analytics. See exactly what is stored in your browser and on the server.' },
+      description: 'Dice Chess has no ads and counts visits and games with Cloudflare Web Analytics and Google Analytics. See exactly what is stored in your browser and on the server.' },
     { path: '/dice-chess-unblocked', nav: 'Unblocked', group: 'Learn', title: 'Dice Chess Unblocked: Play at School or Work (Free)',
       description: 'Dice Chess unblocked: free, no download, no sign-up. Works in any browser on phone, tablet or Chromebook. Play a friend online with one link.' },
     { path: '/dice-chess-app', nav: 'App', group: 'Learn', title: 'Dice Chess App: No Download, Play in Your Browser',

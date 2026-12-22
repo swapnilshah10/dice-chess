@@ -22,7 +22,7 @@ export default function Page() {
             <ul>
                 <li><b>No download.</b> The whole game loads as an ordinary web page.</li>
                 <li><b>No sign-up.</b> Open the page and press Roll. Nothing is stored except a small token in your browser so you can rejoin a game.</li>
-                <li><b>No ads, no pop-ups, no cookies.</b> See the <Link href="/privacy">privacy page</Link> for exactly what is stored.</li>
+                <li><b>No ads and no pop-ups.</b> See the <Link href="/privacy">privacy page</Link> for exactly what is stored.</li>
                 <li><b>Light on devices.</b> It runs on school laptops, Chromebooks, older phones and tablets.</li>
             </ul>
 
@@ -52,7 +52,7 @@ export default function Page() {
             </table>
 
             <h2>What the site asks of your device</h2>
-            <p>The site loads about a dozen small scripts and the piece images, uses no plugins, and sets no cookies. It counts visits with cookieless Cloudflare Web Analytics only; the <Link href="/privacy">privacy page</Link> lists everything. Chess is a short, quiet game, so it also suits a break between classes or meetings, within whatever rules your school or workplace sets.</p>
+            <p>The site loads about a dozen small scripts and the piece images, and uses no plugins. It counts visits with Cloudflare Web Analytics and Google Analytics (the second sets cookies and loads after your first click); the <Link href="/privacy">privacy page</Link> lists everything. Chess is a short, quiet game, so it also suits a break between classes or meetings, within whatever rules your school or workplace sets.</p>
 
             <p>New to the rules? <Link href="/how-to-play">How to play</Link> takes about two minutes.</p>
 
