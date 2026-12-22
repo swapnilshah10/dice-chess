@@ -8,7 +8,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "server": "tsx server/index.ts"
+    "server": "tsx server/index.ts",
+    "build:poki": "node scripts/build-portal.mjs poki",
+    "build:crazygames": "node scripts/build-portal.mjs crazygames"
   },
   "dependencies": {
     "clsx": "^2.1.1",

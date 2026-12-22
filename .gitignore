@@ -17,6 +17,10 @@
 /.next/
 /out/
 
+# portal builds (scripts/build-portal.mjs)
+/.next-portal*/
+/dist/
+
 # production
 /build
 
