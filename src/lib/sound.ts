@@ -5,6 +5,12 @@ const KEY = 'dicechess-sound';
 let ctx: AudioContext | null = null;
 let muted: boolean | null = null;
 const subs = new Set<() => void>();
+// Muted while a portal ad plays (not saved, unlike the player's own mute).
+let adMuted = false;
+export const setAdMuted = (m: boolean) => {
+    adMuted = m;
+    if (ctx) void (m ? ctx.suspend() : ctx.resume()).catch(() => {});
+};
 
 export const isMuted = (): boolean => {
     if (muted === null) {
@@ -26,7 +32,7 @@ function audio(): AudioContext | null {
         if (!AC) return null;
         try { ctx = new AC(); } catch { return null; }
     }
-    if (ctx.state === 'suspended') void ctx.resume().catch(() => {});
+    if (ctx.state === 'suspended' && !adMuted) void ctx.resume().catch(() => {});
     return ctx;
 }
 
@@ -55,7 +61,7 @@ function noise(c: AudioContext, t0: number, dur: number, vol: number) {
 }
 
 export function play(name: Sfx) {
-    if (isMuted()) return;
+    if (isMuted() || adMuted) return;
     const c = audio();
     if (!c) return;
     const t = c.currentTime + 0.005;
