@@ -210,7 +210,7 @@ export const DiceDock: React.FC = () => {
 };
 
 const DiceDockInner: React.FC = () => {
-    const { dice, status, rollDice, rerollDice, rerolls, turn, winner, canMove, skipTurn, mode, myColor, room, opponentConnected, daily } = useGameStore();
+    const { dice, status, rollDice, rerollDice, rerolls, turn, winner, canMove, skipTurn, mode, myColor, room, opponentConnected, daily, netBusy } = useGameStore();
     const [copied, setCopied] = React.useState(false);
     const online = mode === 'online';
     const myTurn = !online || turn === myColor;
@@ -280,7 +280,7 @@ const DiceDockInner: React.FC = () => {
                         link ? (
                             <button onClick={copy} className={clsx(btn, 'bg-[#4a7a24] text-white text-base')}>{copied ? 'Link copied' : 'Copy invite link'}</button>
                         ) : (
-                            <div className={clsx(btn, 'flex items-center justify-center bg-[#403d39] text-[#989693] text-sm shadow-none')}>Connecting…</div>
+                            <div className={clsx(btn, 'flex items-center justify-center bg-[#403d39] text-[#989693] text-sm text-center leading-tight shadow-none')}>{netBusy ? 'Too many open games' : 'Connecting…'}</div>
                         )
                     ) : online && !winner && !myTurn ? (
                         <div className={clsx(btn, 'flex items-center justify-center bg-[#403d39] text-[#989693] text-sm text-center leading-tight shadow-none')}>

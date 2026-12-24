@@ -84,10 +84,12 @@ export interface GameState {
     iVotedRematch: boolean;
     lastMove: { from: Position; to: Position } | null;
     netError: string | null;
+    netBusy: boolean;
     createOnline: (bot?: BotLevel) => void;
     botLevel: BotLevel | null;
     joinOnline: (room: string) => void;
     leaveOnline: () => void;
+    retryOnline: () => void;
     requestRematch: () => void;
     rollDice: () => void;
     selectPiece: (pos: Position) => void;

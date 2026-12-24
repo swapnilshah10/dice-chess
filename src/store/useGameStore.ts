@@ -48,7 +48,7 @@ const chessPosOf = (s: { board: GameState['board']; turn: Player; castling: Game
     ({ board: s.board, turn: s.turn, castling: s.castling, ep: s.ep, halfmove: s.halfmove });
 const ONLINE_RESET = {
     mode: 'local' as const, myColor: null, room: null, connection: 'idle' as const,
-    opponentConnected: false, rematchVotes: 0, iVotedRematch: false, netError: null, botLevel: null as BotLevel | null,
+    opponentConnected: false, rematchVotes: 0, iVotedRematch: false, netError: null, netBusy: false, botLevel: null as BotLevel | null,
     spectating: false, watchers: 0, watchId: null as string | null,
     players: { white: null, black: null } as GameState['players'],
     daily: null as string | null,
@@ -128,7 +128,9 @@ export const useGameStore = create<GameState>((set, get) => {
         });
     };
 
+    let lastHello: { hello: Parameters<typeof net.connect>[1]; room: string | null } | null = null;
     const startNet = (hello: Parameters<typeof net.connect>[1], room: string | null) => {
+        lastHello = { hello, room };
         set({ ...localReset(get().variant, get().timeId), ...ONLINE_RESET, mode: 'online', room, connection: 'connecting' });
         net.connect({
             onStatus: st => {
@@ -162,7 +164,11 @@ export const useGameStore = create<GameState>((set, get) => {
                     set({ reaction: { n: m.n, from: m.from, id } });
                     setTimeout(() => set(s => (s.reaction?.id === id ? { reaction: null } : {})), 2600);
                 } else if (m.t === 'error') {
-                    if (m.code === 'no_room' || m.code === 'full') {
+                    if (m.code === 'busy' && !get().myColor && !get().spectating) {
+                        // A new game was refused (too many open games on this network, rate limit, server full): say so and stop, instead of sitting on "Connecting".
+                        net.disconnect();
+                        set({ ...localReset(get().variant, get().timeId), ...ONLINE_RESET, mode: 'online', netError: /open games/.test(m.msg) ? 'Too many games are already open on this network.' : m.msg, netBusy: true });
+                    } else if (m.code === 'no_room' || m.code === 'full') {
                         net.disconnect();
                         set({ ...localReset(get().variant, get().timeId), ...ONLINE_RESET, mode: 'online', netError: m.msg });
                     } else {
@@ -209,6 +215,7 @@ export const useGameStore = create<GameState>((set, get) => {
         startNet({ t: 'join', room, token: saved?.token, ...ident() }, room);
     },
     watchOnline: (id: string) => startNet({ t: 'watch', id }, null),
+    retryOnline: () => { if (lastHello) startNet(lastHello.hello, lastHello.room); },
     leaveOnline: () => {
         net.disconnect();
         net.clearSession();
