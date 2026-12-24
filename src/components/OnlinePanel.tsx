@@ -86,7 +86,7 @@ export const OnlinePanel: React.FC = () => {
         return (
             <div className="bg-[#312e2b] p-4 rounded-lg border border-[#403d39] space-y-3 text-sm">
                 {netError ? <p className="text-[#fa7369] font-bold" role="alert">{netError}</p> : <p className="text-[#989693]">Connecting…</p>}
-                {netBusy && <p className="text-[#c3c0bb]">Open games on this network close by themselves about 2 hours after the last move. Try again in a while.</p>}
+                {netBusy && <p className="text-[#c3c0bb]">{/^Too many games/.test(netError ?? '') ? 'Open games on this network close by themselves about 2 hours after the last move. ' : ''}Try again in a while.</p>}
                 {netBusy && <button onClick={retryOnline} className="w-full py-2 rounded bg-[#4a7a24] text-white hover:bg-[#3f6a1e] font-bold">Try again</button>}
                 <button onClick={leaveOnline} className="w-full py-2 rounded bg-[#403d39] text-white hover:bg-[#4a4743] font-bold">Back</button>
             </div>

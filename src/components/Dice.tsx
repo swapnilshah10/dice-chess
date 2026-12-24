@@ -280,7 +280,7 @@ const DiceDockInner: React.FC = () => {
                         link ? (
                             <button onClick={copy} className={clsx(btn, 'bg-[#4a7a24] text-white text-base')}>{copied ? 'Link copied' : 'Copy invite link'}</button>
                         ) : (
-                            <div className={clsx(btn, 'flex items-center justify-center bg-[#403d39] text-[#989693] text-sm text-center leading-tight shadow-none')}>{netBusy ? 'Too many open games' : 'Connecting…'}</div>
+                            <div className={clsx(btn, 'flex items-center justify-center bg-[#403d39] text-[#989693] text-sm text-center leading-tight shadow-none')}>{netBusy ? 'Game not started' : 'Connecting…'}</div>
                         )
                     ) : online && !winner && !myTurn ? (
                         <div className={clsx(btn, 'flex items-center justify-center bg-[#403d39] text-[#989693] text-sm text-center leading-tight shadow-none')}>
