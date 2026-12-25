@@ -44,7 +44,7 @@ export default function Home() {
                 <div className="max-w-5xl mx-auto dc-prose">
                     <p className="lead max-w-3xl">Roll three dice, move a piece that matches, and capture the enemy king. Play the <b>Stockfish</b> computer on Easy, Normal or Hard, or send one link to a friend. Free, no account.</p>
                     <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-6">
-                        <div className="dc-card"><b>1. Roll</b><p className="!mt-1 text-sm">Three dice show which piece types you may move this turn.</p></div>
+                        <div className="dc-card"><b>1. Roll</b><p className="!mt-1 text-sm">Three dice show which piece types you may move this turn. Each player gets 3 rerolls per game.</p></div>
                         <div className="dc-card"><b>2. Move</b><p className="!mt-1 text-sm">Pick a matching piece. It moves exactly like in chess.</p></div>
                         <div className="dc-card"><b>3. Protect your king</b><p className="!mt-1 text-sm">A king in check can still be left there, and you cannot always roll the answer.</p></div>
                         <div className="dc-card"><b>4. Capture the king</b><p className="!mt-1 text-sm">The first king captured ends the game.</p></div>
@@ -69,7 +69,7 @@ export default function Home() {
                         <div><dt className="text-white font-bold">Is Dice Chess free?</dt><dd>Yes. It is free, with no sign-up, no ads and no download.</dd></div>
                         <div><dt className="text-white font-bold">How do I play Dice Chess online with a friend?</dt><dd>Create a game, copy the invite link and send it. When your friend opens it, the game starts. See <Link href="/play-online-with-friends">playing online with friends</Link>.</dd></div>
                         <div><dt className="text-white font-bold">How is it different from normal chess?</dt><dd>Three dice decide which piece types you may move, and the game ends when a king is captured. Read the full <Link href="/dice-chess-vs-chess">Dice Chess vs chess</Link> comparison.</dd></div>
-                        <div><dt className="text-white font-bold">What if my roll gives me no legal move?</dt><dd>Your turn is skipped. About 30% of first rolls do this. See the <Link href="/opening-rolls">opening rolls odds</Link>.</dd></div>
+                        <div><dt className="text-white font-bold">What if my roll gives me no legal move?</dt><dd>You can spend one of your 3 rerolls per game to roll again before you move. If no roll gives you a legal move, you skip and the turn passes. About 30% of first rolls leave no legal move. See the <Link href="/opening-rolls">opening rolls odds</Link>.</dd></div>
                     </dl>
 
                     <h2 className="!mt-12">Learn the game</h2>
