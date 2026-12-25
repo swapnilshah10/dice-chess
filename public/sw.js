@@ -1,5 +1,5 @@
 /* Dice Chess service worker: app shell for offline play. Bump VERSION to drop old caches. */
-const VERSION = 'dc-v1';
+const VERSION = 'dc-v2';
 const SHELL = ['/', '/icon-192.png', '/icon-512.png', '/pieces/w-knight.svg'];
 
 self.addEventListener('install', e => {
@@ -20,7 +20,10 @@ self.addEventListener('fetch', e => {
     if (req.method !== 'GET') return;
     const url = new URL(req.url);
     if (url.origin !== self.location.origin) return;
-    if (url.pathname === '/ws' || url.pathname === '/health' || url.pathname === '/sw.js') return;
+    if (url.pathname === '/ws' || url.pathname.startsWith('/api/') || url.pathname === '/health' || url.pathname === '/sw.js') return;
+    // Live data and Next.js RSC payloads are network-only: never serve or store a stale copy.
+    if (req.headers.has('rsc') || req.headers.has('next-router-state-tree') || url.searchParams.has('_rsc')
+        || (req.headers.get('accept') || '').includes('text/x-component')) return;
 
     // Pages: network first so a deploy shows up at once, cached copy (or the game) when offline.
     if (req.mode === 'navigate') {
