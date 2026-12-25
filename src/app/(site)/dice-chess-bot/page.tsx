@@ -16,7 +16,7 @@ export default function Page() {
     return (
         <ArticlePage path={info.path} title={info.title} h1="The Dice Chess bot: how Stockfish picks a move"
             intro="Stockfish is built for normal chess, where you can move any piece. Dice Chess limits you to the piece types the dice show. Here is how the bot bridges that gap, plus results from 60 test games."
-            related={["/dice-chess-vs-stockfish", "/dice-chess-computer-faq", "/dice-chess-simulation"]}>
+            related={["/dice-chess-vs-stockfish", "/dice-chess-simulation"]}>
 
             <h2>Step by step: one bot turn</h2>
             <ol>
@@ -60,7 +60,7 @@ export default function Page() {
             <p>These are the gaps to aim at. Read the <Link href="/strategy">strategy guide</Link>, keep more piece types than the bot, and attack when its pool is small.</p>
 
             <h2>Fair play</h2>
-            <p>The bot gets no hidden help: the server rolls its dice, validates its moves and runs its clock. Its only special ability is a strong engine. See the <Link href="/dice-chess-computer-faq">computer FAQ</Link> for more questions, or <Link href="/#play-computer">play it now</Link>.</p>
+            <p>The bot gets no hidden help: the server rolls its dice, validates its moves and runs its clock. Its only special ability is a strong engine. See the <Link href="/dice-chess-vs-stockfish">Stockfish page</Link> for the FAQ, or <Link href="/#play-computer">play it now</Link>.</p>
         </ArticlePage>
     );
 }

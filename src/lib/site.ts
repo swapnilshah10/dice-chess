@@ -36,8 +36,6 @@ export const PAGES: PageInfo[] = [
       description: 'Add a playable Dice Chess board to your blog or site with one iframe line. Free, no account or API key, works against Stockfish or a friend.' },
     { path: '/dice-chess-bot', nav: 'The bot', group: 'Tools', title: 'Dice Chess Bot: How the Stockfish AI Picks Moves',
       description: 'How the Dice Chess bot works: Stockfish searches only the moves your dice allow. Results from test games for each level, speed and limits.' },
-    { path: '/dice-chess-computer-faq', nav: 'Computer FAQ', group: 'Tools', title: 'Dice Chess vs Computer FAQ: Bot, Levels and Single Player',
-      description: 'Answers about the Dice Chess computer opponent: is there single player, which engine it uses, can it cheat, how fast it is and what happens when it fails.' },
     { path: '/dice-chess-vs-stockfish', nav: 'vs Stockfish', group: 'Learn', inNav: true, title: 'Dice Chess vs Stockfish: Easy, Normal and Hard Levels',
       description: 'Pick a Stockfish level for Dice Chess: how Easy, Normal and Hard differ, how the engine copes with the dice, and tips for beating it. Free, no sign-up.' },
     { path: '/how-to-play', nav: 'How to play', group: 'Learn', inNav: true, title: 'How to Play Dice Chess in 2 Minutes (Free, No Sign-Up)',

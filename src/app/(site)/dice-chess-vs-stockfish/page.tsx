@@ -18,6 +18,14 @@ const QA: [string, string][] = [
     ['Does Stockfish know about the dice?', 'It does not roll or predict dice. Each turn the server rolls for it, works out which moves the dice allow, and asks Stockfish to pick the best one among only those moves.'],
     ['Can I play normal chess against Stockfish here?', 'Yes. Switch the game type to Normal chess before you start, and the same three levels play chess with castling, en passant and promotion. Check is not enforced in this mode, for you and for the computer: you may ignore a check, step your king into an attacked square or move a pinned piece, and there is no checkmate. The game ends when a king is captured. Draws are stalemate (no piece can move), insufficient material and the fifty-move rule, with no draw by repetition. You still cannot castle out of, through or into an attacked square. Stockfish only picks among moves that keep its own king safe, as in textbook chess; if the engine is unavailable, a simple fallback bot plays and it may leave its king attacked.'],
     ['Can I beat it?', 'On Easy and Normal, yes, often. On Hard it plays its best move every time, so expect to lose more in normal chess. In Dice Chess the dice add luck for both sides, so even Hard can be beaten.'],
+    ['Which engine is the Dice Chess bot?', 'Stockfish, the open-source chess engine. The server runs Stockfish 17.1 and asks it to choose among the moves your dice allow.'],
+    ['Can I play the Dice Chess bot offline?', 'No. The engine runs on the game server, so you need a connection. Nothing needs to be downloaded or installed.'],
+    ['Can the bot cheat or see my dice?', 'The bot has no special information. It sees the board, as you do, and its own roll. It cannot change a roll or make an illegal move, because the server rolls and validates.'],
+    ['Why does the bot sometimes make a bad move?', 'Easy and Normal play a random legal move on purpose some of the time (30% and 8%), and their engine strength is limited. Stockfish also judges positions as normal chess, so it does not weigh how the dice will fall next turn.'],
+    ['How long does the bot take to move?', 'Usually about half a second of thinking plus a short pause so you can follow the move. In our test games the engine averaged roughly 0.35 to 0.4 seconds per move on Easy and Normal.'],
+    ['What happens if the engine is unavailable?', 'The bot falls back to a simple move: it takes the biggest capture if there is one, otherwise a random legal move. The game never freezes waiting for it.'],
+    ['Can the bot castle, skip a turn or take back a move?', 'It castles when a king die allows it and the position is safe, skips when its dice give no legal move, and always accepts your takeback request. It also agrees to a rematch.'],
+    ['Do I need to sign in to save my game?', 'No account is needed. Your seat is saved in your browser, so reopening the same game link in the same browser resumes the game.'],
 ];
 const faqLd = { '@type': 'FAQPage', mainEntity: QA.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
 
@@ -25,7 +33,7 @@ export default function Page() {
     return (
         <ArticlePage path={info.path} title={info.title} h1="Play Dice Chess against Stockfish"
             intro="Roll three dice, move a piece they name, and try to capture the king of Stockfish, the world's strongest open-source chess engine. Free, instant, no account."
-            related={["/dice-chess-bot", "/dice-chess-computer-faq", "/strategy"]} ldExtra={[faqLd]}>
+            related={["/dice-chess-bot", "/faq", "/strategy"]} ldExtra={[faqLd]}>
 
             <p><Link href="/#play-computer" className="dc-btn">Play vs Stockfish now</Link></p>
 

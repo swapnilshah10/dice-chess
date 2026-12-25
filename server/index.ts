@@ -740,7 +740,10 @@ const http = createServer((req, res) => {
     if (path === '/index.html') { res.writeHead(301, { location: '/' }); return void res.end(); }
     if (path.endsWith('.html') && path !== '/404.html') { res.writeHead(301, { location: path.slice(0, -5) }); return void res.end(); }
     // Retired page: its unique text now lives on the Stockfish page. One 301, no chain.
-    const MOVED: Record<string, string> = { '/dice-chess-single-player': '/dice-chess-vs-stockfish' };
+    const MOVED: Record<string, string> = {
+        '/dice-chess-single-player': '/dice-chess-vs-stockfish',
+        '/dice-chess-computer-faq': '/dice-chess-vs-stockfish',
+    };
     if (MOVED[path]) { res.writeHead(301, { location: MOVED[path] }); return void res.end(); }
     let file = normalize(join(STATIC_DIR, path === '/' ? 'index.html' : path));
     if (!file.startsWith(STATIC_DIR)) return void res.writeHead(403).end();
