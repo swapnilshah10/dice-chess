@@ -22,7 +22,7 @@ export default function Page() {
             <h2>What is stored in your browser</h2>
             <ul>
                 <li><b>A game seat token.</b> When you start or join an online game, your browser saves the game code and a random token in local storage so you can rejoin the same seat after a refresh. You can remove it by leaving the game or clearing site data.</li>
-                <li><b>Your anonymous profile.</b> The first time you play, your browser makes a long random secret (a player id) and saves it in local storage. It is your login: there is no password and no email. You can also choose a nickname, which is saved in the same place. Clear your site data and the profile is gone from this browser, and nobody can get it back for you.</li>
+                <li><b>Your anonymous profile.</b> The first time you start or join an online or computer game, or open your profile box, your browser makes a long random secret (a player id) and saves it in local storage. It is your login: there is no password and no email. You can also choose a nickname, which is saved in the same place. Clear your site data and the profile is gone from this browser, and nobody can get it back for you.</li>
                 <li>The game itself sets no cookies. Google Analytics sets its own cookies (see Analytics below).</li>
             </ul>
 
