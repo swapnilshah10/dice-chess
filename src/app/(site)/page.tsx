@@ -81,10 +81,9 @@ export default function Home() {
                             ['/rules', 'Rules', 'Dice, moves, king safety and winning, with the odds.'],
                             ['/strategy', 'Strategy', 'Nine tips that follow from the dice odds.'],
                             ['/opening-rolls', 'Opening rolls', 'Why 29.6% of first rolls leave you stuck, and what to play.'],
-                            ['/pieces', 'The six pieces', 'How each piece behaves when the dice choose.'],
+                            ['/pieces', 'The six pieces', 'How each piece moves and how it behaves when the dice choose.'],
                             ['/odds-calculator', 'Odds calculator', 'Your chance of rolling the piece you need.'],
                             ['/play-online-with-friends', 'Play with friends', 'Invite links, rejoining and troubleshooting.'],
-                            ['/how-chess-pieces-move', 'How pieces move', 'A one-minute guide to every chess piece.'],
                             ['/dice-chess-variants', 'Variants compared', 'One die, two dice or three: how they differ.'],
                             ['/dice-chess-simulation', 'Simulation data', '3,000 random games: skips, captures and length.'],
                         ].map(([href, name, text]) => (

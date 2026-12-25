@@ -53,7 +53,7 @@ export const PAGES: PageInfo[] = [
     { path: '/house-rules', nav: 'House rules', group: 'Learn', title: 'Dice Chess House Rules: 8 Fun Variants to Try',
       description: 'Ideas for house rules and handicaps for Dice Chess when you play on one screen: two dice, forced rolls, king insurance and more.' },
     { path: '/pieces', nav: 'Pieces', group: 'Pieces', inNav: true, title: 'Dice Chess Pieces: Which One Will the Dice Give You?',
-      description: 'Guide to all six Dice Chess pieces: how often each appears, which ones can move on turn one, and what each is best at.' },
+      description: 'Guide to all six Dice Chess pieces: how each one moves, how often it appears, which can move on turn one and what each is best at.' },
     { path: '/pieces/pawn', nav: 'Pawn', group: 'Pieces', parent: '/pieces', title: 'Pawn in Dice Chess: How It Moves, Odds and Tactics',
       description: 'How the pawn works in Dice Chess: promotion, 16 legal opening moves, why pawn rolls are the safest and when to hold pawns back.' },
     { path: '/pieces/knight', nav: 'Knight', group: 'Pieces', parent: '/pieces', title: 'Knight in Dice Chess: How It Moves, Odds and Tactics',
@@ -86,8 +86,6 @@ export const PAGES: PageInfo[] = [
       description: 'Looking for a Dice Chess app? There is nothing to install. Play free in your browser on any device, or add it to your home screen in seconds.' },
     { path: '/dice-chess-variants', nav: 'Variants', group: 'Learn', title: 'Dice Chess Variants: One Die vs Three, Compared',
       description: 'Chess with dice comes in many forms: one die, two dice or three. See how each variant works, how the odds differ and which one this site uses.' },
-    { path: '/how-chess-pieces-move', nav: 'How pieces move', group: 'Learn', title: 'How Chess Pieces Move: Quick Guide for Beginners',
-      description: 'How does a rook move? What does a bishop do? A one-minute guide to how every chess piece moves and captures, plus a moves summary table.' },
     { path: '/dice-chess-simulation', nav: 'Simulation', group: 'Tools', title: 'Dice Chess Simulation: What 3,000 Random Games Show',
       description: 'We simulated 3,000 Dice Chess games with random legal moves. Game length, skip rate, captures and win rates, with the method and the code.' },
 ];

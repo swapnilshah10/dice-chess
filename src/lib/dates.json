@@ -95,10 +95,6 @@
   "published": "2026-12-02",
   "modified": "2026-12-22"
  },
- "/how-chess-pieces-move": {
-  "published": "2026-12-15",
-  "modified": "2026-12-16"
- },
  "/how-to-play": {
   "published": "2026-12-02",
   "modified": "2026-12-18"
@@ -117,7 +113,7 @@
  },
  "/pieces": {
   "published": "2026-12-02",
-  "modified": "2026-12-16"
+  "modified": "2026-12-25"
  },
  "/pieces/bishop": {
   "published": "2026-12-02",

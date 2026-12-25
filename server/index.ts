@@ -743,6 +743,7 @@ const http = createServer((req, res) => {
     const MOVED: Record<string, string> = {
         '/dice-chess-single-player': '/dice-chess-vs-stockfish',
         '/dice-chess-computer-faq': '/dice-chess-vs-stockfish',
+        '/how-chess-pieces-move': '/pieces',
     };
     if (MOVED[path]) { res.writeHead(301, { location: MOVED[path] }); return void res.end(); }
     let file = normalize(join(STATIC_DIR, path === '/' ? 'index.html' : path));
