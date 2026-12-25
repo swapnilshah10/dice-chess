@@ -17,18 +17,24 @@ export default function Page() {
             intro="What Dice Chess stores in your browser and on its server, in plain language."
             related={["/about","/faq"]}>
 
-            <p>The short version: Dice Chess has no advertising. It uses two analytics services to count visits and games: Cloudflare Web Analytics (cookieless) and Google Analytics. It does not ask for your name, email or location.</p>
+            <p>The short version: Dice Chess has no advertising. It uses two analytics services to count visits and games: Cloudflare Web Analytics (cookieless) and Google Analytics. It does not ask for your name, email or location. Playing online or the daily challenge creates an anonymous profile (a random secret kept in your browser, plus an optional nickname), described below.</p>
 
             <h2>What is stored in your browser</h2>
             <ul>
                 <li><b>A game seat token.</b> When you start or join an online game, your browser saves the game code and a random token in local storage so you can rejoin the same seat after a refresh. You can remove it by leaving the game or clearing site data.</li>
+                <li><b>Your anonymous profile.</b> The first time you play, your browser makes a long random secret (a player id) and saves it in local storage. It is your login: there is no password and no email. You can also choose a nickname, which is saved in the same place. Clear your site data and the profile is gone from this browser, and nobody can get it back for you.</li>
                 <li>The game itself sets no cookies. Google Analytics sets its own cookies (see Analytics below).</li>
             </ul>
 
             <h2>What the game server holds</h2>
             <ul>
-                <li><b>Game state in memory:</b> the board, whose turn it is, the dice, and whether each player is connected. It lives in the server&apos;s memory only, is never written to a database, and is deleted two hours after both players have left or whenever the server restarts.</li>
-                <li><b>Your IP address</b> is seen by the network provider that carries the traffic (Cloudflare) and by the server when a connection opens, as with any website. The game does not store it with your games or use it to identify you.</li>
+                <li><b>Open games:</b> the board, whose turn it is, the dice, the moves so far and each seat&apos;s token. They are saved in the server&apos;s database so a game survives a server restart, and are deleted about two hours after the last activity with nobody in the game. The record of an open game also holds the IP address of the person who created it, only so the server can limit how many games one network keeps open. It is deleted with the game.</li>
+                <li><b>Your profile:</b> only a SHA-256 hash of your secret id is stored, never the id itself, so the server and anyone who got a copy of the database cannot play as you. Next to the hash the server keeps your nickname (or a random one such as BraveKnight1234 if you never chose one), when you were created and last seen, and one rating per game type (Dice Chess and Normal chess) with your games, wins, losses and draws.</li>
+                <li><b>Saved games:</b> when a game finishes, the server saves its result: the game type, the hashed ids of the two players (a computer opponent has none), the winner, how it ended, the level of the computer if there was one, the time, whether it was rated, and a game code that holds every move so the game can be replayed or analysed. Only games between two different people count for ratings. These saved results are kept and have no automatic deletion.</li>
+                <li><b>Daily challenge:</b> if you win the daily puzzle, the server keeps the day, your hashed id, your move count and the game code of your win.</li>
+                <li><b>Leaderboard:</b> the public leaderboards and the daily results list your nickname, rating or move count, and a short code that is the first part of your id hash. They never show your secret id. Anyone can see your nickname there, so do not use your real name.</li>
+                <li><b>Your IP address</b> is seen by the network provider that carries the traffic (Cloudflare) and by the server when a connection opens, as with any website. Apart from the open-game limit above, the game does not store it with your games, saved results or profile, and does not use it to identify you.</li>
+                <li><b>Removing your data:</b> there is no delete button yet. To ask for your profile, ratings and saved results to be removed, open an issue on the GitHub repository linked at the bottom and give your nickname. Never post your secret id in a public issue.</li>
             </ul>
 
             <h2>Analytics</h2>
