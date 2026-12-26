@@ -3,25 +3,42 @@ import type { ReactNode } from 'react';
 import { JsonLd } from './JsonLd';
 import { AUTHOR, ORG, ORG_REF, PAGES, type PageInfo, SITE_NAME, SITE_URL, UPDATED, canonical, pageDates } from '@/lib/site';
 
+// Header dropdowns. The links stay in the HTML (hidden by CSS), so crawlers still see them.
+const MENUS: [string, [string, string][]][] = [
+    ['Play', [['/', 'New game'], ['/dice-chess-vs-stockfish', 'vs Stockfish'], ['/daily', 'Daily challenge'], ['/play-online-with-friends', 'With friends'], ['/leaderboard', 'Leaderboard']]],
+    ['Learn', [['/how-to-play', 'How to play'], ['/rules', 'Rules'], ['/strategy', 'Strategy'], ['/pieces', 'Pieces'], ['/faq', 'FAQ']]],
+    ['Tools', [['/odds-calculator', 'Odds calculator'], ['/opening-rolls', 'Opening rolls'], ['/glossary', 'Glossary'], ['/about', 'About']]],
+];
+
 export function SiteNav() {
-    const links = PAGES.filter(p => p.inNav);
     return (
         <>
             <a href="#main" className="dc-skip">Skip to content</a>
             <header className="dc-header">
                 <div className="max-w-5xl mx-auto px-4 flex items-center gap-2 min-h-[56px]">
-                    <Link href="/" className="font-black text-xl text-white tracking-tight mr-auto min-h-[44px] inline-flex items-center" aria-label="DiceChess home">
+                    <Link href="/" className="order-first font-black text-xl text-white tracking-tight mr-auto md:mr-4 min-h-[44px] inline-flex items-center" aria-label="DiceChess home">
                         <span className="text-[#81b64c]">Dice</span>Chess
                     </Link>
-                    <nav aria-label="Main" className="hidden md:flex items-center gap-1 text-sm">
-                        {links.map(p => <Link key={p.path} href={p.path} prefetch={false} className="dc-navlink">{p.nav}</Link>)}
+                    <nav aria-label="Main" className="hidden md:flex items-center gap-1 text-sm mr-auto">
+                        {MENUS.map(([name, items]) => (
+                            <div key={name} className="dc-drop">
+                                <button type="button" className="dc-navlink gap-1 font-bold">{name} <span aria-hidden className="text-[10px]">▼</span></button>
+                                <div className="dc-drop-menu">
+                                    {items.map(([href, label]) => <Link key={href} href={href} prefetch={false} className="dc-navlink">{label}</Link>)}
+                                </div>
+                            </div>
+                        ))}
                     </nav>
                     <Link href="/" className="dc-btn text-sm !min-h-[40px]">Play</Link>
                     <details className="md:hidden relative">
                         <summary className="list-none dc-navlink !px-3" aria-label="Open menu">Menu</summary>
-                        <nav aria-label="Mobile" className="absolute right-0 mt-2 w-56 bg-[#262421] border border-[#403d39] rounded-lg p-2 shadow-xl flex flex-col">
-                            {links.map(p => <Link key={p.path} href={p.path} prefetch={false} className="dc-navlink">{p.nav}</Link>)}
-                            <Link href="/about" prefetch={false} className="dc-navlink">About</Link>
+                        <nav aria-label="Mobile" className="absolute right-0 mt-2 w-60 max-h-[75dvh] overflow-y-auto bg-[#262421] border border-[#403d39] rounded-lg p-2 shadow-xl flex flex-col">
+                            {MENUS.map(([name, items]) => (
+                                <div key={name} className="flex flex-col">
+                                    <p className="px-2.5 pt-2 text-xs font-bold uppercase tracking-wider text-[#989693]">{name}</p>
+                                    {items.map(([href, label]) => <Link key={href} href={href} prefetch={false} className="dc-navlink">{label}</Link>)}
+                                </div>
+                            ))}
                         </nav>
                     </details>
                 </div>

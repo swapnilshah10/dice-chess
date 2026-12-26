@@ -85,3 +85,8 @@ a.dc-card:hover { border-color: #81b64c; transform: translateY(-2px); }
 /* Home page play view: size the board so it and the dice dock fit one screen. */
 .dc-play { --dc-sq: max(2rem, min((100vw - 2.5rem) / 8, (100dvh - 330px) / 8, 5rem)); }
 @media (min-width: 64rem) { .dc-play { --dc-sq: max(2rem, min((100dvh - 190px) / 8, 5rem)); } }
+
+/* Header dropdowns: open on hover or keyboard/tap focus. */
+.dc-drop { position: relative; }
+.dc-drop-menu { position: absolute; left: 0; top: 100%; min-width: 13rem; display: flex; flex-direction: column; padding: 0.4rem; background: #262421; border: 1px solid #403d39; border-radius: 0.5rem; box-shadow: 0 12px 28px rgba(0,0,0,0.45); visibility: hidden; opacity: 0; transition: opacity 0.15s, visibility 0.15s; }
+.dc-drop:hover .dc-drop-menu, .dc-drop:focus-within .dc-drop-menu { visibility: visible; opacity: 1; }
