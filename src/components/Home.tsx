@@ -4,9 +4,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { Game } from '@/components/Game';
-import { GameSetup } from '@/components/GameSetup';
 import { useGameStore } from '@/store/useGameStore';
-import { timePreset } from '@/lib/constants';
+import { TIME_PRESETS, timePreset } from '@/lib/constants';
 import * as net from '@/lib/online';
 import type { BotLevel } from '@/lib/protocol';
 import type { Variant } from '@/types';
@@ -154,6 +153,33 @@ function HowToDialog({ ask, onOk, onCancel }: { ask: Ask; onOk: () => void; onCa
     );
 }
 
+const select = 'w-full min-h-12 rounded-lg bg-[#312e2b] border border-[#5a5753] px-3 text-base font-bold text-white outline-none focus:border-[#81b64c] disabled:opacity-50 cursor-pointer';
+
+/** Game type and clock as two dropdowns. Applies to computer, friend and same-screen games, not the daily challenge. */
+function Setup({ locked }: { locked: boolean }) {
+    const { variant, timeId, mode, setVariant, setTimeId, leaveOnline } = useGameStore();
+    // A finished or refused online game is closed first: setup only applies to a new game.
+    const change = (apply: () => void) => { if (mode === 'online') leaveOnline(); apply(); };
+    return (
+        <div id="game-setup" className="scroll-mt-20 mb-3">
+            <div className="grid grid-cols-2 gap-2">
+                <label className="text-sm font-bold text-[#c3c0bb]">Game
+                    <select value={variant} disabled={locked} onChange={e => change(() => setVariant(e.target.value as Variant))} className={`${select} mt-1`}>
+                        <option value="dice">Dice Chess</option>
+                        <option value="chess">Normal chess</option>
+                    </select>
+                </label>
+                <label className="text-sm font-bold text-[#c3c0bb]">Clock
+                    <select value={timeId} disabled={locked} onChange={e => change(() => setTimeId(e.target.value))} className={`${select} mt-1`}>
+                        {TIME_PRESETS.map(t => <option key={t.id} value={t.id}>{t.label}</option>)}
+                    </select>
+                </label>
+            </div>
+            {locked && <p className="text-sm mt-2">To change these, <button onClick={leaveOnline} className="underline text-[#a3d16a]">leave your current game</button>.</p>}
+        </div>
+    );
+}
+
 function Lobby({ begin, open }: { begin: (a: Ask) => void; open: () => void }) {
     const { variant, timeId, mode, room, spectating, status, moves, createOnline, createDaily, joinOnline, leaveOnline, resetGame } = useGameStore();
     const [code, setCode] = useState('');
@@ -203,6 +229,7 @@ function Lobby({ begin, open }: { begin: (a: Ask) => void; open: () => void }) {
 
             <section className={card} aria-labelledby="h-person">
                 <h2 id="h-person" className={heading}>Play with a person</h2>
+                <Setup locked={online && inProgress} />
                 <div className="grid gap-2">
                     <button onClick={() => begin({ variant, start: () => createOnline() })} className={secondary}>Invite a friend online</button>
                     <form className="flex gap-2" onSubmit={e => { e.preventDefault(); if (code.trim()) begin({ variant: 'dice', byCode: true, start: () => joinOnline(code.trim().toUpperCase()) }); }}>
@@ -222,19 +249,6 @@ function Lobby({ begin, open }: { begin: (a: Ask) => void; open: () => void }) {
                 <button onClick={() => begin({ variant: 'dice', start: createDaily })} className={secondary}>Play today&apos;s challenge</button>
                 <Link href="/daily" prefetch={false} className="inline-block mt-2 py-1 text-sm text-[#a3d16a] underline">Today&apos;s rankings</Link>
             </section>
-
-            <div id="game-setup" className="scroll-mt-20">
-                {online && inProgress ? (
-                    <div className={card}>
-                        <h2 className={heading}>Game setup</h2>
-                        <p className="text-sm mb-3">Leave your current game to change the game type or clock.</p>
-                        <button onClick={leaveOnline} className={secondary}>Leave current game</button>
-                    </div>
-                ) : (
-                    // A finished or refused online game is closed first: setup only applies to a new game.
-                    <div onClickCapture={() => { if (online) leaveOnline(); }}><GameSetup /></div>
-                )}
-            </div>
 
             <nav aria-label="Learn and compete" className="lg:col-span-2 flex flex-wrap gap-2">
                 {MORE.map(([href, name]) => <Link key={href} href={href} prefetch={false} className="dc-btn dc-btn-ghost">{name}</Link>)}
