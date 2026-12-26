@@ -97,7 +97,7 @@ export const Board: React.FC = () => {
                                 key={`${r}-${c}`}
                                 onClick={() => selectPiece({ row: r, col: c })}
                                 className={clsx(
-                                    'w-[min(calc((100vw-2.5rem)/8),5rem)] h-[min(calc((100vw-2.5rem)/8),5rem)] flex items-center justify-center text-5xl sm:text-6xl cursor-pointer relative',
+                                    'w-[var(--dc-sq,min(calc((100vw-2.5rem)/8),5rem))] h-[var(--dc-sq,min(calc((100vw-2.5rem)/8),5rem))] flex items-center justify-center text-5xl sm:text-6xl cursor-pointer relative',
                                     getSquareColor(r, c, isSelected, isLegal, !!lastMove && ((lastMove.from.row === r && lastMove.from.col === c) || (lastMove.to.row === r && lastMove.to.col === c))),
                                     // Hover effect for valid pieces
                                     canSelect && !isSelected && 'hover:ring-[6px] hover:ring-black/10 hover:ring-inset',

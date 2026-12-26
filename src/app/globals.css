@@ -81,3 +81,7 @@ a.dc-card:hover { border-color: #81b64c; transform: translateY(-2px); }
 }
 @keyframes reaction-pop { 0% { transform: translateY(8px) scale(0.5); opacity: 0; } 15% { transform: translateY(0) scale(1.25); opacity: 1; } 30% { transform: scale(1); } 85% { opacity: 1; } 100% { transform: translateY(-14px); opacity: 0; } }
 .reaction-pop { animation: reaction-pop 2.5s ease-out forwards; }
+
+/* Home page play view: size the board so it and the dice dock fit one screen. */
+.dc-play { --dc-sq: max(2rem, min((100vw - 2.5rem) / 8, (100dvh - 330px) / 8, 5rem)); }
+@media (min-width: 64rem) { .dc-play { --dc-sq: max(2rem, min((100dvh - 190px) / 8, 5rem)); } }

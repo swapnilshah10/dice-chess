@@ -7,7 +7,7 @@ import { useGameStore } from '@/store/useGameStore';
 import { timePreset } from '@/lib/constants';
 import { ProfileCard } from '@/components/ProfileCard';
 
-export const OnlinePanel: React.FC = () => {
+export const OnlinePanel: React.FC<{ lobby?: boolean }> = ({ lobby = true }) => {
     const { variant, timeId, mode, room, myColor, connection, opponentConnected, netError, netBusy, retryOnline, botLevel, spectating, watchers, watchId, daily, createDaily, createOnline, joinOnline, watchOnline, leaveOnline } = useGameStore();
     const [copied, setCopied] = useState(false);
     const [code, setCode] = useState('');
@@ -15,14 +15,14 @@ export const OnlinePanel: React.FC = () => {
 
     // Opening an invite link (?room=ABC123) joins that game straight away.
     useEffect(() => {
-        if (autoJoined.current) return;
+        if (!lobby || autoJoined.current) return; // without the lobby, the home screen opens links
         autoJoined.current = true;
         const sp = new URLSearchParams(window.location.search);
         const w = sp.get('watch'), r = sp.get('room');
         if (sp.get('daily')) createDaily();
         else if (w) watchOnline(w.trim().toLowerCase());
         else if (r) joinOnline(r.trim().toUpperCase());
-    }, [joinOnline, watchOnline, createDaily]);
+    }, [lobby, joinOnline, watchOnline, createDaily]);
 
     const link = typeof window !== 'undefined' && room ? `${window.location.origin}/?room=${room}` : '';
     const watchLink = typeof window !== 'undefined' && watchId ? `${window.location.origin}/?watch=${watchId}` : '';
@@ -33,6 +33,7 @@ export const OnlinePanel: React.FC = () => {
     const [copiedWatch, setCopiedWatch] = useState(false);
 
     if (mode === 'local') {
+        if (!lobby) return null;
         return (
             <div className="space-y-3">
                 <div id="play-computer" className="bg-[#312e2b] p-4 rounded-lg border-2 border-[#4a7a24] space-y-3 scroll-mt-20">

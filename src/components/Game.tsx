@@ -13,7 +13,8 @@ import { RotateCcw } from 'lucide-react';
 import { ReactionBubble } from '@/components/Reactions';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
 
-export function Game() {
+/** `lobby` = show the mode buttons beside the board (the embed build). The home page has its own home screen and passes false. */
+export function Game({ lobby = true }: { lobby?: boolean }) {
     const { resetGame, mode, variant, timeId, myColor, clock, tickClock, stepView, setView, spectating } = useGameStore();
     useSoundEffects();
     // Local hot-seat games count the clock down here; online games are timed by the server.
@@ -47,9 +48,9 @@ export function Game() {
                 {/* Left Column: Board */}
                 <div className="flex flex-col items-center justify-center lg:min-h-[600px]">
                     <div className="flex flex-col gap-2 w-full items-center">
-                        <div className="relative w-[min(calc(100vw-1.5rem),calc(5rem*8+8px))]"><PlayerBar color={topColor} /><ReactionBubble color={topColor} /></div>
+                        <div className="relative w-[min(calc(100vw-1.5rem),calc(var(--dc-sq,5rem)*8+8px))]"><PlayerBar color={topColor} /><ReactionBubble color={topColor} /></div>
                         <Board />
-                        <div className="relative w-[min(calc(100vw-1.5rem),calc(5rem*8+8px))]"><PlayerBar color={bottomColor} /><ReactionBubble color={bottomColor} /></div>
+                        <div className="relative w-[min(calc(100vw-1.5rem),calc(var(--dc-sq,5rem)*8+8px))]"><PlayerBar color={bottomColor} /><ReactionBubble color={bottomColor} /></div>
                     </div>
                 </div>
 
@@ -66,7 +67,7 @@ export function Game() {
                     {/* Game Controls */}
                     <div className="flex-1 p-6 flex flex-col gap-6">
                         {mode === 'local' && <GameSetup />}
-                        <OnlinePanel />
+                        <OnlinePanel lobby={lobby} />
 
                         <MoveList />
 
