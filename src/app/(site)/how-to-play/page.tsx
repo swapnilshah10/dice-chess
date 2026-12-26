@@ -16,42 +16,40 @@ export const metadata: Metadata = {
 export default function Page() {
     return (
         <ArticlePage path={info.path} title={info.title} h1="How to play Dice Chess"
-            intro="Roll three dice, move a piece that matches, and capture the enemy king. Here is everything you need to play your first game in about two minutes."
+            intro="Roll three dice, move a piece that matches, and capture the enemy king. Here is all you need for your first game."
             related={["/rules","/strategy","/faq"]}>
 
-            <h2>The idea in one minute</h2>
-            <p>Dice Chess is chess with one twist: <b>you do not choose which piece to move. The dice do.</b> Every turn you roll three dice. Each die shows a chess piece, and you may only move a piece of a type that appeared. The goal is simple: <b>capture the enemy king</b>.</p>
-
-            <h2>Step by step</h2>
+            <h2>Your turn</h2>
             <ol>
-                <li><b>Roll.</b> Press <i>Roll Dice</i>. Three dice appear, each showing one piece type (pawn, knight, bishop, rook, queen or king) in your colour.</li>
-                <li><b>Pick a matching piece.</b> Click any of your pieces whose type is showing on at least one die. Pieces that do not match cannot be selected. Legal squares for the selected piece are marked with dots; captures are marked with a ring.</li>
-                <li><b>Move.</b> Click a marked square. The piece moves exactly as it does in normal chess, and the turn passes to your opponent.</li>
-                <li><b>No legal move?</b> If none of the matching pieces can move legally, the game tells you and you press <i>Skip Turn</i>.</li>
-                <li><b>Win.</b> The moment a king is captured, the game ends and the capturing side wins.</li>
+                <li><b>Roll three dice.</b> Auto-roll is on by default; turn it off to press <i>Roll Dice</i> yourself. Each die is one of the piece types you still have, each type equally likely.</li>
+                <li><b>Move one matching piece.</b> It moves as in chess. Pieces that can move get a gold border; tap one, then tap a marked square. Then the turn passes.</li>
+                <li><b>Do not like the roll?</b> Before moving, you may <i>Reroll</i>. You get 3 rerolls per game, none in the daily challenge.</li>
+                <li><b>No legal move?</b> Reroll if you have one left, or press <i>Skip Turn</i>.</li>
             </ol>
+            <p>On each side&apos;s first turn the roll always includes a pawn, so both players can open with a move.</p>
 
-            <h2>A worked example</h2>
-            <p>It is the start of the game and you roll <b>knight, pawn, pawn</b>. You may move either knight or any one pawn, but not a rook, bishop, queen or king. You play a knight to f3. Your opponent now rolls <b>queen, queen, bishop</b>. Their queen and bishops are blocked behind their pawns, so they have no legal move and must skip. This is the rhythm of the game: sometimes the dice hand you a perfect move, sometimes they take your plan away.</p>
+            <h2>Winning</h2>
+            <p><b>Capture the enemy king.</b> There is no checkmate to declare. A game also ends if a player resigns or runs out of clock time (the other side wins), or if both agree to a draw.</p>
 
-            <h2>How the dice choose</h2>
-            <p>Each die independently picks one of the <b>piece types you still own</b>, with equal chance for each type. It is the type that is chosen, not an individual piece, so your single queen shows up exactly as often as your eight pawns. When you lose your last knight, knights stop appearing on your dice. Details and odds are on the <Link href="/rules">rules page</Link>.</p>
-
-            <h2>Playing with a friend online</h2>
-            <ol>
-                <li>On the <Link href="/">home page</Link> press <i>Invite a friend</i>. You play white.</li>
-                <li>Copy the invite link and send it by message or chat.</li>
-                <li>Your friend opens the link and joins as black. The game starts as soon as both of you are connected.</li>
-                <li>If either of you refreshes the page or loses connection, opening the same link puts you back in your seat. After a game, both players can accept a rematch and the colours swap.</li>
-            </ol>
-            <p>You can also play on one screen with someone next to you: just use the board without creating an online game. No account or download is needed for either mode.</p>
-
-            <h2>Tips for your first games</h2>
+            <h2>King safety and special moves</h2>
             <ul>
-                <li>While your king is not in check, you cannot leave it attacked, so a piece standing between your king and an enemy rook, bishop or queen is <b>pinned</b> and cannot move. When your king is in check, any move the dice allow is legal, so you get a chance to run, but you cannot castle. See the <Link href="/rules">full rules</Link>.</li>
-                <li>Do not worry about being skipped now and then. It happens to both sides.</li>
-                <li>Read the <Link href="/strategy">strategy guide</Link> once you know the basics.</li>
+                <li>Not in check: you may not make a move that leaves your king attacked.</li>
+                <li>In check: any move your dice allow is legal, even if your king stays attacked. Your opponent can then capture it.</li>
+                <li><b>Castling</b> needs a king on the dice. As in chess, the king and rook must be unmoved with nothing between them, and the king cannot castle out of, through or into check.</li>
+                <li><b>Promotion:</b> a pawn reaching the last rank becomes a queen, rook, bishop or knight, your choice.</li>
+                <li>There is <b>no en passant</b>.</li>
             </ul>
+
+            <h2>Ways to play</h2>
+            <p>Pick one on the <Link href="/">home page</Link>. No account or download is needed.</p>
+            <ul>
+                <li><b>Computer:</b> Easy, Normal or Hard. You play White.</li>
+                <li><b>Daily challenge:</b> the computer, with the same dice as everyone else today.</li>
+                <li><b>Friend online:</b> press <i>Invite a friend online</i> and send the link or the game code. You play White. Opening the same link again puts you back in your seat, and a rematch swaps colours.</li>
+                <li><b>Two players on one screen:</b> take turns on the same device.</li>
+            </ul>
+            <p>Before you start you can also choose Normal chess (no dice) or a clock. Neither applies to the daily challenge.</p>
+            <p>Next: <Link href="/rules">full rules</Link>, <Link href="/strategy">strategy</Link>, <Link href="/odds-calculator">odds calculator</Link>.</p>
         </ArticlePage>
     );
 }
