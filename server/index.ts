@@ -420,7 +420,14 @@ function handle(ws: WebSocket, msg: ClientMsg) {
         const level = daily ? 'normal' : (['easy', 'normal', 'hard'] as const).find(l => l === msg.bot);
         const ip = ipOf.get(ws) ?? 'unknown';
         if (!createLimit.take(ip) || (level && !botCreateLimit.take(ip))) return send(ws, { t: 'error', code: 'busy', msg: 'You are creating games too fast, wait a few minutes' });
-        if ([...rooms.values()].filter(r => r.ownerIp === ip).length >= LIMITS.openRoomsPerIp) return send(ws, { t: 'error', code: 'busy', msg: 'You already have several open games, finish or close one first' });
+        // Computer games do not count toward the open-games cap. They have their own: at the cap, the oldest one nobody is in makes way.
+        const mine = [...rooms.values()].filter(r => r.ownerIp === ip && !!r.bot === !!level);
+        if (mine.length >= LIMITS.openRoomsPerIp) {
+            const idle = level ? mine.filter(r => r.seats.white?.ws?.readyState !== WebSocket.OPEN).sort((a, b) => a.lastActive - b.lastActive)[0] : undefined;
+            if (!idle) return send(ws, { t: 'error', code: 'busy', msg: 'You already have several open games, finish or close one first' });
+            if (idle.botTimer) clearTimeout(idle.botTimer);
+            dropRoom(idle.id);
+        }
         if (level && [...rooms.values()].filter(r => r.bot).length >= MAX_BOT_ROOMS) return send(ws, { t: 'error', code: 'busy', msg: 'Too many computer games right now, try later' });
         const room = createRoom(variant, timeId);
         room.ownerIp = ip;

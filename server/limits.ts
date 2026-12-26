@@ -54,5 +54,5 @@ export const LIMITS = {
     createsPer10Min: 12,        // rooms created per IP per 10 minutes (bots included)
     botCreatesPer10Min: 6,      // computer games per IP per 10 minutes (each one costs Stockfish time)
     joinsPerMin: 20,            // join attempts per IP per minute (stops room-code guessing)
-    openRoomsPerIp: 4,          // rooms an IP may own at once
+    openRoomsPerIp: 4,          // rooms an IP may own at once: friend games and computer games are counted separately
 };
