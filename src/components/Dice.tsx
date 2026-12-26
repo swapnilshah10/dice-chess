@@ -148,7 +148,7 @@ export const WinnerModal: React.FC = () => {
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
+                    className="fixed inset-x-0 top-0 h-dvh z-50 bg-black/80 flex items-center justify-center p-4"
                     role="dialog" aria-modal="true" aria-labelledby="gameover-title"
                 >
                     <motion.div

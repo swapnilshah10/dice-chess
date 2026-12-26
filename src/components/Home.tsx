@@ -127,7 +127,7 @@ function HowToDialog({ ask, onOk, onCancel }: { ask: Ask; onOk: () => void; onCa
         return () => window.removeEventListener('keydown', onKey);
     }, [onCancel]);
     return (
-        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 font-sans" role="dialog" aria-modal="true" aria-labelledby="howto-title">
+        <div className="fixed inset-x-0 top-0 h-dvh z-50 bg-black/80 flex items-center justify-center p-4 font-sans" role="dialog" aria-modal="true" aria-labelledby="howto-title">
             <div className="bg-[#262421] border border-[#403d39] rounded-xl p-5 max-w-sm w-full max-h-full overflow-y-auto text-[#e3e0db]">
                 <h2 id="howto-title" className="text-2xl font-black text-white mb-3">How to play</h2>
                 <ol className="list-decimal pl-5 space-y-2">
