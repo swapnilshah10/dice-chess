@@ -59,7 +59,7 @@ export default function Page() {
                 <li>Roll the dice, then move a piece of a type that shows. Stockfish answers a moment later.</li>
                 <li>Capture the enemy king to win. When the game ends, press rematch and the colours swap.</li>
             </ol>
-            <p>Want normal chess instead? Switch the game type to <b>Normal chess</b> before you press a level. You can also add a clock.</p>
+            <p>Want normal chess instead? Switch the game type to <b>Normal chess</b> before you press a level. Computer games have no clock.</p>
 
             <h2>The three levels</h2>
             <table>
@@ -73,7 +73,7 @@ export default function Page() {
 
             <h2>How the bot works with dice</h2>
             <p>Stockfish only understands standard chess, so the game server does the dice part. On the bot&apos;s turn the server rolls three dice from the piece types the bot still owns, then lists every legal move for those types. It sends that list to Stockfish with the UCI <code>searchmoves</code> command, so Stockfish can only choose among moves the dice allow. If the dice allow a king capture, the bot takes it at once.</p>
-            <p>The bot cannot cheat: it uses the same rules, dice and clock as a human player, and the server checks every move. It can also be slow or unavailable, and in that case it falls back to a simple capture-first move instead of freezing.</p>
+            <p>The bot cannot cheat: it uses the same rules and dice as a human player, and the server checks every move. It can also be slow or unavailable, and in that case it falls back to a simple capture-first move instead of freezing.</p>
 
             <h2>Honest limits</h2>
             <ul>

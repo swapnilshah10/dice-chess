@@ -208,7 +208,7 @@ export const useGameStore = create<GameState>((set, get) => {
         });
     },
 
-    createOnline: (bot?: BotLevel) => startNet({ t: 'create', variant: get().variant, time: get().timeId, ...(bot ? { bot } : {}), ...ident() }, null),
+    createOnline: (bot?: BotLevel) => startNet({ t: 'create', variant: get().variant, time: bot ? 'none' : get().timeId, ...(bot ? { bot } : {}), ...ident() }, null),
     createDaily: () => startNet({ t: 'create', daily: true, ...ident() }, null),
     joinOnline: (room: string) => {
         const saved = net.loadSession(room);

@@ -24,7 +24,7 @@ export default function Page() {
                 <li><b>List the legal moves.</b> It collects every move of a matching piece that does not leave its own king attacked, including castling when a king die shows.</li>
                 <li><b>Shortcut.</b> If one of those moves captures your king, it plays it at once.</li>
                 <li><b>Ask Stockfish.</b> The server sends the position (as a FEN string) and the allowed moves, using the UCI command <code>searchmoves</code>. Stockfish searches only those moves and returns the best.</li>
-                <li><b>Play it.</b> The server applies the move through the same code path as a human move, so the clock, rules and move list stay identical.</li>
+                <li><b>Play it.</b> The server applies the move through the same code path as a human move, so the rules and move list stay identical.</li>
             </ol>
             <p>If nothing matches, the bot skips, exactly as you would.</p>
 
@@ -60,7 +60,7 @@ export default function Page() {
             <p>These are the gaps to aim at. Read the <Link href="/strategy">strategy guide</Link>, keep more piece types than the bot, and attack when its pool is small.</p>
 
             <h2>Fair play</h2>
-            <p>The bot gets no hidden help: the server rolls its dice, validates its moves and runs its clock. Its only special ability is a strong engine. See the <Link href="/dice-chess-vs-stockfish">Stockfish page</Link> for the FAQ, or <Link href="/#play-computer">play it now</Link>.</p>
+            <p>The bot gets no hidden help: the server rolls its dice and validates its moves. Its only special ability is a strong engine. See the <Link href="/dice-chess-vs-stockfish">Stockfish page</Link> for the FAQ, or <Link href="/#play-computer">play it now</Link>.</p>
         </ArticlePage>
     );
 }

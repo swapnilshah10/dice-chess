@@ -416,7 +416,7 @@ function handle(ws: WebSocket, msg: ClientMsg) {
         if (rooms.size >= MAX_ROOMS) return send(ws, { t: 'error', code: 'busy', msg: 'Server is full, try later' });
         const daily = msg.daily === true;
         const variant: Variant = daily || msg.variant !== 'chess' ? 'dice' : 'chess';
-        const timeId = !daily && TIME_PRESETS.some(t => t.id === msg.time) ? (msg.time as string) : 'none';
+        const timeId = !daily && !msg.bot && TIME_PRESETS.some(t => t.id === msg.time) ? (msg.time as string) : 'none';
         const level = daily ? 'normal' : (['easy', 'normal', 'hard'] as const).find(l => l === msg.bot);
         const ip = ipOf.get(ws) ?? 'unknown';
         if (!createLimit.take(ip) || (level && !botCreateLimit.take(ip))) return send(ws, { t: 'error', code: 'busy', msg: 'You are creating games too fast, wait a few minutes' });

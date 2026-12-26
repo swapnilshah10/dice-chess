@@ -48,7 +48,7 @@ export default function Page() {
                 <li><b>Friend online:</b> press <i>Invite a friend online</i> and send the link or the game code. You play White. Opening the same link again puts you back in your seat, and a rematch swaps colours.</li>
                 <li><b>Two players on one screen:</b> take turns on the same device.</li>
             </ul>
-            <p>Before you start you can also choose Normal chess (no dice) or a clock. Neither applies to the daily challenge.</p>
+            <p>Before you start you can also choose Normal chess (no dice), except in the daily challenge. Friend and same-screen games can have a clock.</p>
             <p>Next: <Link href="/rules">full rules</Link>, <Link href="/strategy">strategy</Link>, <Link href="/odds-calculator">odds calculator</Link>.</p>
         </ArticlePage>
     );
