@@ -53,7 +53,7 @@
  },
  "/dice-chess-bot": {
   "published": "2026-12-16",
-  "modified": "2026-12-25"
+  "modified": "2026-12-27"
  },
  "/dice-chess-simulation": {
   "published": "2026-12-15",
@@ -73,7 +73,7 @@
  },
  "/dice-chess-vs-stockfish": {
   "published": "2026-12-16",
-  "modified": "2026-12-25"
+  "modified": "2026-12-27"
  },
  "/embed-dice-chess": {
   "published": "2026-12-21",
@@ -97,7 +97,7 @@
  },
  "/how-to-play": {
   "published": "2026-12-02",
-  "modified": "2026-12-26"
+  "modified": "2026-12-27"
  },
  "/leaderboard": {
   "published": "2026-12-21",
