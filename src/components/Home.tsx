@@ -99,7 +99,7 @@ export function HomeScreen({ nav, title, children }: { nav: React.ReactNode; tit
             )}
             <div hidden={playing}>
                 {nav}
-                <div className="bg-[#312e2b] text-[#c3c0bb] font-sans px-4 pt-4 pb-10">
+                <div className="bg-[#312e2b] text-[#c3c0bb] font-sans px-4 pt-2 sm:pt-4 pb-10">
                     <div className="max-w-5xl mx-auto">
                         {title}
                         <Lobby begin={(a: Ask) => setAsk({ ...a, start: () => { a.start(); open(); } })} open={open} />
@@ -210,10 +210,10 @@ function Lobby({ begin, open }: { begin: (a: Ask) => void; open: () => void }) {
     const main = inProgress ? secondary : primary;
 
     return (
-        <div className="mt-4 grid gap-4 lg:gap-6 lg:grid-cols-[minmax(0,1fr)_26rem] items-start">
+        <div className="mt-2 sm:mt-4 grid gap-4 lg:gap-6 lg:grid-cols-[minmax(0,1fr)_26rem] items-start">
             <BoardPreview />
             <div className="min-w-0 grid gap-4">
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 max-lg:order-1">
                     <div className="flex gap-1.5 shrink-0" aria-hidden>
                         {['knight', 'pawn', 'queen'].map(p => (
                             <span key={p} className="w-11 h-11 rounded-md bg-[#eeeed2] flex items-center justify-center">
@@ -230,11 +230,11 @@ function Lobby({ begin, open }: { begin: (a: Ask) => void; open: () => void }) {
 
                 {inProgress && <button onClick={open} className={primary}>Resume your game</button>}
 
-                <section id="play-computer" className={`${card} scroll-mt-20`} aria-label="New game">
-                    <div role="group" aria-label="Opponent" className="grid grid-cols-3 gap-1 p-1 mb-4 rounded-lg bg-[#1f1e1b]">
+                <section id="play-computer" className={`${card} max-sm:!p-3 scroll-mt-20`} aria-label="New game">
+                    <div role="group" aria-label="Opponent" className="grid grid-cols-3 gap-1 p-1 mb-3 sm:mb-4 rounded-lg bg-[#1f1e1b]">
                         {TABS.map(([id, label, Icon]) => (
                             <button key={id} aria-pressed={tab === id} onClick={() => setTab(id)}
-                                className={`flex flex-col items-center justify-center gap-1 min-h-14 rounded-md text-sm font-bold transition-colors ${tab === id ? 'bg-[#403d39] text-white' : 'text-[#a9a6a1] hover:text-white'}`}>
+                                className={`flex flex-col items-center justify-center gap-1 min-h-12 sm:min-h-14 rounded-md text-sm font-bold transition-colors ${tab === id ? 'bg-[#403d39] text-white' : 'text-[#a9a6a1] hover:text-white'}`}>
                                 <Icon className="w-5 h-5" aria-hidden />{label}
                             </button>
                         ))}
@@ -273,7 +273,7 @@ function Lobby({ begin, open }: { begin: (a: Ask) => void; open: () => void }) {
                     )}
                 </section>
 
-                <section className={`${card} flex items-center gap-3`} aria-labelledby="h-daily">
+                <section className={`${card} flex items-center gap-3 max-lg:order-2`} aria-labelledby="h-daily">
                     <CalendarDays className="w-8 h-8 shrink-0 text-[#f7c631]" aria-hidden />
                     <div className="flex-1 min-w-0">
                         <h2 id="h-daily" className="font-extrabold text-white">Daily challenge</h2>
@@ -284,7 +284,7 @@ function Lobby({ begin, open }: { begin: (a: Ask) => void; open: () => void }) {
                     <button onClick={() => begin({ variant: 'dice', start: createDaily })} className="shrink-0 min-h-12 px-5 rounded-lg font-bold bg-[#403d39] text-white hover:bg-[#4a4743]">Play</button>
                 </section>
 
-                <nav aria-label="Learn and compete" className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                <nav aria-label="Learn and compete" className="max-lg:order-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
                     {MORE.map(([href, name]) => <Link key={href} href={href} prefetch={false} className="inline-flex items-center min-h-11 text-[#c3c0bb] hover:text-white underline underline-offset-4">{name}</Link>)}
                 </nav>
             </div>

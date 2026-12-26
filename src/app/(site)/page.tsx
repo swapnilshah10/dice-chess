@@ -37,7 +37,7 @@ export default function Home() {
     return (
         <>
             <JsonLd data={ld} />
-            <HomeScreen nav={<SiteNav />} title={<h1 id="about-game" className="text-2xl sm:text-3xl font-bold text-white">Dice Chess: play Stockfish, or a friend, where the dice decide your piece</h1>}>
+            <HomeScreen nav={<SiteNav />} title={<h1 id="about-game" className="text-lg leading-snug sm:text-3xl font-bold text-white">Dice Chess: play Stockfish, or a friend, where the dice decide your piece</h1>}>
             <section className="bg-[#312e2b] text-[#c3c0bb] font-sans px-4 pb-12" aria-labelledby="about-game">
                 <div className="max-w-5xl mx-auto dc-prose">
                     <p className="lead max-w-3xl">Roll three dice, move a piece that matches, and capture the enemy king. Play the <b>Stockfish</b> computer on Easy, Normal or Hard, or send one link to a friend. Free, no account.</p>
