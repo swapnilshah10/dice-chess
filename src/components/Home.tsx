@@ -2,10 +2,10 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Bot, CalendarDays, Monitor, Users } from 'lucide-react';
 import { Game } from '@/components/Game';
 import { useGameStore } from '@/store/useGameStore';
-import { TIME_PRESETS, timePreset } from '@/lib/constants';
+import { INITIAL_BOARD, TIME_PRESETS } from '@/lib/constants';
 import * as net from '@/lib/online';
 import type { BotLevel } from '@/lib/protocol';
 import type { Variant } from '@/types';
@@ -17,6 +17,7 @@ type Ask = { variant: Variant; byCode?: boolean; start: () => void };
 
 const card = 'bg-[#262421] border border-[#403d39] rounded-xl p-4 sm:p-5';
 const heading = 'text-lg font-extrabold text-white mb-3';
+const TABS = [['computer', 'Computer', Bot], ['friend', 'Friend', Users], ['screen', 'Same screen', Monitor]] as const;
 
 const LEVELS: [BotLevel, string][] = [['easy', 'New to Dice Chess? Start here'], ['normal', 'A fair fight'], ['hard', 'For strong chess players']];
 const MORE = [['/how-to-play', 'How to play'], ['/rules', 'Rules'], ['/strategy', 'Strategy'], ['/leaderboard', 'Leaderboard'], ['/odds-calculator', 'Odds calculator']];
@@ -161,7 +162,7 @@ function Setup({ locked }: { locked: boolean }) {
     // A finished or refused online game is closed first: setup only applies to a new game.
     const change = (apply: () => void) => { if (mode === 'online') leaveOnline(); apply(); };
     return (
-        <div id="game-setup" className="scroll-mt-20 mb-3">
+        <div className="mb-3">
             <div className="grid grid-cols-2 gap-2">
                 <label className="text-sm font-bold text-[#c3c0bb]">Game
                     <select value={variant} disabled={locked} onChange={e => change(() => setVariant(e.target.value as Variant))} className={`${select} mt-1`}>
@@ -181,78 +182,106 @@ function Setup({ locked }: { locked: boolean }) {
 }
 
 function Lobby({ begin, open }: { begin: (a: Ask) => void; open: () => void }) {
-    const { variant, timeId, mode, room, spectating, status, moves, createOnline, createDaily, joinOnline, leaveOnline, resetGame } = useGameStore();
+    const { variant, mode, room, spectating, status, moves, createOnline, createDaily, joinOnline, leaveOnline, resetGame } = useGameStore();
     const [code, setCode] = useState('');
+    const [tab, setTab] = useState<(typeof TABS)[number][0]>('computer');
     const online = mode === 'online';
     const inProgress = status !== 'gameover' && (online ? !!room || spectating : moves.length > 0);
-    const clock = timePreset(timeId).id === 'none' ? 'no clock' : timePreset(timeId).label;
     const main = inProgress ? secondary : primary;
 
     return (
-        <div className="mt-4 grid gap-4 lg:grid-cols-[1.15fr_1fr] items-start">
-            <div className={`${card} lg:col-span-2 flex flex-wrap items-center gap-x-5 gap-y-3`}>
-                <div className="flex gap-2" aria-hidden>
-                    {['knight', 'pawn', 'queen'].map(p => (
-                        <span key={p} className="w-14 h-14 rounded-lg bg-[#eeeed2] flex items-center justify-center">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={`/pieces/w-${p}.svg`} alt="" width={44} height={44} />
-                        </span>
-                    ))}
+        <div className="mt-4 grid gap-4 lg:gap-6 lg:grid-cols-[minmax(0,1fr)_26rem] items-start">
+            <BoardPreview />
+            <div className="min-w-0 grid gap-4">
+                <div className="flex items-center gap-3">
+                    <div className="flex gap-1.5 shrink-0" aria-hidden>
+                        {['knight', 'pawn', 'queen'].map(p => (
+                            <span key={p} className="w-11 h-11 rounded-md bg-[#eeeed2] flex items-center justify-center">
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img src={`/pieces/w-${p}.svg`} alt="" width={36} height={36} />
+                            </span>
+                        ))}
+                    </div>
+                    <p className="text-sm text-[#e3e0db]">
+                        Dice pick your piece: roll <b className="text-white">knight, pawn, queen</b>, move one of those. Capture the king to win.{' '}
+                        <Link href="/how-to-play" prefetch={false} className="text-[#a3d16a] underline whitespace-nowrap">How to play</Link>
+                    </p>
                 </div>
-                <p className="flex-1 min-w-[15rem] text-[#e3e0db]">
-                    Chess where dice pick your piece. Roll <b className="text-white">knight, pawn, queen</b> and you must move one of those. Capture the king to win.
-                </p>
-                <Link href="/how-to-play" prefetch={false} className="dc-btn dc-btn-ghost">How to play</Link>
+
+                {inProgress && <button onClick={open} className={primary}>Resume your game</button>}
+
+                <section id="play-computer" className={`${card} scroll-mt-20`} aria-label="New game">
+                    <div role="group" aria-label="Opponent" className="grid grid-cols-3 gap-1 p-1 mb-4 rounded-lg bg-[#1f1e1b]">
+                        {TABS.map(([id, label, Icon]) => (
+                            <button key={id} aria-pressed={tab === id} onClick={() => setTab(id)}
+                                className={`flex flex-col items-center justify-center gap-1 min-h-14 rounded-md text-sm font-bold transition-colors ${tab === id ? 'bg-[#403d39] text-white' : 'text-[#a9a6a1] hover:text-white'}`}>
+                                <Icon className="w-5 h-5" aria-hidden />{label}
+                            </button>
+                        ))}
+                    </div>
+                    <h2 className={heading}>{tab === 'computer' ? 'Play vs Stockfish' : tab === 'friend' ? 'Play a friend online' : 'Two players, one screen'}</h2>
+                    <Setup locked={online && inProgress} />
+                    {tab === 'computer' && (
+                        <div className="grid gap-2">
+                            <p className="text-sm">You against the computer. You play White.</p>
+                            {LEVELS.map(([level, hint], i) => (
+                                <button key={level} onClick={() => begin({ variant, start: () => createOnline(level) })} className={`${i === 0 ? main : secondary} flex items-center justify-between gap-3 text-left`}>
+                                    <span className="capitalize text-lg">{level}</span>
+                                    <span className="text-sm font-medium">{hint}</span>
+                                </button>
+                            ))}
+                        </div>
+                    )}
+                    {tab === 'friend' && (
+                        <div className="grid gap-2">
+                            <button onClick={() => begin({ variant, start: () => createOnline() })} className={main}>Invite a friend online</button>
+                            <p className="text-sm mt-2">Got a code from a friend?</p>
+                            <form className="flex gap-2" onSubmit={e => { e.preventDefault(); if (code.trim()) begin({ variant: 'dice', byCode: true, start: () => joinOnline(code.trim().toUpperCase()) }); }}>
+                                <input
+                                    value={code} onChange={e => setCode(e.target.value)} placeholder="Game code" maxLength={8} aria-label="Game code"
+                                    className="flex-1 min-w-0 min-h-12 bg-[#312e2b] border border-[#5a5753] rounded-lg px-3 text-white uppercase placeholder:normal-case outline-none focus:border-[#81b64c]"
+                                />
+                                <button type="submit" className="min-h-12 px-5 rounded-lg bg-[#403d39] text-white hover:bg-[#4a4743] font-bold">Join</button>
+                            </form>
+                        </div>
+                    )}
+                    {tab === 'screen' && (
+                        <div className="grid gap-2">
+                            <p className="text-sm">Take turns on this device.</p>
+                            <button onClick={() => begin({ variant, start: () => { if (online) leaveOnline(); resetGame(); } })} className={main}>Two players on this screen</button>
+                        </div>
+                    )}
+                </section>
+
+                <section className={`${card} flex items-center gap-3`} aria-labelledby="h-daily">
+                    <CalendarDays className="w-8 h-8 shrink-0 text-[#f7c631]" aria-hidden />
+                    <div className="flex-1 min-w-0">
+                        <h2 id="h-daily" className="font-extrabold text-white">Daily challenge</h2>
+                        <p className="text-sm">Same dice for everyone today.{' '}
+                            <Link href="/daily" prefetch={false} className="text-[#a3d16a] underline whitespace-nowrap">Rankings</Link>
+                        </p>
+                    </div>
+                    <button onClick={() => begin({ variant: 'dice', start: createDaily })} className="shrink-0 min-h-12 px-5 rounded-lg font-bold bg-[#403d39] text-white hover:bg-[#4a4743]">Play</button>
+                </section>
+
+                <nav aria-label="Learn and compete" className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                    {MORE.map(([href, name]) => <Link key={href} href={href} prefetch={false} className="inline-flex items-center min-h-11 text-[#c3c0bb] hover:text-white underline underline-offset-4">{name}</Link>)}
+                </nav>
             </div>
+        </div>
+    );
+}
 
-            {inProgress && (
-                <div className={`${card} lg:col-span-2 !border-[#81b64c]`}>
-                    <button onClick={open} className={primary}>Resume your game</button>
+/** Desktop only: the opening position, with the pieces a "knight, pawn, queen" roll lets White move. */
+function BoardPreview() {
+    return (
+        <div className="hidden lg:grid grid-cols-8 w-full max-w-[34rem] justify-self-center rounded-md overflow-hidden shadow-2xl" role="img" aria-label="Dice Chess board at the start of a game, with the pieces the dice allow highlighted">
+            {INITIAL_BOARD.map((row, r) => row.map((piece, c) => (
+                <div key={`${r}-${c}`} className={`aspect-square flex items-center justify-center ${(r + c) % 2 ? 'bg-[#769656]' : 'bg-[#eeeed2]'} ${piece?.player === 'white' && (piece.type === 'pawn' || piece.type === 'knight') ? 'shadow-[inset_0_0_0_3px_#f7c631]' : ''}`}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    {piece && <img src={`/pieces/${piece.player[0]}-${piece.type}.svg`} alt="" width={64} height={64} className="w-[85%] h-[85%]" />}
                 </div>
-            )}
-
-            <section id="play-computer" className={`${card} scroll-mt-20`} aria-labelledby="h-computer">
-                <h2 id="h-computer" className={heading}>Play vs Stockfish</h2>
-                <p className="text-sm mb-3">
-                    You against the computer. You play White.{' '}
-                    <a href="#game-setup" className="text-[#a3d16a] underline">{variant === 'dice' ? 'Dice Chess' : 'Normal chess'}, {clock}</a>
-                </p>
-                <div className="grid gap-2">
-                    {LEVELS.map(([level, hint], i) => (
-                        <button key={level} onClick={() => begin({ variant, start: () => createOnline(level) })} className={`${i === 0 ? main : secondary} flex items-center justify-between gap-3 text-left`}>
-                            <span className="capitalize text-lg">{level}</span>
-                            <span className="text-sm font-medium">{hint}</span>
-                        </button>
-                    ))}
-                </div>
-            </section>
-
-            <section className={card} aria-labelledby="h-person">
-                <h2 id="h-person" className={heading}>Play with a person</h2>
-                <Setup locked={online && inProgress} />
-                <div className="grid gap-2">
-                    <button onClick={() => begin({ variant, start: () => createOnline() })} className={secondary}>Invite a friend online</button>
-                    <form className="flex gap-2" onSubmit={e => { e.preventDefault(); if (code.trim()) begin({ variant: 'dice', byCode: true, start: () => joinOnline(code.trim().toUpperCase()) }); }}>
-                        <input
-                            value={code} onChange={e => setCode(e.target.value)} placeholder="Friend's game code" maxLength={8} aria-label="Game code"
-                            className="flex-1 min-w-0 min-h-12 bg-[#312e2b] border border-[#5a5753] rounded-lg px-3 text-white uppercase placeholder:normal-case outline-none focus:border-[#81b64c]"
-                        />
-                        <button type="submit" className="min-h-12 px-5 rounded-lg bg-[#403d39] text-white hover:bg-[#4a4743] font-bold">Join</button>
-                    </form>
-                    <button onClick={() => begin({ variant, start: () => { if (online) leaveOnline(); resetGame(); } })} className={secondary}>Two players on this screen</button>
-                </div>
-            </section>
-
-            <section className={card} aria-labelledby="h-daily">
-                <h2 id="h-daily" className={heading}>Daily challenge</h2>
-                <p className="text-sm mb-3">Beat the computer with the same dice as everyone else today. Fewer moves ranks higher.</p>
-                <button onClick={() => begin({ variant: 'dice', start: createDaily })} className={secondary}>Play today&apos;s challenge</button>
-                <Link href="/daily" prefetch={false} className="inline-block mt-2 py-1 text-sm text-[#a3d16a] underline">Today&apos;s rankings</Link>
-            </section>
-
-            <nav aria-label="Learn and compete" className="lg:col-span-2 flex flex-wrap gap-2">
-                {MORE.map(([href, name]) => <Link key={href} href={href} prefetch={false} className="dc-btn dc-btn-ghost">{name}</Link>)}
-            </nav>
+            )))}
         </div>
     );
 }
