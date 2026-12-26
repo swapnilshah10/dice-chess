@@ -15,6 +15,11 @@ const secondary = 'w-full min-h-12 px-4 py-2.5 rounded-lg font-bold bg-[#403d39]
 /** A new match waiting for the player to press OK on the how-to-play popup. */
 type Ask = { variant: Variant; byCode?: boolean; start: () => void };
 
+// The how-to-play popup is shown once a day (player's local date). Without storage it is simply shown every time.
+const SEEN_KEY = 'dicechess:howto-seen';
+const seenToday = () => { try { return localStorage.getItem(SEEN_KEY) === new Date().toDateString(); } catch { return false; } };
+const markSeen = () => { try { localStorage.setItem(SEEN_KEY, new Date().toDateString()); } catch { /* private mode */ } };
+
 const card = 'bg-[#262421] border border-[#403d39] rounded-xl p-4 sm:p-5';
 const heading = 'text-lg font-extrabold text-white mb-3';
 const TABS = [['computer', 'Computer', Bot], ['friend', 'Friend', Users], ['screen', 'Same screen', Monitor]] as const;
@@ -53,6 +58,9 @@ export function HomeScreen({ nav, title, children }: { nav: React.ReactNode; tit
         return () => window.removeEventListener('popstate', onPop);
     }, []);
 
+    // Ask with the popup first, unless it was already accepted today.
+    const askFirst = useCallback((a: Ask) => { if (seenToday()) a.start(); else setAsk(a); }, []);
+
     // Invite, watch and daily links open the game straight away.
     useEffect(() => {
         if (linkHandled.current) return;
@@ -64,15 +72,15 @@ export function HomeScreen({ nav, title, children }: { nav: React.ReactNode; tit
         if (!watch && !room && !daily) { if (window.history.state?.dcPlay) setPlaying(true); return; }
         const play = (start: () => void) => () => { setPlaying(true); start(); };
         if (watch) play(() => s.watchOnline(watch.trim().toLowerCase()))();
-        else if (daily) setAsk({ variant: 'dice', start: play(s.createDaily) });
+        else if (daily) askFirst({ variant: 'dice', start: play(s.createDaily) });
         else if (room) {
             // A saved seat means this is a reload of a running game, not a new match: no popup.
             if (s.mode === 'online' && s.room === room) setPlaying(true);
             else if (net.loadSession(room)) play(() => s.joinOnline(room))();
-            else setAsk({ variant: 'dice', byCode: true, start: play(() => s.joinOnline(room)) });
+            else askFirst({ variant: 'dice', byCode: true, start: play(() => s.joinOnline(room)) });
         }
         /* eslint-enable react-hooks/set-state-in-effect */
-    }, []);
+    }, [askFirst]);
 
     // Leaving an online game (Leave, Stop watching, Back after a refused join) returns to the home screen.
     useEffect(() => {
@@ -102,7 +110,7 @@ export function HomeScreen({ nav, title, children }: { nav: React.ReactNode; tit
                 <div className="bg-[#312e2b] text-[#c3c0bb] font-sans px-4 pt-2 sm:pt-4 pb-10">
                     <div className="max-w-5xl mx-auto">
                         {title}
-                        <Lobby begin={(a: Ask) => setAsk({ ...a, start: () => { a.start(); open(); } })} open={open} />
+                        <Lobby begin={(a: Ask) => askFirst({ ...a, start: () => { a.start(); open(); } })} open={open} />
                     </div>
                 </div>
                 {children}
@@ -110,7 +118,7 @@ export function HomeScreen({ nav, title, children }: { nav: React.ReactNode; tit
             {ask && (
                 <HowToDialog
                     ask={ask}
-                    onOk={() => { setAsk(null); ask.start(); }}
+                    onOk={() => { markSeen(); setAsk(null); ask.start(); }}
                     onCancel={() => { setAsk(null); if (window.location.search) window.history.replaceState(null, '', window.location.pathname); }}
                 />
             )}
