@@ -30,7 +30,7 @@ const MIME: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js
 const SECURITY_HEADERS: Record<string, string> = {
     'strict-transport-security': 'max-age=31536000; includeSubDomains',
     'content-security-policy': [
-        "default-src 'self'", "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com https://www.googletagmanager.com", "style-src 'self' 'unsafe-inline'",
+        "default-src 'self'", "frame-src https://www.youtube-nocookie.com", "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com https://www.googletagmanager.com", "style-src 'self' 'unsafe-inline'",
         "img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com", "font-src 'self'", "connect-src 'self' wss://dicechess.silentkillerop.me https://cloudflareinsights.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com",
         "frame-ancestors 'self' https://personal.silentkillerop.me https://silentkillerop.me https://www.silentkillerop.me https://*.itch.zone https://itch.io https://*.itch.io", "base-uri 'self'", "form-action 'self'", "object-src 'none'",
     ].join('; '),

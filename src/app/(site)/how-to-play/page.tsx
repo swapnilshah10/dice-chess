@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArticlePage } from '@/components/SiteShell';
+import { TutorialVideo } from '@/components/TutorialVideo';
 import { PAGES, canonical } from '@/lib/site';
 import { HREFLANG } from '@/lib/lang';
 
@@ -27,6 +28,8 @@ export default function Page() {
                 <li><b>No legal move?</b> Reroll if you have one left, or press <i>Skip Turn</i>.</li>
             </ol>
             <p>On each side&apos;s first turn the roll always includes a pawn, so both players can open with a move.</p>
+
+            <TutorialVideo />
 
             <h2>Winning</h2>
             <p><b>Capture the enemy king.</b> There is no checkmate to declare. A game also ends if a player resigns or runs out of clock time (the other side wins), or if both agree to a draw.</p>
