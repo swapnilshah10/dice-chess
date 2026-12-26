@@ -94,6 +94,7 @@ export function HomeScreen({ nav, title, children }: { nav: React.ReactNode; tit
                         <Link href="/how-to-play" prefetch={false} target="_blank" className="dc-navlink text-sm">How to play</Link>
                     </div>
                     <Game lobby={false} />
+                    <StartError />
                 </div>
             )}
             <div hidden={playing}>
@@ -114,6 +115,23 @@ export function HomeScreen({ nav, title, children }: { nav: React.ReactNode; tit
                 />
             )}
         </>
+    );
+}
+
+/** A game that could not start (refused, full or gone): say so in the middle of the screen, not only below the board. */
+function StartError() {
+    const { mode, room, myColor, spectating, netError, netBusy, retryOnline, leaveOnline } = useGameStore();
+    if (mode !== 'online' || room && myColor || spectating || !netError) return null;
+    return (
+        <div className="fixed inset-x-0 top-0 h-dvh z-50 bg-black/80 flex items-center justify-center p-4 font-sans" role="alertdialog" aria-modal="true" aria-labelledby="starterr-title" aria-describedby="starterr-text">
+            <div className="bg-[#262421] border border-[#403d39] rounded-xl p-5 max-w-sm w-full text-center text-[#e3e0db]">
+                <h2 id="starterr-title" className="text-2xl font-black text-white mb-2">Game not started</h2>
+                <p id="starterr-text" className="text-[#fa7369] font-bold">{netError}</p>
+                {netBusy && <p className="text-sm mt-2">{/^Too many games/.test(netError) ? 'Open games close by themselves about 2 hours after the last move.' : 'Try again in a while.'}</p>}
+                {netBusy && <button autoFocus onClick={retryOnline} className={`${primary} mt-4`}>Try again</button>}
+                <button onClick={leaveOnline} className={`${secondary} mt-2`}>Back to home</button>
+            </div>
+        </div>
     );
 }
 
