@@ -38,7 +38,9 @@ export default function Home() {
         <>
             <JsonLd data={ld} />
             <SiteNav />
-            <h1 id="about-game" className="max-w-5xl mx-auto px-4 pt-4 text-2xl sm:text-3xl font-bold text-white bg-[#312e2b]">Dice Chess: play Stockfish, or a friend, where the dice decide your piece</h1>
+            <div className="bg-[#312e2b] px-4 pt-4">
+                <h1 id="about-game" className="max-w-5xl mx-auto text-2xl sm:text-3xl font-bold text-white">Dice Chess: play Stockfish, or a friend, where the dice decide your piece</h1>
+            </div>
             <Game />
             <section className="bg-[#312e2b] text-[#c3c0bb] font-sans px-4 pb-12" aria-labelledby="about-game">
                 <div className="max-w-5xl mx-auto dc-prose">
