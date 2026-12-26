@@ -7,10 +7,15 @@ import { Game } from '@/components/Game';
 import { GameSetup } from '@/components/GameSetup';
 import { useGameStore } from '@/store/useGameStore';
 import { timePreset } from '@/lib/constants';
+import * as net from '@/lib/online';
 import type { BotLevel } from '@/lib/protocol';
+import type { Variant } from '@/types';
 
 const primary = 'w-full min-h-12 px-4 py-2.5 rounded-lg font-bold bg-[#4a7a24] text-white hover:bg-[#3f6a1e] transition-colors';
 const secondary = 'w-full min-h-12 px-4 py-2.5 rounded-lg font-bold bg-[#403d39] text-white hover:bg-[#4a4743] transition-colors';
+/** A new match waiting for the player to press OK on the how-to-play popup. */
+type Ask = { variant: Variant; byCode?: boolean; start: () => void };
+
 const card = 'bg-[#262421] border border-[#403d39] rounded-xl p-4 sm:p-5';
 const heading = 'text-lg font-extrabold text-white mb-3';
 
@@ -27,6 +32,7 @@ export function HomeScreen({ nav, title, children }: { nav: React.ReactNode; tit
     const prevMode = useRef(mode);
     const justOpened = useRef(false);
     const linkHandled = useRef(false);
+    const [ask, setAsk] = useState<Ask | null>(null);
 
     const open = useCallback(() => {
         justOpened.current = true;
@@ -56,10 +62,15 @@ export function HomeScreen({ nav, title, children }: { nav: React.ReactNode; tit
         const s = useGameStore.getState();
         /* eslint-disable react-hooks/set-state-in-effect -- the URL and history only exist in the browser */
         if (!watch && !room && !daily) { if (window.history.state?.dcPlay) setPlaying(true); return; }
-        setPlaying(true);
-        if (daily) s.createDaily();
-        else if (watch) s.watchOnline(watch.trim().toLowerCase());
-        else if (room && !(s.mode === 'online' && s.room === room)) s.joinOnline(room);
+        const play = (start: () => void) => () => { setPlaying(true); start(); };
+        if (watch) play(() => s.watchOnline(watch.trim().toLowerCase()))();
+        else if (daily) setAsk({ variant: 'dice', start: play(s.createDaily) });
+        else if (room) {
+            // A saved seat means this is a reload of a running game, not a new match: no popup.
+            if (s.mode === 'online' && s.room === room) setPlaying(true);
+            else if (net.loadSession(room)) play(() => s.joinOnline(room))();
+            else setAsk({ variant: 'dice', byCode: true, start: play(() => s.joinOnline(room)) });
+        }
         /* eslint-enable react-hooks/set-state-in-effect */
     }, []);
 
@@ -90,16 +101,60 @@ export function HomeScreen({ nav, title, children }: { nav: React.ReactNode; tit
                 <div className="bg-[#312e2b] text-[#c3c0bb] font-sans px-4 pt-4 pb-10">
                     <div className="max-w-5xl mx-auto">
                         {title}
-                        <Lobby open={open} />
+                        <Lobby begin={(a: Ask) => setAsk({ ...a, start: () => { a.start(); open(); } })} open={open} />
                     </div>
                 </div>
                 {children}
             </div>
+            {ask && (
+                <HowToDialog
+                    ask={ask}
+                    onOk={() => { setAsk(null); ask.start(); }}
+                    onCancel={() => { setAsk(null); if (window.location.search) window.history.replaceState(null, '', window.location.pathname); }}
+                />
+            )}
         </>
     );
 }
 
-function Lobby({ open }: { open: () => void }) {
+/** Shown before every new match (not for a rematch or a resumed game). */
+function HowToDialog({ ask, onOk, onCancel }: { ask: Ask; onOk: () => void; onCancel: () => void }) {
+    const ok = useRef<HTMLButtonElement>(null);
+    useEffect(() => {
+        ok.current?.focus();
+        const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onCancel(); };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [onCancel]);
+    return (
+        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 font-sans" role="dialog" aria-modal="true" aria-labelledby="howto-title">
+            <div className="bg-[#262421] border border-[#403d39] rounded-xl p-5 max-w-sm w-full max-h-full overflow-y-auto text-[#e3e0db]">
+                <h2 id="howto-title" className="text-2xl font-black text-white mb-3">How to play</h2>
+                <ol className="list-decimal pl-5 space-y-2">
+                    {ask.variant === 'dice' ? (
+                        <>
+                            <li>Three dice roll on your turn. Each shows a piece.</li>
+                            <li>Move <b className="text-white">one</b> of your pieces shown on the dice. It moves as in chess.</li>
+                            <li>No legal move? Reroll (not in the daily challenge) or skip your turn.</li>
+                            <li><b className="text-white">Capture the king</b> to win.</li>
+                        </>
+                    ) : (
+                        <>
+                            <li>Pieces move as in chess. There are no dice.</li>
+                            <li>Check is not enforced, so watch your king.</li>
+                            <li><b className="text-white">Capture the king</b> to win.</li>
+                        </>
+                    )}
+                </ol>
+                {ask.byCode && <p className="mt-3 text-sm text-[#b5b2ad]">If your friend picked Normal chess, there are no dice.</p>}
+                <button ref={ok} onClick={onOk} className={`${primary} mt-4 text-lg`}>OK, play</button>
+                <button onClick={onCancel} className="w-full min-h-11 mt-1 text-[#989693] hover:text-white">Cancel</button>
+            </div>
+        </div>
+    );
+}
+
+function Lobby({ begin, open }: { begin: (a: Ask) => void; open: () => void }) {
     const { variant, timeId, mode, room, spectating, status, moves, createOnline, createDaily, joinOnline, leaveOnline, resetGame } = useGameStore();
     const [code, setCode] = useState('');
     const online = mode === 'online';
@@ -138,7 +193,7 @@ function Lobby({ open }: { open: () => void }) {
                 </p>
                 <div className="grid gap-2">
                     {LEVELS.map(([level, hint], i) => (
-                        <button key={level} onClick={() => { createOnline(level); open(); }} className={`${i === 0 ? main : secondary} flex items-center justify-between gap-3 text-left`}>
+                        <button key={level} onClick={() => begin({ variant, start: () => createOnline(level) })} className={`${i === 0 ? main : secondary} flex items-center justify-between gap-3 text-left`}>
                             <span className="capitalize text-lg">{level}</span>
                             <span className="text-sm font-medium">{hint}</span>
                         </button>
@@ -149,22 +204,22 @@ function Lobby({ open }: { open: () => void }) {
             <section className={card} aria-labelledby="h-person">
                 <h2 id="h-person" className={heading}>Play with a person</h2>
                 <div className="grid gap-2">
-                    <button onClick={() => { createOnline(); open(); }} className={secondary}>Invite a friend online</button>
-                    <form className="flex gap-2" onSubmit={e => { e.preventDefault(); if (code.trim()) { joinOnline(code.trim().toUpperCase()); open(); } }}>
+                    <button onClick={() => begin({ variant, start: () => createOnline() })} className={secondary}>Invite a friend online</button>
+                    <form className="flex gap-2" onSubmit={e => { e.preventDefault(); if (code.trim()) begin({ variant: 'dice', byCode: true, start: () => joinOnline(code.trim().toUpperCase()) }); }}>
                         <input
                             value={code} onChange={e => setCode(e.target.value)} placeholder="Friend's game code" maxLength={8} aria-label="Game code"
                             className="flex-1 min-w-0 min-h-12 bg-[#312e2b] border border-[#5a5753] rounded-lg px-3 text-white uppercase placeholder:normal-case outline-none focus:border-[#81b64c]"
                         />
                         <button type="submit" className="min-h-12 px-5 rounded-lg bg-[#403d39] text-white hover:bg-[#4a4743] font-bold">Join</button>
                     </form>
-                    <button onClick={() => { if (online) leaveOnline(); resetGame(); open(); }} className={secondary}>Two players on this screen</button>
+                    <button onClick={() => begin({ variant, start: () => { if (online) leaveOnline(); resetGame(); } })} className={secondary}>Two players on this screen</button>
                 </div>
             </section>
 
             <section className={card} aria-labelledby="h-daily">
                 <h2 id="h-daily" className={heading}>Daily challenge</h2>
                 <p className="text-sm mb-3">Beat the computer with the same dice as everyone else today. Fewer moves ranks higher.</p>
-                <button onClick={() => { createDaily(); open(); }} className={secondary}>Play today&apos;s challenge</button>
+                <button onClick={() => begin({ variant: 'dice', start: createDaily })} className={secondary}>Play today&apos;s challenge</button>
                 <Link href="/daily" prefetch={false} className="inline-block mt-2 py-1 text-sm text-[#a3d16a] underline">Today&apos;s rankings</Link>
             </section>
 
