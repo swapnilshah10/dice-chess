@@ -26,7 +26,7 @@
     .dc-embed footer { padding-bottom: 4px; }
 }
 /* Smaller dice and buttons where room is short: beside the board, or on very narrow phones. */
-@media (min-width: 560px) and (min-aspect-ratio: 1/1), (max-width: 359px) {
+@media (min-width: 560px) and (min-aspect-ratio: 1/1), (max-width: 480px) {
     .dc-embed .dc-dockrow > :first-child > * { width: 2.5rem; height: 2.5rem; }
     .dc-embed .dc-dockrow button, .dc-embed .dc-dockrow > :last-child > div { height: 2.75rem; font-size: 0.875rem; line-height: 1.1; }
     .dc-embed .dc-dockrow button { padding-inline: 0.35rem; }
