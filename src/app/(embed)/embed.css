@@ -1,0 +1,43 @@
+/* /embed only: fit the game to whatever frame a portal gives it. Nothing here applies to the site pages. */
+.dc-embed { display: flex; flex-direction: column; min-height: 100dvh; background: #312e2b; overflow-x: clip; }
+.dc-embed main { flex: 1; min-height: 0; }
+
+/* Tall or narrow frames: one column, dice dock along the bottom. The board also shrinks to keep clear of the dock. */
+.dc-embed { --dc-sq: min((100vw - 2.5rem) / 8, max(32px, (100dvh - 290px) / 8), 5rem); }
+.dc-embed .dc-grid { grid-template-columns: minmax(0, 1fr); }
+.dc-embed .dc-boardcol { min-height: 0; }
+.dc-embed .dc-side { min-height: 0; margin-inline: auto; }
+.dc-embed .dc-dock { left: 0; right: 0; width: auto; border-radius: 0; border-inline-width: 0; }
+
+/* Wide frames: board on the left sized to the frame, panel and dice on the right. Only the panel scrolls. */
+@media (min-width: 560px) and (min-aspect-ratio: 1/1) {
+    .dc-embed { --dc-side: clamp(270px, 36vw, 400px); --dc-bars: 0px; height: 100dvh; min-height: 0; overflow: hidden;
+        --dc-sq: min((100dvh - 48px - var(--dc-bars)) / 8, (100vw - var(--dc-side) - 48px) / 8, 7rem); }
+    /* Clock / player strips are on: keep room for one above and one below the board. */
+    .dc-embed:has(.dc-bar .justify-between) { --dc-bars: 92px; }
+    .dc-embed main { display: grid; grid-template-columns: minmax(0, 1fr) var(--dc-side); grid-template-rows: minmax(0, 1fr) auto; column-gap: 8px; padding: 8px; align-items: stretch; justify-content: normal; }
+    .dc-embed .dc-grid { display: contents; }
+    .dc-embed .dc-boardcol { grid-column: 1; grid-row: 1 / 3; align-self: center; }
+    .dc-embed .dc-side { grid-column: 2; grid-row: 1; max-width: none; width: 100%; overflow-y: auto; gap: 0; border-radius: 0.5rem 0.5rem 0 0; }
+    .dc-embed .dc-side > * { flex: none; }
+    .dc-embed .dc-title { display: none; }
+    .dc-embed .dc-controls { padding: 8px; gap: 8px; }
+    .dc-embed .dc-dock { grid-column: 2; grid-row: 2; position: static; padding-bottom: 8px; border-radius: 0 0 0.5rem 0.5rem; box-shadow: none; }
+    .dc-embed footer { padding-bottom: 4px; }
+}
+/* Smaller dice and buttons where room is short: beside the board, or on very narrow phones. */
+@media (min-width: 560px) and (min-aspect-ratio: 1/1), (max-width: 359px) {
+    .dc-embed .dc-dockrow > :first-child > * { width: 2.5rem; height: 2.5rem; }
+    .dc-embed .dc-dockrow button, .dc-embed .dc-dockrow > :last-child > div { height: 2.75rem; font-size: 0.875rem; line-height: 1.1; }
+    .dc-embed .dc-dockrow button { padding-inline: 0.35rem; }
+    .dc-embed .dc-dockrow, .dc-embed .dc-dockrow > :last-child > div { gap: 0.3rem; }
+}
+/* Narrow panel: put the roll button under the dice instead of squeezing it beside them. */
+@media (min-width: 560px) and (max-width: 899px) and (min-aspect-ratio: 1/1) {
+    .dc-embed .dc-dockrow { flex-direction: column; align-items: stretch; }
+    .dc-embed .dc-dockrow > :first-child { justify-content: center; }
+}
+/* Turn label, auto-roll and takeback wrap instead of running off a narrow panel. */
+@media (min-width: 560px) and (min-aspect-ratio: 1/1) {
+    .dc-embed .dc-dock > :first-child { flex-wrap: wrap; row-gap: 4px; }
+}

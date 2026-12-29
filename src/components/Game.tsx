@@ -43,29 +43,29 @@ export function Game({ lobby = true }: { lobby?: boolean }) {
     return (
         <main id="main" className="min-h-[calc(100vh-56px)] bg-[#312e2b] flex flex-col items-center justify-start lg:justify-center p-3 sm:p-4 pb-56 font-sans text-[#c3c0bb]">
 
-            <div className="max-w-7xl w-full grid grid-cols-1 lg:grid-cols-[1fr_400px] gap-4 lg:gap-8 items-start">
+            <div className="dc-grid max-w-7xl w-full grid grid-cols-1 lg:grid-cols-[1fr_400px] gap-4 lg:gap-8 items-start">
 
                 {/* Left Column: Board */}
-                <div className="flex flex-col items-center justify-center lg:min-h-[600px]">
+                <div className="dc-boardcol flex flex-col items-center justify-center lg:min-h-[600px]">
                     <div className="flex flex-col gap-2 w-full items-center">
-                        <div className="relative w-[min(calc(100vw-1.5rem),calc(var(--dc-sq,5rem)*8+8px))]"><PlayerBar color={topColor} /><ReactionBubble color={topColor} /></div>
+                        <div className="dc-bar relative w-[min(calc(100vw-1.5rem),calc(var(--dc-sq,5rem)*8+8px))]"><PlayerBar color={topColor} /><ReactionBubble color={topColor} /></div>
                         <Board />
-                        <div className="relative w-[min(calc(100vw-1.5rem),calc(var(--dc-sq,5rem)*8+8px))]"><PlayerBar color={bottomColor} /><ReactionBubble color={bottomColor} /></div>
+                        <div className="dc-bar relative w-[min(calc(100vw-1.5rem),calc(var(--dc-sq,5rem)*8+8px))]"><PlayerBar color={bottomColor} /><ReactionBubble color={bottomColor} /></div>
                     </div>
                 </div>
 
                 {/* Right Column: Sidebar/Controls */}
-                <div className="flex flex-col gap-6 w-full max-w-md mx-auto lg:mx-0 bg-[#262421] rounded-lg lg:min-h-[600px]">
+                <div className="dc-side flex flex-col gap-6 w-full max-w-md mx-auto lg:mx-0 bg-[#262421] rounded-lg lg:min-h-[600px]">
 
                     {/* Sidebar Header */}
-                    <div className="p-6 border-b border-[#3d3b39] flex items-center justify-center">
+                    <div className="dc-title p-6 border-b border-[#3d3b39] flex items-center justify-center">
                         <div className="text-3xl font-black text-white tracking-tight flex items-center gap-2">
                             <span className="text-[#81b64c]">Dice</span>Chess
                         </div>
                     </div>
 
                     {/* Game Controls */}
-                    <div className="flex-1 p-6 flex flex-col gap-6">
+                    <div className="dc-controls flex-1 p-6 flex flex-col gap-6">
                         {mode === 'local' && <GameSetup />}
                         <OnlinePanel lobby={lobby} />
 

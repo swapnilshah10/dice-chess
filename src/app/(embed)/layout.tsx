@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { RootHtml } from '@/components/RootHtml';
+import './embed.css';
 import { SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = { metadataBase: new URL(SITE_URL), title: 'Dice Chess', robots: { index: false, follow: false }, openGraph: { title: 'Dice Chess', images: ['/opengraph-image'] } };
