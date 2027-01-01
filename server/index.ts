@@ -47,7 +47,7 @@ const apiLimit = new RateLimiter(60, 60_000);              // /api/* requests pe
 const ogLimit = new RateLimiter(60, 60_000);              // share-image renders per IP per minute
 const ogCache = new Map<string, Buffer>();                // code -> PNG, small LRU
 const esc = (t: string) => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string));
-const MAX_ROOMS = 300;
+const MAX_ROOMS = 1000;
 const ROOM_IDLE_MS = 2 * 60 * 60 * 1000;
 const ROOM_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
@@ -386,8 +386,8 @@ function broadcast(room: Room) {
 
 // --- Computer opponent. The bot sits in a normal seat behind a fake socket, so every rule, clock and takeback path is the same as for a human.
 // Computer games being played right now; games the player has left do not count (the bot stands still in them).
-// Stockfish answers one move at a time (0.4 to 0.6 s each), so games that use it have a lower cap. Beginner does not use it.
-const MAX_BOT_ROOMS = 100, MAX_STOCKFISH_ROOMS = 40;
+// Stockfish answers one move at a time (about 10 ms on easy, 50 on normal, 170 on hard), so games that use it have a lower cap. Beginner does not use it.
+const MAX_BOT_ROOMS = 500, MAX_STOCKFISH_ROOMS = 150;
 const humanHere = (room: Room) => [room.seats.white, room.seats.black].some(s => s?.ws && s.ws !== room.bot?.ws);
 /** The server is full: the computer game that was left longest ago makes way. */
 function dropOldestLeftBotRoom() {

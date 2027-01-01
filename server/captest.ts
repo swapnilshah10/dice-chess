@@ -1,4 +1,4 @@
-// npx tsx server/captest.ts   The caps (100 computer games, 40 of them with Stockfish) count only games someone is playing (own server on :5089, one fake IP per player).
+// npx tsx server/captest.ts   The caps (500 computer games, 150 of them with Stockfish) count only games someone is playing (own server on :5089, one fake IP per player).
 import { spawn } from 'node:child_process';
 import WebSocket from 'ws';
 const PORT = 5089, sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
@@ -12,10 +12,10 @@ const create = (bot = 'beginner') => new Promise<{ w: WebSocket; r: string }>(re
 const done = (ok: boolean, m: string) => { console.log(ok ? 'CAP OK' : 'FAIL', m); child.kill(); process.exit(ok ? 0 : 1); };
 child.stdout.on('data', async d => {
     if (!String(d).includes('dice-chess server on')) return;
-    for (let i = 0; i < 300; i++) { const c = await create(); if (c.r !== 'ok') return done(false, `left game ${i + 1} refused: ${c.r}`); c.w.close(); if (i % 20 === 19) await sleep(20); }
+    for (let i = 0; i < 1000; i++) { const c = await create(); if (c.r !== 'ok') return done(false, `left game ${i + 1} refused: ${c.r}`); c.w.close(); if (i % 20 === 19) await sleep(20); }
     await sleep(300);
-    const sf = await Promise.all(Array.from({ length: 40 }, () => create('easy'))), sfExtra = await create('hard');
+    const sf = await Promise.all(Array.from({ length: 150 }, () => create('easy'))), sfExtra = await create('hard');
     if (!sf.every(c => c.r === 'ok') || !/Too many computer games/.test(sfExtra.r)) return done(false, `stockfish cap: ${sf.filter(c => c.r === 'ok').length} live, next: ${sfExtra.r}`);
-    const live = [...sf, ...await Promise.all(Array.from({ length: 60 }, () => create()))], extra = await create();
-    done(live.every(c => c.r === 'ok') && /Too many computer games/.test(extra.r), `300 left games, then ${live.filter(c => c.r === 'ok').length} live, next: ${extra.r}`);
+    const live = [...sf, ...await Promise.all(Array.from({ length: 350 }, () => create()))], extra = await create();
+    done(live.every(c => c.r === 'ok') && /Too many computer games/.test(extra.r), `1000 left games, then ${live.filter(c => c.r === 'ok').length} live, next: ${extra.r}`);
 });
