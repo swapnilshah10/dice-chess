@@ -53,6 +53,23 @@ CREATE TABLE IF NOT EXISTS daily_results (
     created_at timestamptz NOT NULL DEFAULT now(),
     PRIMARY KEY (day, pid)
 );
+-- One row per game from its first moment, so games that are never finished can be counted too (server/funnel.sql).
+CREATE TABLE IF NOT EXISTS plays (
+    id uuid PRIMARY KEY,
+    source text NOT NULL,
+    variant text NOT NULL,
+    bot text,
+    daily boolean NOT NULL DEFAULT false,
+    joined boolean NOT NULL,
+    pid text,
+    moves integer NOT NULL DEFAULT 0,
+    finished boolean NOT NULL DEFAULT false,
+    won boolean,
+    reason text,
+    started_at timestamptz NOT NULL DEFAULT now(),
+    updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS plays_started ON plays (started_at);
 `;
 
 export async function migrate(): Promise<void> {

@@ -7,8 +7,9 @@ import { INITIAL_BOARD, REROLLS_PER_PLAYER, SIX_SIDED_DICE, timePreset, TIME_PRE
 import { applyMove, findLegalMove, needsPromotion, outcome, INITIAL_CASTLING, PROMO_TYPES, type ChessPos } from '../src/lib/chessRules';
 import { applyDiceMove, hasAnyLegalMoves, isKingMissing, isValidMove, openingDice } from '../src/lib/gameLogic';
 import type { Board, Castling, GameStatus, PieceType, Player, Position, Variant } from '../src/types';
-import type { BotLevel, ClientMsg, RoomSnapshot, ServerMsg } from '../src/lib/protocol';
+import { BOT_LEVELS, type BotLevel, type ClientMsg, type RoomSnapshot, type ServerMsg } from '../src/lib/protocol';
 import { chooseMove } from './bot';
+import { sourceOf } from './source';
 import { ConcurrencyCap, LIMITS, RateLimiter, clientIp } from './limits';
 import { QUICK } from '../src/lib/reactions';
 import { decodeGame } from '../src/lib/gamecode';
@@ -87,6 +88,8 @@ interface Room {
     tbUsed: Record<Player, number>;
     bot: { level: BotLevel; seat: Seat; ws: WebSocket } | null;
     botTimer: ReturnType<typeof setTimeout> | null;
+    playId: string;                    // id of the current game in the plays table (a rematch gets a new one)
+    source: string;                    // where the game was started (server/source.ts)
 }
 
 const rooms = new Map<string, Room>();
@@ -94,6 +97,7 @@ const clientInfo = new WeakMap<WebSocket, { room: Room; color: Player }>();
 
 // Per-IP abuse limits (see server/limits.ts). Rooms live in memory, so these live in memory too.
 const ipOf = new WeakMap<WebSocket, string>();
+const originOf = new WeakMap<WebSocket, string>();
 const socketsPerIp = new ConcurrencyCap(LIMITS.socketsPerIp);
 const connectLimit = new RateLimiter(LIMITS.connectsPerMin, 60_000);
 const createLimit = new RateLimiter(LIMITS.createsPer10Min, 600_000);
@@ -149,6 +153,7 @@ function freshGame(room: Room) {
     room.lastMove = null;
     room.rematch.clear();
     room.recorded = false;
+    room.playId = randomUUID();
     room.rollN = 0;
     room.moves = [];
     room.startBoard = cloneBoard(room.board);
@@ -162,7 +167,7 @@ function createRoom(variant: Variant, timeId: string): Room {
     const room: Room = {
         variant, timeId, castling: { ...INITIAL_CASTLING }, ep: null, halfmove: 0, reason: null,
         daily: null, rollN: 0, recorded: false, watchId: randomBytes(5).toString('hex'), watchers: new Set(), clockMs: { white: 0, black: 0 }, clockActive: null, clockAt: 0, moves: [], startBoard: [], takeback: null, draw: null, drawsUsed: { white: 0, black: 0 }, tbUsed: { white: 0, black: 0 }, bot: null, botTimer: null,
-        ownerIp: '', id: newRoomId(), board: [], turn: 'white', dice: [], status: 'rolling', winner: null,
+        playId: '', source: 'site', ownerIp: '', id: newRoomId(), board: [], turn: 'white', dice: [], status: 'rolling', winner: null,
         canMove: true, rerolls: { white: REROLLS_PER_PLAYER, black: REROLLS_PER_PLAYER }, lastMove: null, seats: { white: null, black: null }, rematch: new Set(), lastActive: Date.now(),
     };
     freshGame(room);
@@ -186,7 +191,7 @@ function serialize(room: Room) {
         moves: room.moves, startBoard: room.startBoard, takeback: room.takeback, draw: room.draw, drawsUsed: room.drawsUsed, tbUsed: room.tbUsed,
         rematch: [...room.rematch], seats: { white: seat(room.seats.white), black: seat(room.seats.black) },
         bot: room.bot && botSeat ? { level: room.bot.level, color: botSeat } : null,
-        lastActive: room.lastActive,
+        lastActive: room.lastActive, playId: room.playId, source: room.source,
     };
 }
 async function flushDirty() {
@@ -195,9 +200,21 @@ async function flushDirty() {
     for (const id of ids) {
         const room = rooms.get(id);
         if (!room) continue;
+        void savePlay(room);
         const ok = await q('INSERT INTO rooms (id, data, updated_at) VALUES ($1, $2, now()) ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, updated_at = now()', [id, JSON.stringify(serialize(room))]);
         if (!ok) dirty.add(id); // retry on the next tick
     }
+}
+/** Keep this game's row in `plays` up to date. Values are read before the first await, so a rematch right after cannot mix two games. */
+async function savePlay(room: Room) {
+    if (!dbEnabled) return;
+    const bc = botColor(room), human: Player = bc ? other(bc) : 'white', over = room.status === 'gameover';
+    await q(`INSERT INTO plays (id, source, variant, bot, daily, joined, pid, moves, finished, won, reason) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
+             ON CONFLICT (id) DO UPDATE SET joined = plays.joined OR EXCLUDED.joined, pid = COALESCE(EXCLUDED.pid, plays.pid), moves = EXCLUDED.moves,
+                 finished = EXCLUDED.finished, won = EXCLUDED.won, reason = EXCLUDED.reason, updated_at = now()
+             WHERE NOT plays.finished`, // a finished game never changes again
+        [room.playId, room.source, room.variant, room.bot?.level ?? null, !!room.daily, !!room.seats.white && !!room.seats.black, room.seats[human]?.pid ?? null,
+            room.moves.length, over, over && bc ? room.winner === human : null, over ? room.reason : null]);
 }
 function dropRoom(id: string) {
     rooms.delete(id); dirty.delete(id);
@@ -213,6 +230,7 @@ function revive(d: SavedRoom): Room {
         clockMs: d.clockMs, clockActive: d.clockActive, clockAt: Date.now(), // time the server was down is not charged to anyone
         moves: d.moves, startBoard: d.startBoard, takeback: d.takeback, draw: d.draw, drawsUsed: d.drawsUsed, tbUsed: d.tbUsed,
         rematch: new Set(d.rematch), seats: { white: seat(d.seats.white), black: seat(d.seats.black) }, bot: null, botTimer: null, lastActive: Date.now(),
+        playId: d.playId ?? randomUUID(), source: d.source ?? 'site', // rooms saved before these fields existed
     };
     if (d.bot) {
         const botWs = { readyState: WebSocket.OPEN, send() {}, close() {} } as unknown as WebSocket;
@@ -252,6 +270,7 @@ function attachPlayer(room: Room, color: Player, raw: { pid?: unknown; name?: un
     });
 }
 async function saveFinished(room: Room) {
+    void savePlay(room);
     const w = room.seats.white, b = room.seats.black;
     const r = await recordGame({
         variant: room.variant, whitePid: w?.pid, blackPid: b?.pid, winner: room.winner, reason: room.reason, bot: room.bot?.level ?? null, moves: room.moves.length,
@@ -296,7 +315,7 @@ async function gameStats(): Promise<Record<string, number> | null> {
 const playerInfo = (room: Room, c: Player) => {
     const s = room.seats[c];
     if (!s) return null;
-    if (room.bot && s === room.bot.seat) return { name: `Stockfish (${room.bot.level})`, rating: null };
+    if (room.bot && s === room.bot.seat) return { name: room.bot.level === 'beginner' ? 'Computer (beginner)' : `Stockfish (${room.bot.level})`, rating: null };
     return s.name ? { name: s.name, rating: s.rating?.[room.variant] ?? null } : null;
 };
 const watching = new WeakMap<WebSocket, Room>();
@@ -417,7 +436,7 @@ function handle(ws: WebSocket, msg: ClientMsg) {
         const daily = msg.daily === true;
         const variant: Variant = daily || msg.variant !== 'chess' ? 'dice' : 'chess';
         const timeId = !daily && !msg.bot && TIME_PRESETS.some(t => t.id === msg.time) ? (msg.time as string) : 'none';
-        const level = daily ? 'normal' : (['easy', 'normal', 'hard'] as const).find(l => l === msg.bot);
+        const level = daily ? 'normal' : BOT_LEVELS.find(l => l === msg.bot);
         const ip = ipOf.get(ws) ?? 'unknown';
         if (!createLimit.take(ip) || (level && !botCreateLimit.take(ip))) return send(ws, { t: 'error', code: 'busy', msg: 'You are creating games too fast, wait a few minutes' });
         // Computer games do not count toward the open-games cap. They have their own: at the cap, the oldest one nobody is in makes way.
@@ -431,6 +450,7 @@ function handle(ws: WebSocket, msg: ClientMsg) {
         if (level && [...rooms.values()].filter(r => r.bot).length >= MAX_BOT_ROOMS) return send(ws, { t: 'error', code: 'busy', msg: 'Too many computer games right now, try later' });
         const room = createRoom(variant, timeId);
         room.ownerIp = ip;
+        room.source = sourceOf(originOf.get(ws), msg.embed);
         if (daily) room.daily = dayKey();
         const token = randomUUID();
         room.seats.white = { token, ws };
@@ -798,6 +818,7 @@ wss.on('connection', (ws, req) => {
     const ip = clientIp(req);
     if (!socketsPerIp.acquire(ip)) return ws.close(1013, 'too many connections');
     ipOf.set(ws, ip);
+    if (req.headers.origin) originOf.set(ws, req.headers.origin);
     let alive = true;
     ws.on('pong', () => { alive = true; });
     const ping = setInterval(() => {

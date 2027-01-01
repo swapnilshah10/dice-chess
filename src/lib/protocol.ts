@@ -2,11 +2,13 @@ import { Board, Castling, ClockSnap, GameStatus, PieceType, Player, Position, Va
 import type { PromoType } from './chessRules';
 import type { MoveRec } from './history';
 
-export type BotLevel = 'easy' | 'normal' | 'hard';
+/** Computer levels, weakest first. The order is also the ladder players climb (src/lib/ladder.ts). */
+export const BOT_LEVELS = ['beginner', 'easy', 'normal', 'hard'] as const;
+export type BotLevel = (typeof BOT_LEVELS)[number];
 
 // Messages the browser sends to the server.
 export type ClientMsg =
-    | { t: 'create'; variant?: Variant; time?: string; bot?: BotLevel; daily?: boolean; pid?: string; name?: string }
+    | { t: 'create'; variant?: Variant; time?: string; bot?: BotLevel; daily?: boolean; pid?: string; name?: string; embed?: string } // embed = host name of the site whose page frames the game
     | { t: 'join'; room: string; token?: string; pid?: string; name?: string }
     | { t: 'watch'; id: string }              // spectate with the public watch id (not the room code)
     | { t: 'roll' }

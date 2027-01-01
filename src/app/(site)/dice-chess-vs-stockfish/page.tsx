@@ -16,8 +16,8 @@ const QA: [string, string][] = [
     ['Can I play Dice Chess against Stockfish?', 'Yes. Open the game and press Easy, Normal or Hard under "Play vs Stockfish". There is no sign-up and nothing to install.'],
     ['Is the Stockfish opponent free?', 'Yes. It is free, with no account, no ads and no download. Stockfish runs on the game server, not on your device.'],
     ['Does Stockfish know about the dice?', 'It does not roll or predict dice. Each turn the server rolls for it, works out which moves the dice allow, and asks Stockfish to pick the best one among only those moves.'],
-    ['Can I play normal chess against Stockfish here?', 'Yes. Switch the game type to Normal chess before you start, and the same three levels play chess with castling, en passant and promotion. Check is not enforced in this mode, for you and for the computer: you may ignore a check, step your king into an attacked square or move a pinned piece, and there is no checkmate. The game ends when a king is captured. Draws are stalemate (no piece can move), insufficient material and the fifty-move rule, with no draw by repetition. You still cannot castle out of, through or into an attacked square. Stockfish only picks among moves that keep its own king safe, as in textbook chess; if the engine is unavailable, a simple fallback bot plays and it may leave its king attacked.'],
-    ['Can I beat it?', 'On Easy and Normal, yes, often. On Hard it plays its best move every time, so expect to lose more in normal chess. In Dice Chess the dice add luck for both sides, so even Hard can be beaten.'],
+    ['Can I play normal chess against Stockfish here?', 'Yes. Switch the game type to Normal chess before you start, and the same levels play chess with castling, en passant and promotion. Check is not enforced in this mode, for you and for the computer: you may ignore a check, step your king into an attacked square or move a pinned piece, and there is no checkmate. The game ends when a king is captured. Draws are stalemate (no piece can move), insufficient material and the fifty-move rule, with no draw by repetition. You still cannot castle out of, through or into an attacked square. Stockfish only picks among moves that keep its own king safe, as in textbook chess; if the engine is unavailable, a simple fallback bot plays and it may leave its king attacked.'],
+    ['Can I beat it?', 'New players should start on Beginner, which is not Stockfish but a simple bot that makes many mistakes. On Easy and Normal, yes, often. On Hard it plays its best move every time, so expect to lose more in normal chess. In Dice Chess the dice add luck for both sides, so even Hard can be beaten.'],
     ['Which engine is the Dice Chess bot?', 'Stockfish, the open-source chess engine. The server runs Stockfish 17.1 and asks it to choose among the moves your dice allow.'],
     ['Can I play the Dice Chess bot offline?', 'No. The engine runs on the game server, so you need a connection. Nothing needs to be downloaded or installed.'],
     ['Can the bot cheat or see my dice?', 'The bot has no special information. It sees the board, as you do, and its own roll. It cannot change a roll or make an illegal move, because the server rolls and validates.'],
@@ -61,18 +61,21 @@ export default function Page() {
             </ol>
             <p>Want normal chess instead? Switch the game type to <b>Normal chess</b> before you press a level. Computer games have no clock.</p>
 
-            <h2>The three levels</h2>
+            <h2>The levels</h2>
             <table>
                 <thead><tr><th>Level</th><th>Engine setting</th><th>What to expect</th></tr></thead>
                 <tbody>
+                    <tr><td>Beginner</td><td>No engine: mostly random moves, and it often overlooks captures, even of your king</td><td>Made for a first game</td></tr>
                     <tr><td>Easy</td><td>Skill 2, depth 4, plays a random move 30% of the time</td><td>Good for learning the dice rules</td></tr>
                     <tr><td>Normal</td><td>Skill 10, depth 8, plays a random move 8% of the time</td><td>A fair fight for club players</td></tr>
                     <tr><td>Hard</td><td>Full strength skill 20, depth 12</td><td>Always plays its best option</td></tr>
                 </tbody>
             </table>
 
+            <p>Beat a level and the game offers the next one. The levels you have beaten are marked on the home page and remembered in your browser.</p>
+
             <h2>How the bot works with dice</h2>
-            <p>Stockfish only understands standard chess, so the game server does the dice part. On the bot&apos;s turn the server rolls three dice from the piece types the bot still owns, then lists every legal move for those types. It sends that list to Stockfish with the UCI <code>searchmoves</code> command, so Stockfish can only choose among moves the dice allow. If the dice allow a king capture, the bot takes it at once.</p>
+            <p>Stockfish only understands standard chess, so the game server does the dice part. On the bot&apos;s turn the server rolls three dice from the piece types the bot still owns, then lists every legal move for those types. It sends that list to Stockfish with the UCI <code>searchmoves</code> command, so Stockfish can only choose among moves the dice allow. If the dice allow a king capture, the bot takes it at once (Beginner sometimes misses it).</p>
             <p>The bot cannot cheat: it uses the same rules and dice as a human player, and the server checks every move. It can also be slow or unavailable, and in that case it falls back to a simple capture-first move instead of freezing.</p>
 
             <h2>Honest limits</h2>

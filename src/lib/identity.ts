@@ -14,5 +14,13 @@ export function getPid(): string | undefined {
 }
 export const getName = (): string | undefined => { try { return localStorage.getItem(NAME_KEY) ?? undefined; } catch { return undefined; } };
 export const setName = (n: string) => { try { localStorage.setItem(NAME_KEY, n); } catch { /* ignore */ } };
+/** Host name of the page that frames the game (an embed on another site), so the server can count where games are started. */
+export function embedHost(): { embed?: string } {
+    try {
+        if (window.self === window.top || !document.referrer) return {};
+        const h = new URL(document.referrer).hostname;
+        return h && h !== window.location.hostname ? { embed: h } : {};
+    } catch { return {}; }
+}
 /** Fields added to create/join so the server can attach this browser's account to the seat. */
 export const ident = () => { const pid = getPid(); const name = getName(); return pid ? { pid, ...(name ? { name } : {}) } : {}; };

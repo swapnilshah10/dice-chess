@@ -22,16 +22,17 @@ export default function Page() {
             <ol>
                 <li><b>Roll.</b> The server rolls three dice for the bot, drawn from the piece types it still owns. The bot sees its roll the same moment you would see yours.</li>
                 <li><b>List the legal moves.</b> It collects every move of a matching piece that does not leave its own king attacked, including castling when a king die shows.</li>
-                <li><b>Shortcut.</b> If one of those moves captures your king, it plays it at once.</li>
+                <li><b>Shortcut.</b> If one of those moves captures your king, it plays it at once (Beginner sees it only about a third of the time).</li>
                 <li><b>Ask Stockfish.</b> The server sends the position (as a FEN string) and the allowed moves, using the UCI command <code>searchmoves</code>. Stockfish searches only those moves and returns the best.</li>
                 <li><b>Play it.</b> The server applies the move through the same code path as a human move, so the rules and move list stay identical.</li>
             </ol>
             <p>If nothing matches, the bot skips, exactly as you would.</p>
 
-            <h2>The three levels</h2>
+            <h2>The levels</h2>
             <table>
                 <thead><tr><th>Level</th><th>Stockfish skill</th><th>Search depth</th><th>Deliberate random move</th></tr></thead>
                 <tbody>
+                    <tr><td>Beginner</td><td>not used</td><td>none</td><td>most turns</td></tr>
                     <tr><td>Easy</td><td>2 of 20</td><td>4</td><td>30% of turns</td></tr>
                     <tr><td>Normal</td><td>10 of 20</td><td>8</td><td>8% of turns</td></tr>
                     <tr><td>Hard</td><td>20 of 20</td><td>12</td><td>never</td></tr>
@@ -39,7 +40,7 @@ export default function Page() {
             </table>
 
             <h2>Test results: bot against a random mover</h2>
-            <p>To check that the levels behave, we played each level against a player that picks a random legal move. Each level played 20 games, 10 as White and 10 as Black, on the live rules (dice, castling, king capture). A game was called unfinished after 150 turns each. Skipped turns count as turns.</p>
+            <p>To check that the levels behave, we played each Stockfish level against a player that picks a random legal move. Each level played 20 games, 10 as White and 10 as Black, on the live rules (dice, castling, king capture). A game was called unfinished after 150 turns each. Skipped turns count as turns.</p>
             <table>
                 <thead><tr><th>Level</th><th>Bot wins</th><th>Random wins</th><th>Unfinished</th><th>Avg game length (turns)</th><th>Avg time per bot move</th></tr></thead>
                 <tbody>

@@ -6,12 +6,16 @@ import { Bot, Copy, Check, Users, LogOut, Eye, CalendarDays } from 'lucide-react
 import { useGameStore } from '@/store/useGameStore';
 import { timePreset } from '@/lib/constants';
 import { ProfileCard } from '@/components/ProfileCard';
+import { BOT_LEVELS } from '@/lib/protocol';
+import { suggested, useBeaten } from '@/lib/ladder';
 
 export const OnlinePanel: React.FC<{ lobby?: boolean }> = ({ lobby = true }) => {
     const { variant, timeId, mode, room, myColor, connection, opponentConnected, netError, netBusy, retryOnline, botLevel, spectating, watchers, watchId, daily, createDaily, createOnline, joinOnline, watchOnline, leaveOnline } = useGameStore();
     const [copied, setCopied] = useState(false);
     const [code, setCode] = useState('');
     const autoJoined = useRef(false);
+    const beaten = useBeaten(variant);
+    const next = suggested(beaten);
 
     // Opening an invite link (?room=ABC123) joins that game straight away.
     useEffect(() => {
@@ -38,10 +42,10 @@ export const OnlinePanel: React.FC<{ lobby?: boolean }> = ({ lobby = true }) => 
             <div className="space-y-3">
                 <div id="play-computer" className="bg-[#312e2b] p-4 rounded-lg border-2 border-[#4a7a24] space-y-3 scroll-mt-20">
                     <h2 className="text-white font-bold text-sm uppercase tracking-wider flex items-center gap-2"><Bot className="w-4 h-4 text-[#81b64c]" /> Play vs Stockfish</h2>
-                    <p className="text-xs text-[#b5b2ad]">Face the chess engine. You play White and move first. Pick a level:</p>
-                    <div role="group" aria-label="Play vs Stockfish" className="grid grid-cols-3 gap-2">
-                        {(['easy', 'normal', 'hard'] as const).map(l => (
-                            <button key={l} onClick={() => createOnline(l)} className="py-3 rounded-lg font-bold bg-[#4a7a24] text-white hover:bg-[#3f6a1e] transition-colors capitalize">{l}</button>
+                    <p className="text-xs text-[#b5b2ad]">Face the computer. You play White and move first. {beaten.length ? 'Your next level is in green:' : 'First game? Start with Beginner:'}</p>
+                    <div role="group" aria-label="Play vs Stockfish" className="grid grid-cols-2 gap-2">
+                        {BOT_LEVELS.map(l => (
+                            <button key={l} onClick={() => createOnline(l)} className={`py-3 rounded-lg font-bold text-white transition-colors capitalize flex items-center justify-center gap-1 ${l === next ? 'bg-[#4a7a24] hover:bg-[#3f6a1e]' : 'bg-[#403d39] hover:bg-[#4a4743]'}`}>{l}{beaten.includes(l) && <Check className="w-4 h-4 text-[#a3d16a]" aria-label="beaten" />}</button>
                         ))}
                     </div>
                 </div>

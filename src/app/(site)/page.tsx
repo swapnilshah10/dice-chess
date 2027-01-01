@@ -40,7 +40,7 @@ export default function Home() {
             <HomeScreen nav={<SiteNav />} title={<h1 id="about-game" className="text-lg leading-snug sm:text-3xl font-bold text-white">Dice Chess: play Stockfish, or a friend, where the dice decide your piece</h1>}>
             <section className="bg-[#312e2b] text-[#c3c0bb] font-sans px-4 pb-12" aria-labelledby="about-game">
                 <div className="max-w-5xl mx-auto dc-prose">
-                    <p className="lead max-w-3xl">Roll three dice, move a piece that matches, and capture the enemy king. Play the <b>Stockfish</b> computer on Easy, Normal or Hard, or send one link to a friend. Free, no account.</p>
+                    <p className="lead max-w-3xl">Roll three dice, move a piece that matches, and capture the enemy king. Play the <b>Stockfish</b> computer on Easy, Normal or Hard, warm up on Beginner, or send one link to a friend. Free, no account.</p>
                     <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-6">
                         <div className="dc-card"><b>1. Roll</b><p className="!mt-1 text-sm">Three dice show which piece types you may move this turn. Each player gets 3 rerolls per game.</p></div>
                         <div className="dc-card"><b>2. Move</b><p className="!mt-1 text-sm">Pick a matching piece. It moves exactly like in chess.</p></div>
@@ -54,7 +54,7 @@ export default function Home() {
 
                     <h2 className="!mt-12">Why play Dice Chess?</h2>
                     <ul className="list-disc pl-5 space-y-2 max-w-3xl">
-                        <li><b>Play Stockfish.</b> Choose Easy, Normal or Hard and face the chess engine in Dice Chess or in normal chess, with no account.</li>
+                        <li><b>Play Stockfish.</b> Start on Beginner, then choose Easy, Normal or Hard and face the chess engine in Dice Chess or in normal chess, with no account.</li>
                         <li><b>Every roll is a puzzle.</b> You rarely get the piece you want, so you plan around what the three dice can give you, not just what the board offers.</li>
                         <li><b>Same chess moves, new odds.</b> Pieces move exactly as in chess. Pawns, knights and kings show up most, and the dice odds change as pieces leave the board.</li>
                         <li><b>Play in seconds.</b> No account, no download. Start a game, send one invite link and your friend joins from any browser, on phone or desktop.</li>
@@ -63,7 +63,7 @@ export default function Home() {
 
                     <h2 className="!mt-12">Quick answers</h2>
                     <dl className="max-w-3xl space-y-3">
-                        <div><dt className="text-white font-bold">Can I play Dice Chess against Stockfish?</dt><dd>Yes. Press Easy, Normal or Hard under Play vs Stockfish. The engine picks its best move among the ones your dice rolls allow. See <Link href="/dice-chess-vs-stockfish">playing Dice Chess vs Stockfish</Link>.</dd></div>
+                        <div><dt className="text-white font-bold">Can I play Dice Chess against Stockfish?</dt><dd>Yes. Press Easy, Normal or Hard under Play vs Stockfish (Beginner is a simpler bot for a first game). The engine picks its best move among the ones your dice rolls allow. See <Link href="/dice-chess-vs-stockfish">playing Dice Chess vs Stockfish</Link>.</dd></div>
                         <div><dt className="text-white font-bold">Is Dice Chess free?</dt><dd>Yes. It is free, with no sign-up, no ads and no download.</dd></div>
                         <div><dt className="text-white font-bold">How do I play Dice Chess online with a friend?</dt><dd>Create a game, copy the invite link and send it. When your friend opens it, the game starts. See <Link href="/play-online-with-friends">playing online with friends</Link>.</dd></div>
                         <div><dt className="text-white font-bold">How is it different from normal chess?</dt><dd>Three dice decide which piece types you may move, and the game ends when a king is captured. Read the full <Link href="/dice-chess-vs-chess">Dice Chess vs chess</Link> comparison.</dd></div>

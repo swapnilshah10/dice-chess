@@ -2,12 +2,13 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Bot, CalendarDays, Monitor, Users } from 'lucide-react';
+import { ArrowLeft, Bot, Check, CalendarDays, Monitor, Users } from 'lucide-react';
 import { Game } from '@/components/Game';
 import { useGameStore } from '@/store/useGameStore';
 import { INITIAL_BOARD, TIME_PRESETS } from '@/lib/constants';
 import * as net from '@/lib/online';
 import type { BotLevel } from '@/lib/protocol';
+import { suggested, useBeaten } from '@/lib/ladder';
 import type { Variant } from '@/types';
 
 const primary = 'w-full min-h-12 px-4 py-2.5 rounded-lg font-bold bg-[#4a7a24] text-white hover:bg-[#3f6a1e] transition-colors';
@@ -24,7 +25,7 @@ const card = 'bg-[#262421] border border-[#403d39] rounded-xl p-4 sm:p-5';
 const heading = 'text-lg font-extrabold text-white mb-3';
 const TABS = [['computer', 'Computer', Bot], ['friend', 'Friend', Users], ['screen', 'Same screen', Monitor]] as const;
 
-const LEVELS: [BotLevel, string][] = [['easy', 'New to Dice Chess? Start here'], ['normal', 'A fair fight'], ['hard', 'For strong chess players']];
+const LEVELS: [BotLevel, string][] = [['beginner', 'First game? Start here'], ['easy', 'Know the rules? Go here'], ['normal', 'A fair fight'], ['hard', 'For strong chess players']];
 const MORE = [['/how-to-play', 'How to play'], ['/rules', 'Rules'], ['/strategy', 'Strategy'], ['/leaderboard', 'Leaderboard'], ['/odds-calculator', 'Odds calculator']];
 
 /**
@@ -216,6 +217,8 @@ function Lobby({ begin, open }: { begin: (a: Ask) => void; open: () => void }) {
     const online = mode === 'online';
     const inProgress = status !== 'gameover' && (online ? !!room || spectating : moves.length > 0);
     const main = inProgress ? secondary : primary;
+    const beaten = useBeaten(variant);
+    const next = suggested(beaten);
 
     return (
         <div className="mt-2 sm:mt-4 grid gap-4 lg:gap-6 lg:grid-cols-[minmax(0,1fr)_26rem] items-start">
@@ -252,10 +255,10 @@ function Lobby({ begin, open }: { begin: (a: Ask) => void; open: () => void }) {
                     {tab === 'computer' && (
                         <div className="grid gap-2">
                             <p className="text-sm">You against the computer. You play White.</p>
-                            {LEVELS.map(([level, hint], i) => (
-                                <button key={level} onClick={() => begin({ variant, start: () => createOnline(level) })} className={`${i === 0 ? main : secondary} flex items-center justify-between gap-3 text-left`}>
+                            {LEVELS.map(([level, hint]) => (
+                                <button key={level} onClick={() => begin({ variant, start: () => createOnline(level) })} className={`${level === next ? main : secondary} flex items-center justify-between gap-3 text-left`}>
                                     <span className="capitalize text-lg">{level}</span>
-                                    <span className="text-sm font-medium">{hint}</span>
+                                    <span className="text-sm font-medium text-right">{beaten.includes(level) ? <span className="inline-flex items-center gap-1 text-[#a3d16a]"><Check className="w-4 h-4" aria-hidden />Beaten</span> : level === next && beaten.length ? 'Your next level' : hint}</span>
                                 </button>
                             ))}
                         </div>

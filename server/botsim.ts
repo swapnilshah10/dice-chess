@@ -34,7 +34,7 @@ async function game(level: BotLevel, botSide: Player) {
     return { result: 'unfinished', plies: MAXT * 2, botMs, botMoves };
 }
 (async () => {
-    for (const level of ['easy', 'normal', 'hard'] as BotLevel[]) {
+    for (const level of ['beginner', 'easy', 'normal', 'hard'] as BotLevel[]) {
         const res = { bot: 0, random: 0, unfinished: 0, plies: 0, ms: 0, mv: 0 };
         for (let i = 0; i < N; i++) {
             const g = await game(level, i % 2 ? 'black' : 'white');

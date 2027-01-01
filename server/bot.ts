@@ -5,7 +5,7 @@ import type { BotLevel } from '../src/lib/protocol';
 
 // Stockfish runs as a separate local service (see server/README.md). The game server only sends it a FEN and the legal moves.
 const SF_URL = process.env.STOCKFISH_URL ?? 'http://172.28.50.1:5090';
-const LEVELS: Record<BotLevel, { skill: number; depth: number; blunder: number }> = {
+const LEVELS: Record<Exclude<BotLevel, 'beginner'>, { skill: number; depth: number; blunder: number }> = {
     easy: { skill: 2, depth: 4, blunder: 0.3 },
     normal: { skill: 10, depth: 8, blunder: 0.08 },
     hard: { skill: 20, depth: 12, blunder: 0 },
@@ -65,12 +65,24 @@ async function ask(fen: string, moves: BotMove[], lv: { skill: number; depth: nu
     return ((await res.json()) as { best: string | null }).best;
 }
 
+// Beginner never asks Stockfish: it mostly moves at random, and often overlooks a capture or even your king, so a first game can be won.
+export const BEGINNER = { seesKing: 0.35, seesCapture: 0.25 };
+function beginnerMove(board: Board, moves: BotMove[]): BotMove {
+    const king = moves.find(m => board[m.to.row][m.to.col]?.type === 'king');
+    if (king && Math.random() < BEGINNER.seesKing) return king;
+    const rest = king ? moves.filter(m => board[m.to.row][m.to.col]?.type !== 'king') : moves;
+    if (!rest.length) return king!; // capturing the king is the only legal move
+    if (Math.random() < BEGINNER.seesCapture) return heuristic(board, rest);
+    const quiet = rest.filter(m => !captureValue(board, m));
+    return pick(quiet.length ? quiet : rest);
+}
+
 /** Choose the bot's move. Returns null only when it has no legal move at all. */
 export async function chooseMove(
     variant: Variant, level: BotLevel,
     pos: { board: Board; turn: Player; castling: ChessPos['castling']; ep: Position | null; halfmove: number; dice: PieceType[] },
 ): Promise<BotMove | null> {
-    const me = pos.turn, lv = LEVELS[level];
+    const me = pos.turn;
     let moves: BotMove[];
     if (variant === 'chess') {
         moves = legalMoves({ board: pos.board, turn: me, castling: pos.castling, ep: pos.ep, halfmove: pos.halfmove });
@@ -79,6 +91,8 @@ export async function chooseMove(
     }
     if (!moves.length) return null;
     if (moves.length === 1) return moves[0];
+    if (level === 'beginner') return beginnerMove(pos.board, moves);
+    const lv = LEVELS[level];
 
     // Dice Chess: a king capture wins on the spot (and Stockfish cannot be given a position where the king is takeable).
     const kingHit = moves.find(m => pos.board[m.to.row][m.to.col]?.type === 'king');

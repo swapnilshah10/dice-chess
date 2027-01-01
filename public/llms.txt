@@ -1,6 +1,6 @@
 # Dice Chess
 
-> Dice Chess is a free browser chess variant: roll three dice, move a piece of the type shown, capture the enemy king. Play against Stockfish (Easy, Normal, Hard) or a friend by invite link. No account.
+> Dice Chess is a free browser chess variant: roll three dice, move a piece of the type shown, capture the enemy king. Play against Stockfish (Easy, Normal, Hard), a simple Beginner bot, or a friend by invite link. No account.
 
 ## Play and learn
 - [Play](https://dicechess.silentkillerop.me/): the game

@@ -1,4 +1,5 @@
-import { ident } from '../lib/identity';
+import { embedHost, ident } from '../lib/identity';
+import { recordWin } from '../lib/ladder';
 import { create } from 'zustand';
 import { GameState, Player, Position, PieceType, Variant } from '../types';
 import { INITIAL_BOARD, REROLLS_PER_PLAYER, SIX_SIDED_DICE, timePreset } from '../lib/constants';
@@ -148,6 +149,7 @@ export const useGameStore = create<GameState>((set, get) => {
                     set({ spectating: true, netError: null, room: null });
                 } else if (m.t === 'state') {
                     const x = m.s;
+                    if (x.bot && !x.daily && !x.spectator && x.status === 'gameover' && x.winner === x.you) recordWin(x.variant, x.bot);
                     set(s => ({
                         spectating: x.spectator, watchers: x.watchers, watchId: x.watchId, players: x.players, daily: x.daily,
                         board: x.board, turn: x.turn, dice: x.dice, status: x.status, winner: x.winner, canMove: x.canMove, rerolls: x.rerolls,
@@ -208,8 +210,8 @@ export const useGameStore = create<GameState>((set, get) => {
         });
     },
 
-    createOnline: (bot?: BotLevel) => startNet({ t: 'create', variant: get().variant, time: bot ? 'none' : get().timeId, ...(bot ? { bot } : {}), ...ident() }, null),
-    createDaily: () => startNet({ t: 'create', daily: true, ...ident() }, null),
+    createOnline: (bot?: BotLevel) => startNet({ t: 'create', variant: get().variant, time: bot ? 'none' : get().timeId, ...(bot ? { bot } : {}), ...ident(), ...embedHost() }, null),
+    createDaily: () => startNet({ t: 'create', daily: true, ...ident(), ...embedHost() }, null),
     joinOnline: (room: string) => {
         const saved = net.loadSession(room);
         startNet({ t: 'join', room, token: saved?.token, ...ident() }, room);

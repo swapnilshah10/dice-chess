@@ -8,6 +8,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Dices, Flag, Handshake, Trophy } from 'lucide-react';
 import clsx from 'clsx';
 import { inCheck } from '../lib/chessRules';
+import { levelAfter } from '../lib/ladder';
 
 const PIECE_IMAGES: Record<string, string> = {
     'white-king': '/pieces/w-king.svg',
@@ -118,7 +119,7 @@ export const Dice: React.FC = () => {
 
 /** Game-over overlay; rendered once from Game so it covers the whole screen. "View board" lets players study the final position. */
 export const WinnerModal: React.FC = () => {
-    const { winner, status, reason, mode, myColor, opponentConnected, iVotedRematch, rematchVotes, requestRematch, leaveOnline, resetGame, spectating, daily, createDaily } = useGameStore();
+    const { winner, status, reason, mode, myColor, opponentConnected, iVotedRematch, rematchVotes, requestRematch, leaveOnline, resetGame, spectating, daily, createDaily, botLevel, createOnline } = useGameStore();
     const online = mode === 'online';
     const [hiddenFor, setHiddenFor] = React.useState<string | null>(null);
     const key = `${status}|${winner}|${reason}`;
@@ -139,6 +140,9 @@ export const WinnerModal: React.FC = () => {
     const won = online && !spectating ? winner === myColor : !!winner;
     const lost = online && !spectating && !!winner && winner !== myColor;
     const title = !winner ? 'Draw' : online && !spectating ? (won ? 'You win!' : 'You lose') : `${winner === 'white' ? 'White' : 'Black'} wins!`;
+    // Computer ladder: a win offers the next level first, and the rematch stays right below it.
+    const beat = online && won && !daily ? botLevel : null;
+    const nextLevel = beat && levelAfter(beat);
     const Icon = !winner ? Handshake : lost ? Flag : Trophy;
     const tone = !winner ? 'text-[#c3c0bb]' : lost ? 'text-[#fa7369]' : 'text-[#f7c631]';
     return (
@@ -159,21 +163,23 @@ export const WinnerModal: React.FC = () => {
                         <Icon className={clsx('w-14 h-14 mx-auto mb-3', tone)} aria-hidden />
                         <h2 id="gameover-title" className="text-3xl font-black text-white mb-1">{title}</h2>
                         <p className="text-gray-400 mb-6">{reason ?? (winner ? '' : 'Draw')}</p>
+                        {beat && <p className="-mt-4 mb-5 font-bold text-[#a3d16a]">{nextLevel ? <>You beat <span className="capitalize">{beat}</span>. Ready for <span className="capitalize">{nextLevel}</span>?</> : 'You beat Hard, the top level!'}</p>}
                         <div className="space-y-2">
                             {spectating ? (
                                 <button ref={primary} onClick={leaveOnline} className="w-full min-h-12 py-3 rounded-lg font-bold text-lg bg-[#4a7a24] text-white hover:bg-[#3f6a1e]">Stop watching</button>
                             ) : daily ? (
                                 <button ref={primary} onClick={() => { leaveOnline(); createDaily(); }} className="w-full min-h-12 py-3 rounded-lg font-bold text-lg bg-[#4a7a24] text-white hover:bg-[#3f6a1e]">{won ? 'Try for fewer moves' : 'Try again'}</button>
-                            ) : online ? (
+                            ) : online ? (<>
+                                {nextLevel && <button ref={primary} onClick={() => createOnline(nextLevel)} className="w-full min-h-12 py-3 rounded-lg font-bold text-lg bg-[#4a7a24] text-white hover:bg-[#3f6a1e]">Play <span className="capitalize">{nextLevel}</span> next</button>}
                                 <button
-                                    ref={primary}
+                                    ref={nextLevel ? undefined : primary}
                                     onClick={requestRematch}
                                     disabled={iVotedRematch}
-                                    className="w-full min-h-12 py-3 rounded-lg font-bold text-lg bg-[#4a7a24] text-white hover:bg-[#3f6a1e] disabled:bg-[#403d39] disabled:text-[#989693] shadow-[0_4px_0_0_rgba(0,0,0,0.2)] active:translate-y-[4px] active:shadow-none transition-all"
+                                    className={clsx('w-full min-h-12 py-3 rounded-lg font-bold text-lg text-white disabled:bg-[#403d39] disabled:text-[#989693] shadow-[0_4px_0_0_rgba(0,0,0,0.2)] active:translate-y-[4px] active:shadow-none transition-all', nextLevel ? 'bg-[#403d39] hover:bg-[#4a4743]' : 'bg-[#4a7a24] hover:bg-[#3f6a1e]')}
                                 >
-                                    {iVotedRematch ? (opponentConnected ? 'Waiting for opponent…' : 'Opponent left') : rematchVotes > 0 ? 'Accept rematch' : 'Rematch (swap colours)'}
+                                    {iVotedRematch ? (opponentConnected ? 'Waiting for opponent…' : 'Opponent left') : rematchVotes > 0 && !botLevel ? 'Accept rematch' : 'Rematch (swap colours)'}
                                 </button>
-                            ) : (
+                            </>) : (
                                 <button
                                     ref={primary}
                                     onClick={resetGame}

@@ -46,7 +46,7 @@ export default function Page() {
             <h2>Ways to play</h2>
             <p>Pick one on the <Link href="/">home page</Link>. No account or download is needed.</p>
             <ul>
-                <li><b>Computer:</b> Easy, Normal or Hard. You play White.</li>
+                <li><b>Computer:</b> Beginner, Easy, Normal or Hard. You play White. Win and the game suggests the next level, but you can pick any level at any time.</li>
                 <li><b>Daily challenge:</b> the computer, with the same dice as everyone else today.</li>
                 <li><b>Friend online:</b> press <i>Invite a friend online</i> and send the link or the game code. You play White. Opening the same link again puts you back in your seat, and a rematch swaps colours.</li>
                 <li><b>Two players on one screen:</b> take turns on the same device.</li>
