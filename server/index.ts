@@ -438,7 +438,7 @@ function handle(ws: WebSocket, msg: ClientMsg) {
         const timeId = !daily && !msg.bot && TIME_PRESETS.some(t => t.id === msg.time) ? (msg.time as string) : 'none';
         const level = daily ? 'normal' : BOT_LEVELS.find(l => l === msg.bot);
         const ip = ipOf.get(ws) ?? 'unknown';
-        if (!createLimit.take(ip) || (level && !botCreateLimit.take(ip))) return send(ws, { t: 'error', code: 'busy', msg: 'You are creating games too fast, wait a few minutes' });
+        if (!createLimit.take(ip) || (level && level !== 'beginner' && !botCreateLimit.take(ip))) return send(ws, { t: 'error', code: 'busy', msg: 'You are creating games too fast, wait a few minutes' });
         // Computer games do not count toward the open-games cap. They have their own: at the cap, the oldest one nobody is in makes way.
         const mine = [...rooms.values()].filter(r => r.ownerIp === ip && !!r.bot === !!level);
         if (mine.length >= LIMITS.openRoomsPerIp) {
