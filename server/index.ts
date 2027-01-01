@@ -385,7 +385,17 @@ function broadcast(room: Room) {
 }
 
 // --- Computer opponent. The bot sits in a normal seat behind a fake socket, so every rule, clock and takeback path is the same as for a human.
-const MAX_BOT_ROOMS = 40;
+// Computer games being played right now; games the player has left do not count (the bot stands still in them).
+// Stockfish answers one move at a time (0.4 to 0.6 s each), so games that use it have a lower cap. Beginner does not use it.
+const MAX_BOT_ROOMS = 100, MAX_STOCKFISH_ROOMS = 40;
+const humanHere = (room: Room) => [room.seats.white, room.seats.black].some(s => s?.ws && s.ws !== room.bot?.ws);
+/** The server is full: the computer game that was left longest ago makes way. */
+function dropOldestLeftBotRoom() {
+    const old = [...rooms.values()].filter(r => r.bot && !humanHere(r)).sort((a, b) => a.lastActive - b.lastActive)[0];
+    if (!old) return;
+    if (old.botTimer) clearTimeout(old.botTimer);
+    dropRoom(old.id);
+}
 const botColor = (room: Room): Player | null => (room.bot ? (room.seats.white === room.bot.seat ? 'white' : room.seats.black === room.bot.seat ? 'black' : null) : null);
 function scheduleBot(room: Room) {
     if (room.botTimer) return;
@@ -432,6 +442,7 @@ function nextTurn(room: Room) {
 function handle(ws: WebSocket, msg: ClientMsg) {
     if (msg.t === 'create') {
         if (clientInfo.has(ws)) return send(ws, { t: 'error', code: 'busy', msg: 'Already in a room' });
+        if (rooms.size >= MAX_ROOMS) dropOldestLeftBotRoom();
         if (rooms.size >= MAX_ROOMS) return send(ws, { t: 'error', code: 'busy', msg: 'Server is full, try later' });
         const daily = msg.daily === true;
         const variant: Variant = daily || msg.variant !== 'chess' ? 'dice' : 'chess';
@@ -447,7 +458,8 @@ function handle(ws: WebSocket, msg: ClientMsg) {
             if (idle.botTimer) clearTimeout(idle.botTimer);
             dropRoom(idle.id);
         }
-        if (level && [...rooms.values()].filter(r => r.bot).length >= MAX_BOT_ROOMS) return send(ws, { t: 'error', code: 'busy', msg: 'Too many computer games right now, try later' });
+        const live = level ? [...rooms.values()].filter(r => r.bot && humanHere(r)) : [];
+        if (live.length >= MAX_BOT_ROOMS || (level && level !== 'beginner' && live.filter(r => r.bot!.level !== 'beginner').length >= MAX_STOCKFISH_ROOMS)) return send(ws, { t: 'error', code: 'busy', msg: 'Too many computer games right now, try later' });
         const room = createRoom(variant, timeId);
         room.ownerIp = ip;
         room.source = sourceOf(originOf.get(ws), msg.embed);
