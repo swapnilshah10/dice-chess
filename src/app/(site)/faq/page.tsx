@@ -14,8 +14,8 @@ export const metadata: Metadata = {
 
 const QA: [string, string][] = [
     ["Is Dice Chess free?", "Yes. Dice Chess is free to play, with no ads, no sign-up and nothing to install. It runs in your browser on phones, tablets and computers."],
-    ["Do I need an account to play online?", "No. Press Invite a friend, copy the link and send it. Your friend opens it and joins immediately. Nothing about you is collected."],
-    ["How do I invite someone?", "Press Invite a friend on the home page. You get a link ending in ?room= followed by a six character code. Anyone who opens it takes the open black seat. You can also give them the code and they can type it into the Game code box."],
+    ["Do I need an account to play online?", "No. Press Invite a friend online, copy the link and send it. Your friend opens it and joins immediately. Nothing about you is collected."],
+    ["How do I invite someone?", "Press Invite a friend online on the home page. You get a link ending in ?room= followed by a six character code. Anyone who opens it takes the open black seat. You can also give them the code and they can type it into the Game code box."],
     ["How do the dice work?", "You roll three dice each turn. Each die independently shows one of the piece types you still have on the board. You may move one piece whose type shows on at least one die. See the rules page for the odds."],
     ["Why can I not move any piece?", "Either none of your pieces match the dice, or the matching pieces have no legal move. For example, a rook behind its own pawns, or a pinned piece (when your king is not in check). Press Skip Turn, which appears when there is truly nothing legal."],
     ["Is there castling, en passant or promotion?", "Castling is allowed in Dice Chess when a king die shows: the king and that rook must not have moved, the squares between them must be empty, and the king cannot start in check, cross an attacked square or land on one. En passant is not used. Promotion is: a pawn that reaches the last rank becomes a queen, rook, bishop or knight of your choice."],

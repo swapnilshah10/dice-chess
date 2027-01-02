@@ -38,7 +38,7 @@ export default function Page() {
             <p>Start an online game, copy the invite link and send it. Your friend opens the link and the game starts, on any device. Both of you roll three dice each turn and move a piece that matches. The <Link href="/play-online-with-friends">online play guide</Link> covers rejoining and common problems.</p>
 
             <h2>No friend nearby? Play the computer</h2>
-            <p>Press <b>Easy</b>, <b>Normal</b> or <b>Hard</b> under <i>Play vs Stockfish</i> on the home page to start a game alone. The engine only considers moves your dice roll allows, so each game is still a puzzle. Read <Link href="/dice-chess-vs-stockfish">how the levels differ</Link>.</p>
+            <p>Press <b>Beginner</b>, <b>Easy</b>, <b>Normal</b> or <b>Hard</b> under <i>Play vs Stockfish</i> on the home page to start a game alone. The engine only considers moves your dice roll allows, so each game is still a puzzle. Read <Link href="/dice-chess-vs-stockfish">how the levels differ</Link>.</p>
 
             <h2>Troubleshooting by symptom</h2>
             <table>

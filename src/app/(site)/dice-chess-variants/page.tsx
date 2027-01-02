@@ -24,7 +24,7 @@ export default function Page() {
                 <tbody>
                     <tr><td>One die, one piece type</td><td>Roll one die. Each face stands for a piece type (a common mapping is 1 pawn, 2 knight, 3 bishop, 4 rook, 5 queen, 6 king). You move that type.</td><td>Very random. You are often forced to make a move you do not want, and some rolls give no legal move.</td></tr>
                     <tr><td>Two dice</td><td>Two dice give two piece types and you pick one.</td><td>A little more choice, still frequently restricted.</td></tr>
-                    <tr><td><b>Three dice (this site)</b></td><td>Roll three dice that each show a piece type you still own. Move any one piece whose type appears.</td><td>More choice each turn. You are stuck on about 30% of first rolls, and much less often later.</td></tr>
+                    <tr><td><b>Three dice (this site)</b></td><td>Roll three dice that each show a piece type you still own. Move any one piece whose type appears.</td><td>More choice each turn. Your first roll always includes a pawn, and you are rarely stuck later.</td></tr>
                     <tr><td>Dice for moves, not pieces</td><td>Dice give a number of squares or a direction instead of a piece.</td><td>Closer to a race or board game than to chess.</td></tr>
                 </tbody>
             </table>

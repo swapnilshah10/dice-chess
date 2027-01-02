@@ -84,3 +84,6 @@ export function undoState(variant: Variant, start: Board, moves: MoveRec[], n: n
         lastMove: last && !last.sk && last.f && last.t ? { from: last.f, to: last.t } : null,
     };
 }
+
+/** Length of a game for people: full moves (as on the daily rankings), plus single turns. */
+export const moveCount = (turns: number) => { const n = Math.ceil(turns / 2); return `${n} ${n === 1 ? 'move' : 'moves'} (${turns} ${turns === 1 ? 'turn' : 'turns'})`; };

@@ -9,6 +9,8 @@ import { takebackSteps, undoState, type MoveRec } from '../lib/history';
 import * as net from '../lib/online';
 import type { BotLevel, ServerMsg } from '../lib/protocol';
 
+// A new game or join that gets no answer from the server within this time is stopped and reported.
+const CONNECT_TIMEOUT_MS = 8000;
 const other = (p: Player): Player => (p === 'white' ? 'black' : 'white');
 
 // Fresh local game for a variant + clock preset. Normal chess has no rolling phase, so it starts in 'moving'.
@@ -130,9 +132,18 @@ export const useGameStore = create<GameState>((set, get) => {
     };
 
     let lastHello: { hello: Parameters<typeof net.connect>[1]; room: string | null } | null = null;
+    let attempt = 0;
     const startNet = (hello: Parameters<typeof net.connect>[1], room: string | null) => {
         lastHello = { hello, room };
-        set({ ...localReset(get().variant, get().timeId), ...ONLINE_RESET, mode: 'online', room, connection: 'connecting' });
+        const mine = ++attempt;
+        // No clock until the server sends one: the local clock choice does not apply to computer, daily or joined games.
+        set({ ...localReset(get().variant, get().timeId), ...ONLINE_RESET, mode: 'online', room, connection: 'connecting', clock: null });
+        setTimeout(() => {
+            const s = get();
+            if (mine !== attempt || s.mode !== 'online' || s.myColor || s.spectating || s.netError) return;
+            net.disconnect();
+            set({ ...localReset(s.variant, s.timeId), ...ONLINE_RESET, mode: 'online', clock: null, netError: 'Could not reach the game server.', netBusy: true });
+        }, CONNECT_TIMEOUT_MS);
         net.connect({
             onStatus: st => {
                 if (st === 'open') set({ connection: 'online' });
@@ -169,10 +180,10 @@ export const useGameStore = create<GameState>((set, get) => {
                     if (m.code === 'busy' && !get().myColor && !get().spectating) {
                         // A new game was refused (too many open games on this network, rate limit, server full): say so and stop, instead of sitting on "Connecting".
                         net.disconnect();
-                        set({ ...localReset(get().variant, get().timeId), ...ONLINE_RESET, mode: 'online', netError: /open games/.test(m.msg) ? 'Too many games are already open on this network.' : m.msg, netBusy: true });
+                        set({ ...localReset(get().variant, get().timeId), ...ONLINE_RESET, mode: 'online', clock: null, netError: /open games/.test(m.msg) ? 'Too many games are already open on this network.' : m.msg, netBusy: true });
                     } else if (m.code === 'no_room' || m.code === 'full') {
                         net.disconnect();
-                        set({ ...localReset(get().variant, get().timeId), ...ONLINE_RESET, mode: 'online', netError: m.msg });
+                        set({ ...localReset(get().variant, get().timeId), ...ONLINE_RESET, mode: 'online', clock: null, netError: m.msg });
                     } else {
                         set({ netError: m.msg });
                         setTimeout(() => set(s => (s.netError === m.msg ? { netError: null } : {})), 2500);

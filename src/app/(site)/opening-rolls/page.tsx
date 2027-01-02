@@ -15,23 +15,23 @@ export const metadata: Metadata = {
 export default function Page() {
     return (
         <ArticlePage path={info.path} title={info.title} h1="Dice Chess opening rolls"
-            intro="Your first roll can leave you with nothing to move. Here are the exact odds, the 20 legal opening moves and the pawn moves that open your pieces."
+            intro="Your first roll always includes a pawn, so you always have a move. Here are the exact odds, the 20 legal opening moves and the pawn moves that open your pieces."
             related={["/statistics","/pieces/pawn","/how-to-play"]}>
 
             <div className="dc-stats">
-                <div className="dc-stat"><b>70.4%</b><span>of first rolls give you a move</span></div>
+                <div className="dc-stat"><b>100%</b><span>of first rolls give you a move</span></div>
                 <div className="dc-stat"><b>16</b><span>legal pawn moves</span></div>
                 <div className="dc-stat"><b>4</b><span>legal knight moves</span></div>
                 <div className="dc-stat"><b>20</b><span>legal opening moves in total</span></div>
             </div>
             <h2>The first roll in numbers</h2>
-            <p>Only pawns and knights can move on turn one. With six piece types on three dice, there are 216 possible rolls and these are the results:</p>
+            <p>Only pawns and knights can move on turn one. So nobody starts with a skipped turn, the game guarantees a pawn on each side&apos;s first roll: if none of the three dice shows one, the first die becomes a pawn. Across the 216 possible rolls:</p>
             <ul>
-                <li><b>70.4%</b> of rolls contain a pawn or a knight, so you can move.</li>
-                <li><b>29.6%</b> of rolls (for example queen, rook, king or bishop, bishop, rook) leave you with no legal move. You press Skip Turn and your opponent rolls.</li>
-                <li>A pawn roll gives <b>16</b> legal moves and a knight roll gives <b>4</b>, so a roll containing a pawn is much more flexible than one with only a knight.</li>
+                <li><b>65.3%</b> of first rolls (141 of 216) offer a pawn but no knight: <b>16</b> legal moves.</li>
+                <li><b>34.7%</b> of first rolls (75 of 216) offer a pawn and a knight: all <b>20</b> legal moves.</li>
+                <li>Without the rule, <b>29.6%</b> of first rolls (64 of 216, for example queen, rook, king) would leave you with no legal move.</li>
             </ul>
-            <p>Black faces the same odds on their first roll. Being skipped early costs a tempo but rarely decides the game, since the opponent has no way to attack you yet.</p>
+            <p>Black gets the same guarantee on their first roll. From the second turn on the dice are not adjusted, so a roll can leave you stuck: reroll if you have one left, or skip.</p>
 
             <h2>The 20 legal opening moves</h2>
             <table>

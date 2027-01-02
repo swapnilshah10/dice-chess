@@ -68,17 +68,17 @@ export default function Home() {
                         <div><dt className="text-white font-bold">How do I play Dice Chess online with a friend?</dt><dd>Create a game, copy the invite link and send it. When your friend opens it, the game starts. See <Link href="/play-online-with-friends">playing online with friends</Link>.</dd></div>
                         <div><dt className="text-white font-bold">How is it different from normal chess?</dt><dd>Three dice decide which piece types you may move, and the game ends when a king is captured. Read the full <Link href="/dice-chess-vs-chess">Dice Chess vs chess</Link> comparison.</dd></div>
                         <div><dt className="text-white font-bold">Is check enforced in Normal chess?</dt><dd>No. You may ignore a check, step your king into an attacked square or move a pinned piece, and there is no checkmate: the game ends when a king is captured. Stalemate, insufficient material and the fifty-move rule are draws; repetition is not. Castling is blocked while your king is attacked or would cross or land on an attacked square. Stockfish only plays moves that keep its own king safe, unless the engine is unavailable and a simple fallback bot plays.</dd></div>
-                        <div><dt className="text-white font-bold">What if my roll gives me no legal move?</dt><dd>You can spend one of your 3 rerolls per game to roll again before you move. If no roll gives you a legal move, you skip and the turn passes. About 30% of first rolls leave no legal move. See the <Link href="/opening-rolls">opening rolls odds</Link>.</dd></div>
+                        <div><dt className="text-white font-bold">What if my roll gives me no legal move?</dt><dd>You can spend one of your 3 rerolls per game to roll again before you move. If no roll gives you a legal move, you skip and the turn passes. It cannot happen on your first turn, because that roll always includes a pawn. See the <Link href="/opening-rolls">opening rolls odds</Link>.</dd></div>
                     </dl>
 
                     <h2 className="!mt-12">Learn the game</h2>
                     <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-3">
                         {[
-                            ['/dice-chess-vs-stockfish', 'Play vs Stockfish', 'Easy, Normal and Hard computer opponent, free.'],
+                            ['/dice-chess-vs-stockfish', 'Play vs Stockfish', 'Beginner, Easy, Normal and Hard, free.'],
                             ['/dice-chess-bot', 'How the bot works', 'Stockfish picks among the moves your dice allow.'],
                             ['/rules', 'Rules', 'Dice, moves, king safety and winning, with the odds.'],
                             ['/strategy', 'Strategy', 'Nine tips that follow from the dice odds.'],
-                            ['/opening-rolls', 'Opening rolls', 'Why 29.6% of first rolls leave you stuck, and what to play.'],
+                            ['/opening-rolls', 'Opening rolls', 'Your first roll always includes a pawn. What to play with it.'],
                             ['/pieces', 'The six pieces', 'How each piece moves and how it behaves when the dice choose.'],
                             ['/odds-calculator', 'Odds calculator', 'Your chance of rolling the piece you need.'],
                             ['/play-online-with-friends', 'Play with friends', 'Invite links, rejoining and troubleshooting.'],

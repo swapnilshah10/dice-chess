@@ -58,7 +58,7 @@ export default function Page() {
             </ul>
 
             <h2>Playing against the computer</h2>
-            <p>No friend online? Press <b>Easy</b>, <b>Normal</b> or <b>Hard</b> under <i>Play vs Stockfish</i> on the home page. The engine moves only among the choices your dice leave it, so it plays fast. Details are on the <Link href="/dice-chess-vs-stockfish">Stockfish page</Link>.</p>
+            <p>No friend online? Press <b>Beginner</b>, <b>Easy</b>, <b>Normal</b> or <b>Hard</b> under <i>Play vs Stockfish</i> on the home page. The engine moves only among the choices your dice leave it, so it plays fast. Details are on the <Link href="/dice-chess-vs-stockfish">Stockfish page</Link>.</p>
 
             <h2>Common questions</h2>
             <dl>

@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 const QA: [string, string][] = [
-    ['Can I play Dice Chess against Stockfish?', 'Yes. Open the game and press Easy, Normal or Hard under "Play vs Stockfish". There is no sign-up and nothing to install.'],
+    ['Can I play Dice Chess against Stockfish?', 'Yes. Open the game and press Easy, Normal or Hard under "Play vs Stockfish", or Beginner for a simpler bot. There is no sign-up and nothing to install.'],
     ['Is the Stockfish opponent free?', 'Yes. It is free, with no account, no ads and no download. Stockfish runs on the game server, not on your device.'],
     ['Does Stockfish know about the dice?', 'It does not roll or predict dice. Each turn the server rolls for it, works out which moves the dice allow, and asks Stockfish to pick the best one among only those moves.'],
     ['Can I play normal chess against Stockfish here?', 'Yes. Switch the game type to Normal chess before you start, and the same levels play chess with castling, en passant and promotion. Check is not enforced in this mode, for you and for the computer: you may ignore a check, step your king into an attacked square or move a pinned piece, and there is no checkmate. The game ends when a king is captured. Draws are stalemate (no piece can move), insufficient material and the fifty-move rule, with no draw by repetition. You still cannot castle out of, through or into an attacked square. Stockfish only picks among moves that keep its own king safe, as in textbook chess; if the engine is unavailable, a simple fallback bot plays and it may leave its king attacked.'],
@@ -39,7 +39,7 @@ export default function Page() {
 
             <h2>Playing alone against the computer</h2>
             <ol>
-                <li>Open the <Link href="/#play-computer">home page</Link>. Under <b>Play vs Stockfish</b>, press Easy, Normal or Hard.</li>
+                <li>Open the <Link href="/#play-computer">home page</Link>. Under <b>Play vs Stockfish</b>, press Beginner, Easy, Normal or Hard.</li>
                 <li>You are White and move first. Press the dice, then move any piece whose type shows.</li>
                 <li>The computer rolls its own dice and answers within about a second.</li>
                 <li>Capture the enemy king to win. After the game you can rematch and the colours swap.</li>
@@ -47,7 +47,8 @@ export default function Page() {
             <p>The computer opponent runs on the game server, so you need an internet connection. No account, no download and no install. If your connection drops, open the same link again in the same browser and your game resumes.</p>
             <h2>Pick the right level</h2>
             <ul>
-                <li><b>Easy</b> for your first games. It makes plenty of weak moves, so you can learn how the three dice shape your options.</li>
+                <li><b>Beginner</b> for your first game. It is a simple bot, not Stockfish, and it makes many mistakes.</li>
+                <li><b>Easy</b> once you know the rules. It makes plenty of weak moves, so you can learn how the three dice shape your options.</li>
                 <li><b>Normal</b> once you can plan around the dice. It plays sensibly and occasionally slips.</li>
                 <li><b>Hard</b> when you want a serious test. It always plays its best move among the ones the dice allow.</li>
             </ul>
@@ -55,7 +56,7 @@ export default function Page() {
             <h2>How to start</h2>
             <ol>
                 <li>Open the <Link href="/#play-computer">game</Link> and find <b>Play vs Stockfish</b>.</li>
-                <li>Choose <b>Easy</b>, <b>Normal</b> or <b>Hard</b>. You play White and move first.</li>
+                <li>Choose <b>Beginner</b>, <b>Easy</b>, <b>Normal</b> or <b>Hard</b>. You play White and move first.</li>
                 <li>Roll the dice, then move a piece of a type that shows. Stockfish answers a moment later.</li>
                 <li>Capture the enemy king to win. When the game ends, press rematch and the colours swap.</li>
             </ol>

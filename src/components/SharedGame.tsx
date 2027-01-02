@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState, useSyncExternalStore } from 'react
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
 import { INITIAL_BOARD } from '@/lib/constants';
-import { notation, replay } from '@/lib/history';
+import { moveCount, notation, replay } from '@/lib/history';
 import { decodeGame, type SharedGame as Shared } from '@/lib/gamecode';
 
 const FILE = { white: 'w', black: 'b' } as const;
@@ -80,7 +80,7 @@ export function SharedGame() {
         <div className="flex flex-col items-center gap-4 p-3">
             <div className="text-center">
                 <h1 className="text-2xl font-black text-white">{mode}: {result}</h1>
-                <p className="text-sm text-[#989693]">{game.moves.length} moves. Use the buttons or the arrow keys to replay it.</p>
+                <p className="text-sm text-[#989693]">{moveCount(game.moves.length)}. Use the buttons or the arrow keys to replay it.</p>
             </div>
             <div className="flex gap-2 items-stretch">
             {cur !== undefined && (
@@ -121,7 +121,7 @@ export function SharedGame() {
                             {cur !== undefined && <span className="font-bold text-white">{pawns(cur)}</span>}
                         </div>
                         <EvalGraph evals={evals} idx={idx} onPick={setAt} />
-                        {ana.truncated && <p className="text-xs text-[#989693]">Only the first {ana.total - 1} moves were analysed.</p>}
+                        {ana.truncated && <p className="text-xs text-[#989693]">Only the first {ana.total - 1} turns were analysed.</p>}
                         {ana.state === 'error' && <p role="alert" className="text-sm text-[#fa7369]">{anaErr || 'The analysis stopped early.'}</p>}
                         {ana.state === 'done' && (
                             <div>

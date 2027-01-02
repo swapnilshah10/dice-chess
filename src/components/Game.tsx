@@ -41,7 +41,7 @@ export function Game({ lobby = true }: { lobby?: boolean }) {
     const bottomColor = topColor === 'white' ? 'black' : 'white';
 
     return (
-        <main id="main" className="min-h-[calc(100vh-56px)] bg-[#312e2b] flex flex-col items-center justify-start lg:justify-center p-3 sm:p-4 pb-56 font-sans text-[#c3c0bb]">
+        <main id="main" className="min-h-[calc(100vh-56px)] bg-[#312e2b] flex flex-col items-center justify-start lg:justify-center p-3 sm:p-4 pb-56 sm:pb-56 font-sans text-[#c3c0bb]">
 
             <div className="dc-grid max-w-7xl w-full grid grid-cols-1 lg:grid-cols-[1fr_400px] gap-4 lg:gap-8 items-start">
 

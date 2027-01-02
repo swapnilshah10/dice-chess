@@ -46,6 +46,11 @@ function open() {
     };
 }
 
+/** What to tell a player whose game could not start. */
+export const startHint = (error: string | null) => /^Too many games/.test(error ?? '') ? 'Open games on this network close by themselves about 2 hours after the last move.'
+    : /^Could not reach/.test(error ?? '') ? 'Check your internet. Some school and office networks block online games. Two players on one screen still works.'
+    : 'Try again in a while.';
+
 /** Open a connection; `hello` is (re)sent each time the socket opens, so a dropped link resumes the seat. */
 export function connect(h: NetHandlers, hello: ClientMsg) {
     disconnect();

@@ -12,6 +12,8 @@ export function getPid(): string | undefined {
         return p;
     } catch { return undefined; } // private mode: play without an account
 }
+/** True if this browser already has an account (asking does not create one). */
+export const hasPid = (): boolean => { try { return !!localStorage.getItem(PID_KEY); } catch { return false; } };
 export const getName = (): string | undefined => { try { return localStorage.getItem(NAME_KEY) ?? undefined; } catch { return undefined; } };
 export const setName = (n: string) => { try { localStorage.setItem(NAME_KEY, n); } catch { /* ignore */ } };
 /** Host name of the page that frames the game (an embed on another site), so the server can count where games are started. */

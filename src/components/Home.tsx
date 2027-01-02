@@ -43,7 +43,10 @@ export function HomeScreen({ nav, title, children }: { nav: React.ReactNode; tit
     const open = useCallback(() => {
         justOpened.current = true;
         // One history entry for the board, so the browser's Back button returns to the home screen.
-        if (!window.history.state?.dcPlay) window.history.pushState({ dcPlay: true }, '', window.location.href);
+        if (!window.history.state?.dcPlay) {
+            window.history.scrollRestoration = 'manual'; // on the home entry, so going back does not bring its old scroll position
+            window.history.pushState({ dcPlay: true }, '', window.location.href);
+        }
         setPlaying(true);
         window.scrollTo(0, 0);
     }, []);
@@ -58,6 +61,16 @@ export function HomeScreen({ nav, title, children }: { nav: React.ReactNode; tit
         window.addEventListener('popstate', onPop);
         return () => window.removeEventListener('popstate', onPop);
     }, []);
+
+    // Back on the home screen: show it from the top, not at the board's scroll position (the sticky header would cover the headline).
+    const wasPlaying = useRef(false);
+    useEffect(() => {
+        if (wasPlaying.current && !playing) {
+            window.scrollTo({ top: 0, behavior: 'instant' });
+            window.history.scrollRestoration = 'auto';
+        }
+        wasPlaying.current = playing;
+    }, [playing]);
 
     // Ask with the popup first, unless it was already accepted today.
     const askFirst = useCallback((a: Ask) => { if (seenToday()) a.start(); else setAsk(a); }, []);
@@ -136,7 +149,7 @@ function StartError() {
             <div className="bg-[#262421] border border-[#403d39] rounded-xl p-5 max-w-sm w-full text-center text-[#e3e0db]">
                 <h2 id="starterr-title" className="text-2xl font-black text-white mb-2">Game not started</h2>
                 <p id="starterr-text" className="text-[#fa7369] font-bold">{netError}</p>
-                {netBusy && <p className="text-sm mt-2">{/^Too many games/.test(netError) ? 'Open games close by themselves about 2 hours after the last move.' : 'Try again in a while.'}</p>}
+                {netBusy && <p className="text-sm mt-2">{net.startHint(netError)}</p>}
                 {netBusy && <button autoFocus onClick={retryOnline} className={`${primary} mt-4`}>Try again</button>}
                 <button onClick={leaveOnline} className={`${secondary} mt-2`}>Back to home</button>
             </div>

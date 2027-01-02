@@ -18,7 +18,7 @@ import { PID_RE, cleanName, hashPid, identify, leaderboard, ratingsOf, recordGam
 import { encodeGame } from '../src/lib/gamecode';
 import { renderGamePng } from './ogimage';
 import { MAX_ACTIVE, activeJobs, getJob, startJob } from './analysis';
-import { MAX_MOVES, takebackSteps, undoState, type MoveRec } from '../src/lib/history';
+import { MAX_MOVES, moveCount, takebackSteps, undoState, type MoveRec } from '../src/lib/history';
 
 const PORT = Number(process.env.PORT ?? 5080);
 const HOST = process.env.HOST ?? '127.0.0.1';
@@ -762,7 +762,7 @@ const http = createServer((req, res) => {
         if (game) {
             const mode = game.variant === 'dice' ? 'Dice Chess' : 'Chess';
             const res_ = game.result === 'draw' ? 'ended in a draw' : game.result ? `won by ${game.result}` : 'in progress';
-            const title = `${mode} game ${res_}, ${game.moves.length} moves`;
+            const title = `${mode} game ${res_}, ${moveCount(game.moves.length)}`;
             const desc = `Replay this ${mode} game move by move, then play your own for free at dicechess.silentkillerop.me.`;
             const url = `${SITE}/game?g=${code}`, img = `${SITE}/og/game.png?g=${code}`;
             const tags = `<title>${esc(title)} | Dice Chess</title><meta name="description" content="${esc(desc)}"/><link rel="canonical" href="${url}"/>`

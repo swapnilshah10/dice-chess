@@ -20,7 +20,7 @@ export default function Page() {
 
             <h2>Start a game in four steps</h2>
             <ol>
-                <li>Open the <Link href="/">game page</Link> and press <i>Invite a friend</i>. You are white and will move first.</li>
+                <li>Open the <Link href="/">game page</Link> and press <i>Invite a friend online</i>. You are white and will move first.</li>
                 <li>Copy the invite link and send it to your friend by any chat or messaging app.</li>
                 <li>Your friend opens the link on any phone, tablet or computer. They sit down as black.</li>
                 <li>When both players are connected, the white player rolls and the game begins.</li>
@@ -37,13 +37,13 @@ export default function Page() {
 
             <h2>Troubleshooting</h2>
             <h3>The link says the game does not exist or has expired</h3>
-            <p>Games are deleted two hours after both players have left, and when the server restarts. Start a new game and share the new link.</p>
+            <p>Games are deleted about two hours after both players have left. A server restart does not end a game. Start a new game and share the new link.</p>
             <h3>The link says the game already has two players</h3>
             <p>A game holds two players. Ask the person who created it to start another one, or check that you are not opening the link twice in different browsers.</p>
             <h3>I refreshed and lost my seat</h3>
             <p>Your seat is saved in your browser. Reopen the same link in the <i>same browser</i> on the same device. If you clear site data or switch browsers, the seat is lost and a returning player cannot reclaim it.</p>
             <h3>It keeps saying Reconnecting</h3>
-            <p>Check your internet. Some corporate or school networks block WebSocket connections, so try mobile data. If the game server is restarting, wait a minute.</p>
+            <p>Check your internet. Some corporate or school networks block WebSocket connections, so try mobile data. If the game server is restarting, wait a minute: your game is saved and continues.</p>
             <h3>My opponent disappeared in the middle of the game</h3>
             <p>Their seat is held until the game is deleted. If they do not return, simply leave and start a new game.</p>
 

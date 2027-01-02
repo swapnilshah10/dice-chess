@@ -249,7 +249,7 @@ const DiceDockInner: React.FC = () => {
                         turn === 'white' ? 'bg-white text-black border-white' : 'bg-black text-white border-gray-600'
                     )}>{turn === 'white' ? 'W' : 'B'}</div>
                     <span className="text-gray-200 font-bold text-sm">
-                        {online ? (myTurn ? 'Your Turn' : "Opponent's Turn") : turn === 'white' ? "White's Turn" : "Black's Turn"}
+                        {online && !myColor ? (netBusy ? 'Game not started' : 'Connecting…') : online ? (myTurn ? 'Your Turn' : "Opponent's Turn") : turn === 'white' ? "White's Turn" : "Black's Turn"}
                     </span>
                 </div>
                 <div className="flex items-center gap-2">
@@ -304,7 +304,8 @@ const DiceDockInner: React.FC = () => {
                                 onClick={rollDice}
                                 disabled={status !== 'rolling' || !!winner}
                                 className={clsx(btn, 'flex-1 min-w-0 flex items-center justify-center gap-2',
-                                    status === 'rolling' && !winner ? 'bg-[#4a7a24] text-white hover:bg-[#3f6a1e]' : 'bg-[#403d39] text-[#75726f] cursor-not-allowed shadow-none')}
+                                    status === 'rolling' && !winner ? 'bg-[#4a7a24] text-white hover:bg-[#3f6a1e]' : 'bg-[#403d39] text-[#75726f] cursor-not-allowed shadow-none',
+                                    rerollButton && 'text-sm leading-tight sm:whitespace-nowrap')}
                             >
                                 {winner ? 'Game Over' : status === 'rolling' ? 'Roll Dice' : 'Make a Move'}
                             </button>
@@ -319,14 +320,14 @@ const DiceDockInner: React.FC = () => {
 };
 
 function useChessInfo() {
-    const { board, turn, status, mode, myColor, opponentConnected, room } = useGameStore();
+    const { board, turn, status, mode, myColor, opponentConnected, room, netBusy } = useGameStore();
     const online = mode === 'online';
     const myTurn = !online || turn === myColor;
     const over = status === 'gameover';
     const check = !over && inCheck(board, turn);
     const waiting = online && !over && !opponentConnected;
-    const label = online ? (myTurn ? 'Your move' : "Opponent's move") : turn === 'white' ? "White's move" : "Black's move";
-    return { online, myTurn, over, check, waiting, label, room, turn, myColor };
+    const label = online && !myColor ? (netBusy ? 'Game not started' : 'Connecting…') : online ? (myTurn ? 'Your move' : "Opponent's move") : turn === 'white' ? "White's move" : "Black's move";
+    return { online, myTurn, over, check, waiting, label, room, turn, myColor, netBusy };
 }
 
 /** Desktop sidebar card for normal chess (no dice): whose move, check warning, resign. */
@@ -352,7 +353,7 @@ export const ChessPanel: React.FC = () => {
 
 /** Mobile bottom dock for normal chess. */
 export const ChessDock: React.FC = () => {
-    const { over, check, waiting, label, room, turn, myColor, online } = useChessInfo();
+    const { over, check, waiting, label, room, turn, myColor, online, netBusy } = useChessInfo();
     const [copied, setCopied] = React.useState(false);
     const link = typeof window !== 'undefined' && room ? `${window.location.origin}/?room=${room}` : '';
     const copy = async () => {
@@ -376,7 +377,7 @@ export const ChessDock: React.FC = () => {
             <DrawPrompt />
             {waiting ? (
                 <button onClick={copy} disabled={!link} className="w-full h-12 rounded-lg font-bold text-base bg-[#4a7a24] text-white disabled:bg-[#403d39] disabled:text-[#989693]">
-                    {link ? (copied ? 'Link copied' : 'Copy invite link') : 'Connecting…'}
+                    {link ? (copied ? 'Link copied' : 'Copy invite link') : netBusy ? 'Game not started' : 'Connecting…'}
                 </button>
             ) : (
                 <DockActions />

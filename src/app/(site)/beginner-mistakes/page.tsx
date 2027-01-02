@@ -31,7 +31,7 @@ export default function Page() {
             <p>The queen shows up as often as a pawn, so you will roll her a lot. If she is already on a square where a pawn can attack her, a forced queen roll can make things worse. Develop knights and open diagonals first.</p>
 
             <h2>5. Leaving bishops and rooks boxed in</h2>
-            <p>29.6% of first rolls leave you with nothing to move, and boxed pieces make it worse later. Open a diagonal for a bishop and a file for a rook in your first few turns so more rolls help you.</p>
+            <p>Your first roll always includes a pawn, but from the second turn on a roll of boxed-in pieces leaves you with nothing to move. Open a diagonal for a bishop and a file for a rook in your first few turns so more rolls help you.</p>
 
             <h2>6. Forgetting that knight checks cannot be blocked</h2>
             <p>Against a knight check you must capture the knight or move the king. If your capturing piece has gone, you may have only the king move, which needs a king die. Keep a defender near your king.</p>

@@ -54,7 +54,7 @@ export default function Page() {
                     <tr><td>4</td><td>51.8%</td><td>More freedom; the dice matter less than the board</td></tr>
                 </tbody>
             </table>
-            <p>With three dice about 29.6% of first rolls leave no legal move (see the <Link href="/statistics">statistics</Link>), which is why some groups add a reroll token for the opening.</p>
+            <p>With three plain dice, 29.6% of first rolls would leave no legal move (see the <Link href="/statistics">statistics</Link>). That is why this site puts a pawn in each side&apos;s first roll. At a real board, use the same rule or allow a free reroll on the first turn.</p>
 
             <h2>How to run a house-rule game</h2>
             <ol>

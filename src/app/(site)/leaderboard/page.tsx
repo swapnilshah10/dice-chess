@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { ArticlePage } from '@/components/SiteShell';
 import { Leaderboard } from '@/components/Leaderboard';
+import { ProfileCard } from '@/components/ProfileCard';
 import { PAGES, canonical } from '@/lib/site';
 
 const info = PAGES.find(p => p.path === '/leaderboard')!;
@@ -18,6 +19,7 @@ export default function Page() {
             intro="The top rated Dice Chess and chess players. Everyone starts at 1200 and ratings move after every rated game against another person."
             related={['/play-online-with-friends', '/how-to-play', '/strategy']}>
             <Leaderboard />
+            <div className="mt-6 max-w-sm"><ProfileCard standalone /></div>
             <h2>How ratings work</h2>
             <ul>
                 <li><b>Elo, separate for each game.</b> You have one rating for Dice Chess and one for normal chess. Everyone starts at 1200.</li>
@@ -27,7 +29,7 @@ export default function Page() {
                 <li><b>Appear on the board</b> after 3 rated games.</li>
             </ul>
             <h2>How to get a rating</h2>
-            <p>Open the game, pick a nickname in the Your profile box, then invite a friend or share your link. You do not need an email or password: your account is a private random id kept in your browser, and the server only stores a hash of it. Clearing your browser data starts a new account.</p>
+            <p>Pick a nickname in the Your profile box on this page, then open the game and press Invite a friend online. You do not need an email or password: your account is a private random id kept in your browser, and the server only stores a hash of it. Clearing your browser data starts a new account.</p>
             <h2>Why ratings in Dice Chess are noisy</h2>
             <p>The dice add luck, so a single result says less about skill than in chess. Elo still works over many games because luck averages out, but expect bigger swings than in normal chess and give a new rating about 20 games to settle.</p>
         </ArticlePage>

@@ -6,7 +6,7 @@ export default function Page() {
     return (
         <BlogPost path="/blog/dice-chess-ratings-and-accounts" h1='Dice Chess ratings without sign-up' intro='You can now have a nickname, a rating and a place on the leaderboard without an email address or a password.' related={['/leaderboard', '/blog/dice-chess-daily-challenge-explained', '/how-to-play']}>
             <h2>What is new</h2>
-            <p>The home page has a <b>Your profile</b> box where you choose a nickname. Your name and rating show next to your pieces in online games. Two ratings are kept, one for Dice Chess and one for normal chess, and the <a href="/leaderboard">leaderboard</a> lists the top 50 of each.</p>
+            <p>The <a href="/leaderboard">leaderboard page</a> has a <b>Your profile</b> box where you choose a nickname. Your name and rating show next to your pieces in online games. Two ratings are kept, one for Dice Chess and one for normal chess, and the leaderboard lists the top 50 of each.</p>
             <h2>Why anonymous accounts</h2>
             <p>Most people who try a casual browser game will not make an account first. So the account is made for you: your browser creates a random 48 character id the first time you play, keeps it in local storage, and sends it when you join a game. There is no email, no password and no tracking cookie. The trade is that the account lives in that browser: if you clear your site data you start again at 1200.</p>
             <h2>What the server stores</h2>

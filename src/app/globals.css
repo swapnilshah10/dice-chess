@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #312e2b;
+  --foreground: #ededed;
 }
 
 @theme inline {
@@ -10,13 +10,6 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {
@@ -56,7 +49,8 @@ a, button, summary, select, input { -webkit-tap-highlight-color: transparent; }
 button:not(:disabled), summary, [role="button"], select { cursor: pointer; }
 ::selection { background: #4a7a24; color: #fff; }
 .dc-skip { position: absolute; left: 0.5rem; top: -4rem; z-index: 100; background: #fff; color: #171717; padding: 0.6rem 1rem; border-radius: 0.4rem; font-weight: 700; transition: top 0.15s; }
-.dc-skip:focus { top: 0.5rem; }
+/* focus-visible, not focus: the router moves focus here after a link click, which must not show the link. */
+.dc-skip:focus-visible { top: 0.5rem; }
 .dc-header { position: sticky; top: 0; z-index: 40; background: rgba(49, 46, 43, 0.92); backdrop-filter: blur(8px); border-bottom: 1px solid #3d3b39; }
 .dc-prose h2, .dc-prose h3 { scroll-margin-top: 5rem; }
 .dc-navlink { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.6rem; border-radius: 0.4rem; color: #c3c0bb; }

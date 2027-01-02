@@ -23,7 +23,7 @@ export const RU: LangContent = {
             'Если подходящих ходов нет, ход пропускается.',
             'Выигрывает тот, кто захватит короля соперника.'] },
         { h2: 'Как играть онлайн с другом', p: 'Создайте игру, скопируйте ссылку-приглашение и отправьте другу. Когда он откроет ссылку, партия начнётся. Если соединение пропало, откройте ту же ссылку в том же браузере, и вы продолжите игру.' },
-        { h2: 'Шансы', p: 'Каждый кубик выбирает тип среди фигур, которые у вас ещё остались. В начале партии вероятность, что нужный тип выпадет хотя бы на одном из трёх кубиков, равна 42%. По мере обмена фигур она растёт. В первом броске у белых нет ходов в 29,6% случаев, потому что выпали только ладьи, слоны, ферзь и король.' },
+        { h2: 'Шансы', p: 'Каждый кубик выбирает тип среди фигур, которые у вас ещё остались. В начале партии вероятность, что нужный тип выпадет хотя бы на одном из трёх кубиков, равна 42%. По мере обмена фигур она растёт. В первом броске каждой стороны всегда есть пешка, поэтому первый ход есть всегда.' },
         { h2: 'Советы новичкам', items: [
             'Кубики выбирают тип фигуры, а не конкретную фигуру. Считайте, какие типы у вас ещё остались.',
             'Держите у короля хотя бы два пути спасения разных типов: нужный кубик может не выпасть.',
@@ -56,7 +56,7 @@ export const PT: LangContent = {
             'Se nenhuma peça correspondente puder se mover, o turno é pulado.',
             'Vence quem capturar o rei do adversário.'] },
         { h2: 'Como jogar online com um amigo', p: 'Crie uma partida, copie o link de convite e envie ao seu amigo. Quando ele abrir o link, o jogo começa. Se a conexão cair, abra o mesmo link no mesmo navegador para voltar à partida.' },
-        { h2: 'As probabilidades', p: 'Cada dado escolhe entre os tipos de peça que você ainda tem. No início, a chance de um tipo específico aparecer em pelo menos um dos três dados é de 42%, e ela sobe conforme as peças são trocadas. Na primeira jogada, as brancas ficam sem movimento em 29,6% dos casos.' },
+        { h2: 'As probabilidades', p: 'Cada dado escolhe entre os tipos de peça que você ainda tem. No início, a chance de um tipo específico aparecer em pelo menos um dos três dados é de 42%, e ela sobe conforme as peças são trocadas. A primeira rolagem de cada lado sempre inclui um peão, então sempre há um primeiro lance.' },
         { h2: 'Dicas para iniciantes', items: [
             'Os dados escolhem o tipo da peça, não uma peça específica. Conte quais tipos você ainda tem.',
             'Deixe o seu rei com pelo menos duas saídas de tipos diferentes: o dado certo pode não aparecer.',

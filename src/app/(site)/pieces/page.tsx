@@ -69,7 +69,7 @@ export default function Page() {
             <p>At the start of a game you own all six types, so each type has a 42.1% chance of appearing in a roll. As you lose types, the remaining ones appear more often. Use the <Link href="/odds-calculator">odds calculator</Link> to see the exact numbers for any position.</p>
 
             <h2>What happens on turn one</h2>
-            <p>Only pawns and knights can move at the very start. That is why 29.6% of first rolls (for example queen, rook, bishop) leave you with no legal move at all. The <Link href="/opening-rolls">opening rolls guide</Link> has the full breakdown.</p>
+            <p>Only pawns and knights can move at the very start. That is why each side&apos;s first roll always includes a pawn: without it, 29.6% of first rolls (for example queen, rook, bishop) would leave you with no legal move at all. The <Link href="/opening-rolls">opening rolls guide</Link> has the full breakdown.</p>
 
             <h2>Pick a piece to learn first</h2>
             <p>New players get the most value from reading the <Link href="/pieces/pawn">pawn</Link> and <Link href="/pieces/king">king</Link> guides, because pawns decide your mobility and the king decides the game. After that, the <Link href="/strategy">strategy guide</Link> shows how to combine them.</p>

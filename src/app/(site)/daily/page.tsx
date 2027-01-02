@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default function Page() {
     return (
         <ArticlePage path={info.path} title={info.title} h1="Dice Chess daily challenge"
-            intro="One game a day against Stockfish with the same dice for every player. Win in as few moves as you can and see how you rank."
+            intro="A new challenge every day against Stockfish, with the same dice for every player. Try as often as you like: your win in the fewest moves counts."
             related={['/dice-chess-vs-stockfish', '/strategy', '/leaderboard']}>
             <DailyBoard />
             <h2>How the daily challenge works</h2>
