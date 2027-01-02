@@ -2,8 +2,10 @@ import { getLegalMoves } from '../src/lib/gameLogic';
 import { isAttacked, legalMoves, strictLegalMoves, type ChessPos, type PromoType } from '../src/lib/chessRules';
 import type { Board, PieceType, Player, Position, Variant } from '../src/types';
 import type { BotLevel } from '../src/lib/protocol';
+import { fenOf, uci } from '../src/lib/fen';
+import type { EngineQuery } from './browserengine';
 
-// Stockfish runs as a separate local service (see server/README.md). The game server only sends it a FEN and the legal moves.
+// The server's own Stockfish runs as a separate local service (see server/README.md). The game server only sends it a FEN and the legal moves.
 const SF_URL = process.env.STOCKFISH_URL ?? 'http://172.28.50.1:5090';
 const LEVELS: Record<Exclude<BotLevel, 'beginner'>, { skill: number; depth: number; blunder: number }> = {
     easy: { skill: 2, depth: 4, blunder: 0.3 },
@@ -11,28 +13,8 @@ const LEVELS: Record<Exclude<BotLevel, 'beginner'>, { skill: number; depth: numb
     hard: { skill: 20, depth: 12, blunder: 0 },
 };
 const VALUE: Record<PieceType, number> = { pawn: 1, knight: 3, bishop: 3, rook: 5, queen: 9, king: 100 };
-const LETTER: Record<PieceType, string> = { pawn: 'p', knight: 'n', bishop: 'b', rook: 'r', queen: 'q', king: 'k' };
 
 export interface BotMove { from: Position; to: Position; promo?: PromoType }
-
-const sq = (p: Position) => 'abcdefgh'[p.col] + (8 - p.row);
-const PROMO_LETTER: Record<PromoType, string> = { queen: 'q', rook: 'r', bishop: 'b', knight: 'n' };
-export const uci = (m: BotMove) => sq(m.from) + sq(m.to) + (m.promo ? PROMO_LETTER[m.promo] : '');
-
-export function fenOf(board: Board, turn: Player, castling: ChessPos['castling'] | null, ep: Position | null): string {
-    const rows = board.map(row => {
-        let s = '', empty = 0;
-        for (const p of row) {
-            if (!p) { empty++; continue; }
-            if (empty) { s += empty; empty = 0; }
-            const l = LETTER[p.type];
-            s += p.player === 'white' ? l.toUpperCase() : l;
-        }
-        return s + (empty || '');
-    }).join('/');
-    const c = castling ? (castling.wK ? 'K' : '') + (castling.wQ ? 'Q' : '') + (castling.bK ? 'k' : '') + (castling.bQ ? 'q' : '') : '';
-    return `${rows} ${turn === 'white' ? 'w' : 'b'} ${c || '-'} ${ep ? sq(ep) : '-'} 0 1`;
-}
 
 /** Dice Chess candidates: every legal move of a rolled piece type. */
 function diceCandidates(board: Board, turn: Player, dice: PieceType[], castling: ChessPos['castling']): BotMove[] {
@@ -56,10 +38,11 @@ function heuristic(board: Board, moves: BotMove[]): BotMove {
     return pick(best > 0 ? moves.filter(m => captureValue(board, m) === best) : moves);
 }
 
-async function ask(fen: string, moves: BotMove[], lv: { skill: number; depth: number }): Promise<string | null> {
+/** Asks the server's Stockfish. */
+export async function askServer(q: EngineQuery): Promise<string | null> {
     const res = await fetch(`${SF_URL}/best`, {
         method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(6000),
-        body: JSON.stringify({ fen, moves: moves.map(uci), depth: lv.depth, skill: lv.skill }),
+        body: JSON.stringify(q),
     });
     if (!res.ok) return null;
     return ((await res.json()) as { best: string | null }).best;
@@ -77,10 +60,11 @@ function beginnerMove(board: Board, moves: BotMove[]): BotMove {
     return pick(quiet.length ? quiet : rest);
 }
 
-/** Choose the bot's move. Returns null only when it has no legal move at all. */
+/** Choose the bot's move. Returns null only when it has no legal move at all. `ask` is the Stockfish to use: the server's, or the player's browser. */
 export async function chooseMove(
     variant: Variant, level: BotLevel,
     pos: { board: Board; turn: Player; castling: ChessPos['castling']; ep: Position | null; halfmove: number; dice: PieceType[] },
+    ask: (q: EngineQuery) => Promise<string | null> = askServer,
 ): Promise<BotMove | null> {
     const me = pos.turn;
     let moves: BotMove[];
@@ -119,7 +103,7 @@ export async function chooseMove(
 
     try {
         const fen = fenOf(pos.board, me, pos.castling, variant === 'chess' ? pos.ep : null);
-        const best = await ask(fen, sfMoves, lv);
+        const best = await ask({ fen, moves: sfMoves.map(uci), depth: lv.depth, skill: lv.skill });
         const m = best && sfMoves.find(x => uci(x) === best);
         if (m) return m;
     } catch (e) { console.error('stockfish unavailable, using fallback:', (e as Error).message); }

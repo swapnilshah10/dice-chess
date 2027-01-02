@@ -14,16 +14,16 @@ export const metadata: Metadata = {
 
 const QA: [string, string][] = [
     ['Can I play Dice Chess against Stockfish?', 'Yes. Open the game and press Easy, Normal or Hard under "Play vs Stockfish", or Beginner for a simpler bot. There is no sign-up and nothing to install.'],
-    ['Is the Stockfish opponent free?', 'Yes. It is free, with no account, no ads and no download. Stockfish runs on the game server, not on your device.'],
+    ['Is the Stockfish opponent free?', 'Yes. It is free, with no account, no ads and nothing to install. Stockfish runs in your browser when it can, and on the game server when it cannot.'],
     ['Does Stockfish know about the dice?', 'It does not roll or predict dice. Each turn the server rolls for it, works out which moves the dice allow, and asks Stockfish to pick the best one among only those moves.'],
     ['Can I play normal chess against Stockfish here?', 'Yes. Switch the game type to Normal chess before you start, and the same levels play chess with castling, en passant and promotion. Check is not enforced in this mode, for you and for the computer: you may ignore a check, step your king into an attacked square or move a pinned piece, and there is no checkmate. The game ends when a king is captured. Draws are stalemate (no piece can move), insufficient material and the fifty-move rule, with no draw by repetition. You still cannot castle out of, through or into an attacked square. Stockfish only picks among moves that keep its own king safe, as in textbook chess; if the engine is unavailable, a simple fallback bot plays and it may leave its king attacked.'],
     ['Can I beat it?', 'New players should start on Beginner, which is not Stockfish but a simple bot that makes many mistakes. On Easy and Normal, yes, often. On Hard it plays its best move every time, so expect to lose more in normal chess. In Dice Chess the dice add luck for both sides, so even Hard can be beaten.'],
-    ['Which engine is the Dice Chess bot?', 'Stockfish, the open-source chess engine. The server runs Stockfish 17.1 and asks it to choose among the moves your dice allow.'],
-    ['Can I play the Dice Chess bot offline?', 'No. The engine runs on the game server, so you need a connection. Nothing needs to be downloaded or installed.'],
+    ['Which engine is the Dice Chess bot?', 'Stockfish, the open-source chess engine. On most devices a small build of Stockfish 19 (under 2 MB) runs in your browser. Otherwise, and always in the daily challenge, the server runs Stockfish 17.1. Both only choose among the moves your dice allow.'],
+    ['Can I play the Dice Chess bot offline?', 'No. The server rolls the dice and keeps the game, so you need a connection. There is nothing to install.'],
     ['Can the bot cheat or see my dice?', 'The bot has no special information. It sees the board, as you do, and its own roll. It cannot change a roll or make an illegal move, because the server rolls and validates.'],
     ['Why does the bot sometimes make a bad move?', 'Easy and Normal play a random legal move on purpose some of the time (30% and 8%), and their engine strength is limited. Stockfish also judges positions as normal chess, so it does not weigh how the dice will fall next turn.'],
-    ['How long does the bot take to move?', 'Usually about half a second of thinking plus a short pause so you can follow the move. In our test games the engine averaged roughly 0.35 to 0.4 seconds per move on Easy and Normal.'],
-    ['What happens if the engine is unavailable?', 'The bot falls back to a simple move: it takes the biggest capture if there is one, otherwise a random legal move. The game never freezes waiting for it.'],
+    ['How long does the bot take to move?', 'Usually about a second. Most of that is a short pause so you can follow the move; the engine itself is much faster.'],
+    ['What happens if the engine is unavailable?', 'If Stockfish cannot run in your browser, the one on the server picks the move. If that is unavailable too, the bot falls back to a simple move: it takes the biggest capture if there is one, otherwise a random legal move. The game never freezes waiting for it.'],
     ['Can the bot castle, skip a turn or take back a move?', 'It castles when a king die allows it and the position is safe, skips when its dice give no legal move, and always accepts your takeback request. It also agrees to a rematch.'],
     ['Do I need to sign in to save my game?', 'No account is needed. Your seat is saved in your browser, so reopening the same game link in the same browser resumes the game.'],
 ];
@@ -44,7 +44,7 @@ export default function Page() {
                 <li>The computer rolls its own dice and answers within about a second.</li>
                 <li>Capture the enemy king to win. After the game you can rematch and the colours swap.</li>
             </ol>
-            <p>The computer opponent runs on the game server, so you need an internet connection. No account, no download and no install. If your connection drops, open the same link again in the same browser and your game resumes.</p>
+            <p>The game server rolls the dice and keeps the game, so you need an internet connection. No account and nothing to install. If your connection drops, open the same link again in the same browser and your game resumes.</p>
             <h2>Pick the right level</h2>
             <ul>
                 <li><b>Beginner</b> for your first game. It is a simple bot, not Stockfish, and it makes many mistakes.</li>

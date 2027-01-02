@@ -5,10 +5,13 @@ import Link from 'next/link';
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
 import { INITIAL_BOARD } from '@/lib/constants';
 import { moveCount, notation, replay } from '@/lib/history';
+import { engineReady, evaluate } from '@/lib/engine';
+import { ANALYSIS, MAX_POSITIONS, planEval, whiteScore } from '@/lib/evaluate';
 import { decodeGame, type SharedGame as Shared } from '@/lib/gamecode';
 
 const FILE = { white: 'w', black: 'b' } as const;
 interface Analysis { state: 'running' | 'done' | 'error'; total: number; evals: number[]; truncated: boolean; error?: string }
+const ENGINE_WAIT_MS = 6000;                       // then the server analyses instead
 const CAP = 600;                                   // graph and bar saturate at +-6 pawns
 const share = (cp: number) => 50 + 50 * (2 / (1 + Math.exp(-cp / 400)) - 1); // white's share of the bar, 0..100
 const pawns = (cp: number) => (Math.abs(cp) >= 1500 ? (cp > 0 ? '+M' : '-M') : `${cp > 0 ? '+' : ''}${(cp / 100).toFixed(1)}`);
@@ -24,10 +27,33 @@ export function SharedGame() {
     const [anaOn, setAnaOn] = useState(false);
     const [anaErr, setAnaErr] = useState('');
     const code = search ? new URLSearchParams(search).get('g') ?? '' : '';
-    // Start the analysis when asked, then poll until the server has scored every position.
     useEffect(() => {
         if (!anaOn || !code) return;
         let live = true, timer: ReturnType<typeof setTimeout>;
+        // First choice: Stockfish in this browser. False = it cannot run here, or it broke.
+        const inBrowser = async (): Promise<boolean> => {
+            const shared = decodeGame(code);
+            if (!shared) return false;
+            const ready = await Promise.race([engineReady(), new Promise<false>(r => setTimeout(() => r(false), ENGINE_WAIT_MS))]);
+            if (!ready) return false;
+            const all = replay(shared.variant, INITIAL_BOARD, shared.moves), use = all.slice(0, MAX_POSITIONS);
+            const scores: number[] = [];
+            const show = (state: Analysis['state']) => setAna({ state, total: use.length, evals: [...scores], truncated: all.length > use.length });
+            for (const st of use) {
+                if (!live) return true;
+                const plan = planEval(st.board, st.turn, st.castling, st.ep, shared.variant);
+                if (typeof plan === 'number') scores.push(plan);
+                else {
+                    const r = await evaluate(plan, ANALYSIS);
+                    if (!r) return false;
+                    scores.push(whiteScore(r.score, st.board, st.turn));
+                }
+                if (live) show('running');
+            }
+            if (live) { show('done'); setAnaOn(false); }
+            return true;
+        };
+        // Otherwise the server does it: start the job, then poll until every position is scored.
         const poll = async () => {
             try {
                 const r = await fetch(`/api/analyze?g=${encodeURIComponent(code)}`);
@@ -39,7 +65,7 @@ export function SharedGame() {
                 else { setAnaOn(false); if (j.state === 'error') setAnaErr(j.error ?? 'Analysis failed'); }
             } catch { if (live) { setAnaErr('Could not reach the analyser'); setAnaOn(false); } }
         };
-        void poll();
+        void inBrowser().then(done => { if (!done && live) void poll(); });
         return () => { live = false; clearTimeout(timer); };
     }, [anaOn, code]);
     const total = game?.moves.length ?? 0;

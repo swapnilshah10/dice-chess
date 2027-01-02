@@ -7,6 +7,7 @@ import { applyDiceMove, getLegalMoves, isKingMissing, hasAnyLegalMoves, openingD
 import { applyMove, findLegalMove, INITIAL_CASTLING, legalMovesFrom, needsPromotion, outcome, type ChessPos } from '../lib/chessRules';
 import { takebackSteps, undoState, type MoveRec } from '../lib/history';
 import * as net from '../lib/online';
+import { engineReady, engineRunning, pickMove } from '../lib/engine';
 import type { BotLevel, ServerMsg } from '../lib/protocol';
 
 // A new game or join that gets no answer from the server within this time is stopped and reported.
@@ -156,6 +157,13 @@ export const useGameStore = create<GameState>((set, get) => {
                     net.setHello({ t: 'join', room: m.room, token: m.token, ...ident() });
                     set(s => ({ myColor: m.color, room: m.room, netError: null, iVotedRematch: s.myColor !== m.color ? false : s.iVotedRematch }));
                     try { window.history.replaceState(null, '', `?room=${m.room}`); } catch { /* ignore */ }
+                    // The server lets this browser pick the computer's moves. Until the engine is ready (or when it cannot run), the server does it.
+                    if (m.engine) void engineReady().then(ok => { if (ok && mine === attempt) net.send({ t: 'engine', ok }); });
+                } else if (m.t === 'think') {
+                    void pickMove(m).then(best => {
+                        if (best === undefined || mine !== attempt) return;
+                        net.send(best === 'broken' ? { t: 'engine', ok: false } : { t: 'engine_move', id: m.id, best });
+                    });
                 } else if (m.t === 'watching') {
                     set({ spectating: true, netError: null, room: null });
                 } else if (m.t === 'state') {
@@ -221,7 +229,7 @@ export const useGameStore = create<GameState>((set, get) => {
         });
     },
 
-    createOnline: (bot?: BotLevel) => startNet({ t: 'create', variant: get().variant, time: bot ? 'none' : get().timeId, ...(bot ? { bot } : {}), ...ident(), ...embedHost() }, null),
+    createOnline: (bot?: BotLevel) => startNet({ t: 'create', variant: get().variant, time: bot ? 'none' : get().timeId, ...(bot ? { bot, engine: engineRunning() } : {}), ...ident(), ...embedHost() }, null),
     createDaily: () => startNet({ t: 'create', daily: true, ...ident(), ...embedHost() }, null),
     joinOnline: (room: string) => {
         const saved = net.loadSession(room);
