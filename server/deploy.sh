@@ -12,3 +12,5 @@ rsync -az --delete -e "$SSH" out/ "$VM:$DEST/out/"
 rsync -az --delete -e "$SSH" src/lib src/types "$VM:$DEST/src/"
 $SSH "$VM" "cd $DEST && printf '{\"name\":\"dice-chess-server\",\"private\":true,\"dependencies\":{\"ws\":\"$(node -p "require('./package.json').dependencies.ws")\",\"pg\":\"$(node -p "require('./package.json').dependencies.pg")\",\"tsx\":\"$(node -p "require('./package.json').dependencies.tsx")\"}}' > package.json && PATH=\$HOME/nodejs/bin:\$PATH:/usr/local/bin npm install --omit=dev --no-audit --no-fund 2>&1 | tail -2 && for i in 1 2 3; do docker compose -f server/docker-compose.yml --project-directory . build 2>&1 | tail -2 && break; sleep 5; done && { sudo systemctl disable --now dice-chess 2>/dev/null; docker compose -f server/docker-compose.yml --project-directory . up -d 2>&1 | tail -2; } && sleep 2 && curl -fsS http://127.0.0.1:5080/health"
 echo
+# The new build is up: drop the old pages from Cloudflare's edge.
+server/purge-cache.sh || { echo "DEPLOYED, BUT THE CACHE PURGE FAILED. Run server/purge-cache.sh now." >&2; exit 1; }
