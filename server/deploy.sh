@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Runs as a locked-down Docker container (read-only fs, no caps, non-root, loopback-only port), built on the VM from ~/dice-chess-server.
-# Deploys the game server to the Oracle VM (systemd unit dice-chess.service, Node in ~/nodejs, 127.0.0.1:5080).
+# Deploys to joracle (137.23.56.251), the live server, on 127.0.0.1:5080. Set DEPLOY_VM and DEPLOY_KEY for another machine.
 # Ships server/, the shared rules (src/lib, src/types) and the static frontend export (out/); the server serves both the site and /ws.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-VM="${DEPLOY_VM:-ubuntu@144.24.158.149}"; KEY="${DEPLOY_KEY:-$HOME/.ssh/oracle_key2.pem}"; DEST="dice-chess-server"
+VM="${DEPLOY_VM:-ubuntu@137.23.56.251}"; KEY="${DEPLOY_KEY:-$HOME/.ssh/oracle_new.pem}"; DEST="dice-chess-server"
 SSH="ssh -i $KEY"
 rsync -az --delete -e "$SSH" --exclude 'smoke.ts' --exclude 'fullgame.ts' --exclude 'clientplay.ts' --exclude 'perft.ts' --exclude 'chesstest.ts' --exclude 'takeback.ts' --exclude 'bottest.ts' --exclude 'castletest.ts' --exclude 'botsim.ts' --exclude 'sharetest.ts' --exclude 'phrasetest.ts' --exclude 'persisttest.ts' --exclude 'spectatetest.ts' --exclude 'accountstest.ts' --exclude 'dailytest.ts' --exclude 'playstest.ts' --exclude 'captest.ts' --exclude 'loadtest.ts' --exclude 'novicesim.ts' --exclude 'enginetest.ts' --exclude 'statstest.ts' --exclude 'dailydicetest.ts' server/ "$VM:$DEST/server/"
 node scripts/page-dates.mjs && npx next build >/dev/null
