@@ -119,13 +119,13 @@ export const useGameStore = create<GameState>((set, get) => {
         const rec = { c: s.turn, f: from, t: to, ...(pr ? { pr } : {}), d: [...s.dice] };
         const winner = isKingMissing(newBoard);
         if (winner) {
-            set({ moves: [...s.moves, rec], viewIndex: null, board: newBoard, castling: dm.castling, winner, reason: 'King captured', status: 'gameover', lastMove: { from, to }, selectedPosition: null, legalMoves: [], clock: stopLocalClock() });
+            set({ moves: [...s.moves, rec], viewIndex: null, board: newBoard, castling: dm.castling, winner, reason: 'King captured', status: 'gameover', lastMove: { from, to }, selectedPosition: null, legalMoves: [], pendingPromotion: null, clock: stopLocalClock() });
             return;
         }
         set({
             moves: [...s.moves, rec], viewIndex: null,
             board: newBoard, castling: dm.castling, turn: other(s.turn), status: 'rolling', dice: [], lastMove: { from, to },
-            selectedPosition: null, legalMoves: [], canMove: true, clock: switchLocalClock(),
+            selectedPosition: null, legalMoves: [], pendingPromotion: null, canMove: true, clock: switchLocalClock(),
         });
     };
 
