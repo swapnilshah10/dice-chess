@@ -45,7 +45,7 @@ export default function Page() {
                     <tr><td>Updates</td><td>Wait for the store, update by hand</td><td>Always the latest version on load</td></tr>
                     <tr><td>Account</td><td>Often required</td><td>Never. Your seat is a token in your browser</td></tr>
                     <tr><td>Cross-device games</td><td>Depends on the app</td><td>Any phone, tablet or computer can join the same invite link</td></tr>
-                    <tr><td>Needs internet</td><td>Usually</td><td>Yes: online games and the Stockfish bot run on the game server</td></tr>
+                    <tr><td>Needs internet</td><td>Usually</td><td>Yes: online and computer games need the game server</td></tr>
                 </tbody>
             </table>
 

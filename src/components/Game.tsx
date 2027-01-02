@@ -67,6 +67,16 @@ export function Game({ lobby = true }: { lobby?: boolean }) {
                     {/* Game Controls */}
                     <div className="dc-controls flex-1 p-6 flex flex-col gap-6">
                         {mode === 'local' && <GameSetup />}
+                        {/* High in the column: at the bottom it starts out behind the dice dock. */}
+                        {mode === 'local' && (
+                            <button
+                                onClick={resetGame}
+                                className="w-full flex items-center justify-center gap-2 text-[#c3c0bb] hover:text-white bg-[#312e2b] border border-[#403d39] hover:bg-[#3d3b39] py-3 rounded-lg transition-colors"
+                            >
+                                <RotateCcw className="w-4 h-4" />
+                                <span className="font-medium">Reset Board</span>
+                            </button>
+                        )}
                         <OnlinePanel lobby={lobby} />
 
                         <MoveList />
@@ -90,19 +100,6 @@ export function Game({ lobby = true }: { lobby?: boolean }) {
                             </ul>
                         </div>
                     </div>
-
-                    {/* Sidebar Footer */}
-                    {mode === 'local' && (
-                    <div className="p-4 border-t border-[#3d3b39]">
-                        <button
-                            onClick={resetGame}
-                            className="w-full flex items-center justify-center gap-2 text-[#989693] hover:text-white hover:bg-[#3d3b39] py-3 rounded transition-colors"
-                        >
-                            <RotateCcw className="w-4 h-4" />
-                            <span className="font-medium">Reset Board</span>
-                        </button>
-                    </div>
-                    )}
 
                 </div>
             </div>

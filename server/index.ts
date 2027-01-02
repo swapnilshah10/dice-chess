@@ -8,7 +8,8 @@ import { applyMove, findLegalMove, needsPromotion, outcome, INITIAL_CASTLING, PR
 import { applyDiceMove, hasAnyLegalMoves, isKingMissing, isValidMove, openingDice } from '../src/lib/gameLogic';
 import type { Board, Castling, GameStatus, PieceType, Player, Position, Variant } from '../src/types';
 import { BOT_LEVELS, type BotLevel, type ClientMsg, type RoomSnapshot, type ServerMsg } from '../src/lib/protocol';
-import { chooseMove } from './bot';
+import { askServer, chooseMove } from './bot';
+import { BROWSER_SETTINGS, BrowserEngine, type EngineQuery } from './browserengine';
 import { sourceOf } from './source';
 import { ConcurrencyCap, LIMITS, RateLimiter, clientIp } from './limits';
 import { QUICK } from '../src/lib/reactions';
@@ -27,11 +28,11 @@ const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS ?? '').split(',').map(s => 
 // Optional regex so Vercel preview URLs of this project can connect too.
 const ORIGIN_REGEX = process.env.ALLOWED_ORIGIN_REGEX ? new RegExp(process.env.ALLOWED_ORIGIN_REGEX) : null;
 const STATIC_DIR = resolve(process.env.STATIC_DIR ?? join(__dirname, '..', 'out'));
-const MIME: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.json': 'application/json', '.txt': 'text/plain', '.png': 'image/png', '.woff2': 'font/woff2', '.xml': 'application/xml; charset=utf-8', '.webmanifest': 'application/manifest+json' };
+const MIME: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.json': 'application/json', '.txt': 'text/plain', '.png': 'image/png', '.woff2': 'font/woff2', '.wasm': 'application/wasm', '.xml': 'application/xml; charset=utf-8', '.webmanifest': 'application/manifest+json' };
 const SECURITY_HEADERS: Record<string, string> = {
     'strict-transport-security': 'max-age=31536000; includeSubDomains',
     'content-security-policy': [
-        "default-src 'self'", "frame-src https://www.youtube-nocookie.com", "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com https://www.googletagmanager.com", "style-src 'self' 'unsafe-inline'",
+        "default-src 'self'", "frame-src https://www.youtube-nocookie.com", "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://static.cloudflareinsights.com https://www.googletagmanager.com", "style-src 'self' 'unsafe-inline'",
         "img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com", "font-src 'self'", "connect-src 'self' wss://dicechess.silentkillerop.me https://cloudflareinsights.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com",
         "frame-ancestors 'self' https://personal.silentkillerop.me https://silentkillerop.me https://www.silentkillerop.me https://*.itch.zone https://itch.io https://*.itch.io", "base-uri 'self'", "form-action 'self'", "object-src 'none'",
     ].join('; '),
@@ -88,6 +89,8 @@ interface Room {
     tbUsed: Record<Player, number>;
     bot: { level: BotLevel; seat: Seat; ws: WebSocket } | null;
     botTimer: ReturnType<typeof setTimeout> | null;
+    engine: BrowserEngine;             // Stockfish in the player's browser, when it can run there
+    thinking: { board: Board; dice: PieceType[] } | null; // the position the bot is choosing a move for
     playId: string;                    // id of the current game in the plays table (a rematch gets a new one)
     source: string;                    // where the game was started (server/source.ts)
 }
@@ -161,12 +164,13 @@ function freshGame(room: Room) {
     room.draw = null;
     room.drawsUsed = { white: 0, black: 0 };
     room.tbUsed = { white: 0, black: 0 };
+    room.engine.newGame();
 }
 
 function createRoom(variant: Variant, timeId: string): Room {
     const room: Room = {
         variant, timeId, castling: { ...INITIAL_CASTLING }, ep: null, halfmove: 0, reason: null,
-        daily: null, rollN: 0, recorded: false, watchId: randomBytes(5).toString('hex'), watchers: new Set(), clockMs: { white: 0, black: 0 }, clockActive: null, clockAt: 0, moves: [], startBoard: [], takeback: null, draw: null, drawsUsed: { white: 0, black: 0 }, tbUsed: { white: 0, black: 0 }, bot: null, botTimer: null,
+        daily: null, rollN: 0, recorded: false, watchId: randomBytes(5).toString('hex'), watchers: new Set(), clockMs: { white: 0, black: 0 }, clockActive: null, clockAt: 0, moves: [], startBoard: [], takeback: null, draw: null, drawsUsed: { white: 0, black: 0 }, tbUsed: { white: 0, black: 0 }, bot: null, botTimer: null, engine: new BrowserEngine(), thinking: null,
         playId: '', source: 'site', ownerIp: '', id: newRoomId(), board: [], turn: 'white', dice: [], status: 'rolling', winner: null,
         canMove: true, rerolls: { white: REROLLS_PER_PLAYER, black: REROLLS_PER_PLAYER }, lastMove: null, seats: { white: null, black: null }, rematch: new Set(), lastActive: Date.now(),
     };
@@ -229,7 +233,7 @@ function revive(d: SavedRoom): Room {
         castling: d.castling, ep: d.ep, halfmove: d.halfmove, reason: d.reason,
         clockMs: d.clockMs, clockActive: d.clockActive, clockAt: Date.now(), // time the server was down is not charged to anyone
         moves: d.moves, startBoard: d.startBoard, takeback: d.takeback, draw: d.draw, drawsUsed: d.drawsUsed, tbUsed: d.tbUsed,
-        rematch: new Set(d.rematch), seats: { white: seat(d.seats.white), black: seat(d.seats.black) }, bot: null, botTimer: null, lastActive: Date.now(),
+        rematch: new Set(d.rematch), seats: { white: seat(d.seats.white), black: seat(d.seats.black) }, bot: null, botTimer: null, engine: new BrowserEngine(), thinking: null, lastActive: Date.now(),
         playId: d.playId ?? randomUUID(), source: d.source ?? 'site', // rooms saved before these fields existed
     };
     if (d.bot) {
@@ -386,8 +390,13 @@ function broadcast(room: Room) {
 
 // --- Computer opponent. The bot sits in a normal seat behind a fake socket, so every rule, clock and takeback path is the same as for a human.
 // Computer games being played right now; games the player has left do not count (the bot stands still in them).
-// Stockfish answers one move at a time (about 10 ms on easy, 50 on normal, 170 on hard), so games that use it have a lower cap. Beginner does not use it.
+// The server's Stockfish answers one move at a time (about 10 ms on easy, 50 on normal, 170 on hard), so games that use it have a lower cap.
+// Beginner does not use it, and neither do games where the player's browser runs Stockfish.
 const MAX_BOT_ROOMS = 500, MAX_STOCKFISH_ROOMS = 150;
+const usesServerEngine = (room: Room) => !!room.bot && room.bot.level !== 'beginner' && !room.engine.active;
+/** The browser may think for the computer, except in the daily challenge: its ranking must not depend on moves a player could fake. */
+const browserMayThink = (room: Room) => !!room.bot && room.bot.level !== 'beginner' && !room.daily;
+const engineOffer = (room: Room) => (browserMayThink(room) ? { engine: true as const } : {});
 const humanHere = (room: Room) => [room.seats.white, room.seats.black].some(s => s?.ws && s.ws !== room.bot?.ws);
 /** The server is full: the computer game that was left longest ago makes way. */
 function dropOldestLeftBotRoom() {
@@ -404,7 +413,7 @@ function scheduleBot(room: Room) {
 async function botStep(room: Room) {
     const bot = room.bot, bc = botColor(room);
     if (!bot || !bc || !room.seats[other(bc)]?.ws) return;
-    if (room.status === 'gameover') { if (!room.daily && !room.rematch.has(bc)) { room.rematch.add(bc); broadcast(room); } return; }
+    if (room.status === 'gameover') { if (!room.daily && !room.rematch.has(bc)) handle(bot.ws, { t: 'rematch' }); return; } // through handle(): it starts the game when the player voted first
     if (room.takeback && room.takeback !== bc) return handle(bot.ws, { t: 'takeback_answer', ok: true });
     if (room.draw && room.draw !== bc) return handle(bot.ws, { t: 'draw_answer', ok: false });
     if (room.turn !== bc || room.winner) return;
@@ -413,11 +422,24 @@ async function botStep(room: Room) {
         if (room.status === 'rolling') return handle(bot.ws, { t: 'roll' });
         if (!room.canMove) return handle(bot.ws, { t: 'skip' });
     }
-    const n = room.moves.length;
-    const m = await chooseMove(room.variant, bot.level, { board: room.board, turn: bc, castling: room.castling, ep: room.ep, halfmove: room.halfmove, dice: room.dice });
-    // The position may have changed while Stockfish was thinking (takeback, resign, flag).
-    if (room.moves.length !== n || room.turn !== bc || room.status !== 'moving' || room.winner) return;
-    if (!m) return;
+    // Every broadcast schedules the bot: do not search the same position twice.
+    const { board, dice } = room;
+    if (room.thinking?.board === board && room.thinking.dice === dice) return;
+    const mine = room.thinking = { board, dice };
+    // The position may change during the search (takeback, resign, flag, rematch). Each new position has its own board and dice objects.
+    const current = () => room.board === board && room.dice === dice && room.turn === bc && room.status === 'moving' && !room.winner;
+    const ask = async (q: EngineQuery) => {
+        const human = room.seats[other(bc)]?.ws;
+        if (human && room.engine.active && browserMayThink(room)) {
+            const r = await room.engine.ask(msg => send(human, msg), { ...q, ...BROWSER_SETTINGS[bot.level] });
+            if (r.kind === 'move') return r.best;
+            if (!current() || !humanHere(room)) return null; // nobody needs this move any more
+        }
+        return askServer(q);
+    };
+    const m = await chooseMove(room.variant, bot.level, { board: room.board, turn: bc, castling: room.castling, ep: room.ep, halfmove: room.halfmove, dice: room.dice }, ask)
+        .finally(() => { if (room.thinking === mine) room.thinking = null; });
+    if (!m || !current()) return;
     handle(bot.ws, { t: 'move', from: m.from, to: m.to, ...(m.promo ? { promo: m.promo } : {}) });
 }
 
@@ -459,7 +481,7 @@ function handle(ws: WebSocket, msg: ClientMsg) {
             dropRoom(idle.id);
         }
         const live = level ? [...rooms.values()].filter(r => r.bot && humanHere(r)) : [];
-        if (live.length >= MAX_BOT_ROOMS || (level && level !== 'beginner' && live.filter(r => r.bot!.level !== 'beginner').length >= MAX_STOCKFISH_ROOMS)) return send(ws, { t: 'error', code: 'busy', msg: 'Too many computer games right now, try later' });
+        if (live.length >= MAX_BOT_ROOMS || (level && level !== 'beginner' && (daily || msg.engine !== true) && live.filter(usesServerEngine).length >= MAX_STOCKFISH_ROOMS)) return send(ws, { t: 'error', code: 'busy', msg: 'Too many computer games right now, try later' });
         const room = createRoom(variant, timeId);
         room.ownerIp = ip;
         room.source = sourceOf(originOf.get(ws), msg.embed);
@@ -475,7 +497,7 @@ function handle(ws: WebSocket, msg: ClientMsg) {
             clientInfo.set(botWs, { room, color: 'black' });
         }
         attachPlayer(room, 'white', msg);
-        send(ws, { t: 'joined', room: room.id, color: 'white', token });
+        send(ws, { t: 'joined', room: room.id, color: 'white', token, ...engineOffer(room) });
         if (room.bot) startClock(room);
         return broadcast(room);
     }
@@ -507,6 +529,7 @@ function handle(ws: WebSocket, msg: ClientMsg) {
             const old = room.seats[color]!.ws;
             if (old && old !== ws) { clientInfo.delete(old); old.close(4000, 'replaced'); }
             room.seats[color]!.ws = ws;
+            room.engine.gone(); // the new page reports its own engine
         } else {
             color = !room.seats.white ? 'white' : !room.seats.black ? 'black' : null;
             if (!color) return send(ws, { t: 'error', code: 'full', msg: 'This game already has two players' });
@@ -515,12 +538,18 @@ function handle(ws: WebSocket, msg: ClientMsg) {
         }
         clientInfo.set(ws, { room, color });
         attachPlayer(room, color, msg);
-        send(ws, { t: 'joined', room: room.id, color, token });
+        send(ws, { t: 'joined', room: room.id, color, token, ...engineOffer(room) });
         startClock(room);
         return broadcast(room);
     }
 
     const info = clientInfo.get(ws);
+    if (msg.t === 'engine' || msg.t === 'engine_move') {
+        if (!info || !browserMayThink(info.room)) return; // e.g. the engine finished loading after the player left
+        if (msg.t === 'engine') info.room.engine.setReady(msg.ok === true);
+        else info.room.engine.answer(msg.id, msg.best);
+        return;
+    }
     if (!info) return send(ws, { t: 'error', code: 'bad_request', msg: 'Join a room first' });
     const { room, color } = info;
 
@@ -534,7 +563,7 @@ function handle(ws: WebSocket, msg: ClientMsg) {
                 const s = room.seats[c];
                 if (s?.ws) {
                     clientInfo.set(s.ws, { room, color: c });
-                    send(s.ws, { t: 'joined', room: room.id, color: c, token: s.token });
+                    send(s.ws, { t: 'joined', room: room.id, color: c, token: s.token, ...engineOffer(room) });
                 }
             }
             freshGame(room);
@@ -797,10 +826,11 @@ const http = createServer((req, res) => {
     }
     const immutable = file.includes(`${join(STATIC_DIR, '_next', 'static')}`);
     // Hashed build files never change. Piece art and icons rarely do, so browsers may reuse them for a week. HTML and the service worker are always revalidated.
+    const engineFile = path.startsWith('/engine/'); // the folder name carries the engine version
     const longLived = /^\/(pieces\/|icon-|apple-icon|favicon)/.test(path);
     const st = statSync(file);
     const etag = `W/"${st.size.toString(16)}-${Math.floor(st.mtimeMs).toString(16)}"`;
-    const cache = immutable ? 'public, max-age=31536000, immutable' : longLived ? 'public, max-age=604800, stale-while-revalidate=86400' : 'no-cache';
+    const cache = immutable || engineFile ? 'public, max-age=31536000, immutable' : longLived ? 'public, max-age=604800, stale-while-revalidate=86400' : 'no-cache';
     if (req.headers['if-none-match'] === etag) {
         res.writeHead(304, { ...SECURITY_HEADERS, etag, 'cache-control': cache });
         return void res.end();
@@ -864,6 +894,7 @@ wss.on('connection', (ws, req) => {
         const seat = info.room.seats[info.color];
         if (seat && seat.ws === ws) {
             seat.ws = null;
+            info.room.engine.gone();
             broadcast(info.room);
         }
         clientInfo.delete(ws);

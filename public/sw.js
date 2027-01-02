@@ -39,8 +39,8 @@ self.addEventListener('fetch', e => {
         return;
     }
 
-    // Hashed build files never change: cache first.
-    if (url.pathname.startsWith('/_next/static/')) {
+    // Hashed build files and the versioned Stockfish folder never change: cache first.
+    if (url.pathname.startsWith('/_next/static/') || url.pathname.startsWith('/engine/')) {
         e.respondWith((async () => {
             const hit = await caches.match(req);
             if (hit) return hit;

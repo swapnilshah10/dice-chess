@@ -8,7 +8,7 @@ export type BotLevel = (typeof BOT_LEVELS)[number];
 
 // Messages the browser sends to the server.
 export type ClientMsg =
-    | { t: 'create'; variant?: Variant; time?: string; bot?: BotLevel; daily?: boolean; pid?: string; name?: string; embed?: string } // embed = host name of the site whose page frames the game
+    | { t: 'create'; variant?: Variant; time?: string; bot?: BotLevel; daily?: boolean; pid?: string; name?: string; embed?: string; engine?: boolean } // embed = host name of the site whose page frames the game; engine = this browser already runs Stockfish
     | { t: 'join'; room: string; token?: string; pid?: string; name?: string }
     | { t: 'watch'; id: string }              // spectate with the public watch id (not the room code)
     | { t: 'roll' }
@@ -23,7 +23,9 @@ export type ClientMsg =
     | { t: 'draw' }                           // offer a draw
     | { t: 'draw_answer'; ok: boolean }      // opponent accepts or declines
     | { t: 'draw_cancel' }
-    | { t: 'react'; n: number };              // index into REACTIONS
+    | { t: 'react'; n: number }               // index into REACTIONS
+    | { t: 'engine'; ok: boolean }            // computer games: this browser can (or no longer can) run Stockfish
+    | { t: 'engine_move'; id: number; best: string | null }; // answer to 'think' (null = Stockfish has no move among these)
 
 // Authoritative game snapshot. The server is the only thing that rolls dice or applies moves.
 export interface RoomSnapshot {
@@ -58,7 +60,8 @@ export interface RoomSnapshot {
 }
 
 export type ServerMsg =
-    | { t: 'joined'; room: string; color: Player; token: string }
+    | { t: 'joined'; room: string; color: Player; token: string; engine?: true } // engine = the browser may pick the computer's moves in this game
+    | { t: 'think'; id: number; fen: string; moves: string[]; depth: number; skill: number } // pick the computer's move among these (UCI)
     | { t: 'watching'; id: string }
     | { t: 'state'; s: RoomSnapshot }
     | { t: 'reaction'; n: number; from: Player }
