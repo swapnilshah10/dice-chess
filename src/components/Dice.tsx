@@ -9,6 +9,7 @@ import { Dices, Flag, Handshake, Trophy } from 'lucide-react';
 import clsx from 'clsx';
 import { inCheck } from '../lib/chessRules';
 import { levelAfter } from '../lib/ladder';
+import { ResultNote } from './Stats';
 
 const PIECE_IMAGES: Record<string, string> = {
     'white-king': '/pieces/w-king.svg',
@@ -158,11 +159,12 @@ export const WinnerModal: React.FC = () => {
                     <motion.div
                         initial={{ scale: 0.9, y: 16 }}
                         animate={{ scale: 1, y: 0 }}
-                        className="bg-[#262421] p-6 sm:p-8 rounded-xl border border-[#403d39] text-center max-w-sm w-full shadow-2xl"
+                        className="dc-result bg-[#262421] p-6 sm:p-8 rounded-xl border border-[#403d39] text-center max-w-sm w-full shadow-2xl"
                     >
                         <Icon className={clsx('w-14 h-14 mx-auto mb-3', tone)} aria-hidden />
                         <h2 id="gameover-title" className="text-3xl font-black text-white mb-1">{title}</h2>
                         <p className="text-gray-400 mb-6">{reason ?? (winner ? '' : 'Draw')}</p>
+                        {online && botLevel && !spectating && <ResultNote />}
                         {beat && <p className="-mt-4 mb-5 font-bold text-[#a3d16a]">{nextLevel ? <>You beat <span className="capitalize">{beat}</span>. Ready for <span className="capitalize">{nextLevel}</span>?</> : 'You beat Hard, the top level!'}</p>}
                         <div className="space-y-2">
                             {spectating ? (

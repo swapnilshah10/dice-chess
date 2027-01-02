@@ -443,13 +443,18 @@ async function botStep(room: Room) {
     handle(bot.ws, { t: 'move', from: m.from, to: m.to, ...(m.promo ? { promo: m.promo } : {}) });
 }
 
+const FIXED_DAILY_DICE_FROM = process.env.FIXED_DAILY_DICE_FROM ?? '2027-01-03'; // the variable is for tests
 function rollFor(room: Room): PieceType[] {
     const types = new Set<PieceType>();
     for (const row of room.board) for (const p of row) if (p && p.player === room.turn) types.add(p.type);
     const pool = types.size ? Array.from(types) : SIX_SIDED_DICE;
     if (room.daily) { // same luck for everyone: the n-th roll of the day is the same for every player
-        const h = createHash('sha256').update(`dicechess-daily|${room.daily}|${room.rollN++}`).digest();
-        return [0, 1, 2].map(k => pool[h[k] % pool.length]);
+        // Until 2 Jan 2027 the piece order came from the board, so the dice differed once players had moved differently, and a takeback gave new ones.
+        // Since then: a fixed order, and the number of the turn. Older days keep the old way, so a day never changes its dice.
+        const fixed = room.daily >= FIXED_DAILY_DICE_FROM;
+        const order = fixed && types.size ? SIX_SIDED_DICE.filter(t => types.has(t)) : pool;
+        const h = createHash('sha256').update(`dicechess-daily|${room.daily}|${fixed ? room.moves.length : room.rollN++}`).digest();
+        return [0, 1, 2].map(k => order[h[k] % order.length]);
     }
     return [0, 1, 2].map(() => pool[Number(randomBytes(4).readUInt32BE() % pool.length)]);
 }

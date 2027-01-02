@@ -8,6 +8,7 @@ import { useGameStore } from '@/store/useGameStore';
 import { INITIAL_BOARD, TIME_PRESETS } from '@/lib/constants';
 import * as net from '@/lib/online';
 import type { BotLevel } from '@/lib/protocol';
+import { DailyStreak, StatsBar } from '@/components/Stats';
 import { suggested, useBeaten } from '@/lib/ladder';
 import type { Variant } from '@/types';
 
@@ -267,6 +268,7 @@ function Lobby({ begin, open }: { begin: (a: Ask) => void; open: () => void }) {
                     <Setup locked={online && inProgress} clock={tab !== 'computer'} />
                     {tab === 'computer' && (
                         <div className="grid gap-2">
+                            <StatsBar />
                             <p className="text-sm">You against the computer. You play White.</p>
                             {LEVELS.map(([level, hint]) => (
                                 <button key={level} onClick={() => begin({ variant, start: () => createOnline(level) })} className={`${level === next ? main : secondary} flex items-center justify-between gap-3 text-left`}>
@@ -304,6 +306,7 @@ function Lobby({ begin, open }: { begin: (a: Ask) => void; open: () => void }) {
                         <p className="text-sm">Same dice for everyone today.{' '}
                             <Link href="/daily" prefetch={false} className="text-[#a3d16a] underline whitespace-nowrap">Rankings</Link>
                         </p>
+                        <DailyStreak />
                     </div>
                     <button onClick={() => begin({ variant: 'dice', start: createDaily })} className="shrink-0 min-h-12 px-5 rounded-lg font-bold bg-[#403d39] text-white hover:bg-[#4a4743]">Play</button>
                 </section>

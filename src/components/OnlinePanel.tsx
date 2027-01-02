@@ -7,6 +7,7 @@ import { useGameStore } from '@/store/useGameStore';
 import { timePreset } from '@/lib/constants';
 import { ProfileCard } from '@/components/ProfileCard';
 import { BOT_LEVELS } from '@/lib/protocol';
+import { StatsBar } from '@/components/Stats';
 import { suggested, useBeaten } from '@/lib/ladder';
 import { startHint } from '@/lib/online';
 
@@ -41,6 +42,7 @@ export const OnlinePanel: React.FC<{ lobby?: boolean }> = ({ lobby = true }) => 
         if (!lobby) return null;
         return (
             <div className="space-y-3">
+                <StatsBar />
                 <div id="play-computer" className="bg-[#312e2b] p-4 rounded-lg border-2 border-[#4a7a24] space-y-3 scroll-mt-20">
                     <h2 className="text-white font-bold text-sm uppercase tracking-wider flex items-center gap-2"><Bot className="w-4 h-4 text-[#81b64c]" /> Play vs Stockfish</h2>
                     <p className="text-xs text-[#b5b2ad]">Face the computer. You play White and move first. {beaten.length ? 'Your next level is in green:' : 'First game? Start with Beginner:'}</p>

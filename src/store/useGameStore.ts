@@ -1,5 +1,6 @@
 import { embedHost, ident } from '../lib/identity';
 import { recordWin } from '../lib/ladder';
+import { recordOnce, showResult } from '../lib/stats';
 import { create } from 'zustand';
 import { GameState, Player, Position, PieceType, Variant } from '../types';
 import { INITIAL_BOARD, REROLLS_PER_PLAYER, SIX_SIDED_DICE, timePreset } from '../lib/constants';
@@ -169,6 +170,11 @@ export const useGameStore = create<GameState>((set, get) => {
                 } else if (m.t === 'state') {
                     const x = m.s;
                     if (x.bot && !x.daily && !x.spectator && x.status === 'gameover' && x.winner === x.you) recordWin(x.variant, x.bot);
+                    if (x.status !== 'gameover') showResult(false);
+                    else if (x.bot && x.you && !x.spectator) {
+                        const turns = x.moves.filter(t => t.c === x.you).length; // given up before the first move: not a game
+                        if (turns) recordOnce(`${x.room}|${x.you}|${x.moves.length}`, x.winner === x.you ? 'win' : x.winner ? 'loss' : 'draw', x.bot, turns, x.reason === 'Resignation' ? null : x.daily);
+                    }
                     set(s => ({
                         spectating: x.spectator, watchers: x.watchers, watchId: x.watchId, players: x.players, daily: x.daily,
                         board: x.board, turn: x.turn, dice: x.dice, status: x.status, winner: x.winner, canMove: x.canMove, rerolls: x.rerolls,

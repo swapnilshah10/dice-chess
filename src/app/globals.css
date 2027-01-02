@@ -84,3 +84,16 @@ a.dc-card:hover { border-color: #81b64c; transform: translateY(-2px); }
 .dc-drop { position: relative; }
 .dc-drop-menu { position: absolute; left: 0; top: 100%; min-width: 13rem; display: flex; flex-direction: column; padding: 0.4rem; background: #262421; border: 1px solid #403d39; border-radius: 0.5rem; box-shadow: 0 12px 28px rgba(0,0,0,0.45); visibility: hidden; opacity: 0; transition: opacity 0.15s, visibility 0.15s; }
 .dc-drop:hover .dc-drop-menu, .dc-drop:focus-within .dc-drop-menu { visibility: visible; opacity: 1; }
+
+/* Result screen: on short frames it is tighter, and scrolls inside itself rather than being cut off. */
+.dc-result { max-height: 100%; overflow-y: auto; }
+@media (max-height: 560px) {
+    .dc-result { max-width: 34rem; padding: 0.75rem 1rem; }
+    .dc-result > svg { display: none; }
+    .dc-result > p { margin-bottom: 0.5rem; }
+    .dc-result > h2 { font-size: 1.5rem; line-height: 1.2; }
+    .dc-result > .result-note { margin: -0.25rem 0 0.5rem; }
+    .dc-result > p + p, .dc-result > .result-note + p { margin-top: 0; }
+    .dc-result > div:last-child { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+    .dc-result > div:last-child > button { margin: 0; min-height: 2.75rem; padding-block: 0.4rem; font-size: 0.95rem; line-height: 1.15; }
+}
